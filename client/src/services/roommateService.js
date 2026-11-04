@@ -11,6 +11,17 @@ function withoutContact(roommate) {
   return publicFields
 }
 
+// Mock only: both phone numbers are shared once a request is accepted (the real backend must do the same)
+function withPhones(request) {
+  if (request.status !== 'accepted') return request
+  const getPhone = (person) => (person._id === mockStudent._id ? mockStudent.phone : mockRoommates.find((item) => item._id === person._id)?.phone)
+  return {
+    ...request,
+    sender: { ...request.sender, phone: getPhone(request.sender) },
+    receiver: { ...request.receiver, phone: getPhone(request.receiver) },
+  }
+}
+
 // filters: { university, gender, maxBudget }. Resolves to students who are looking for a roommate (same gender only).
 export async function getRoommates(filters = {}) {
   if (USE_MOCK) {
@@ -64,12 +75,13 @@ export async function sendRoommateRequest(userId, message) {
   return response.data
 }
 
-// Resolves to { sent: [...], received: [...] }
+// Resolves to { sent: [...], received: [...] }. In an accepted request, sender and receiver also have a phone.
 export async function getRoommateRequests() {
   if (USE_MOCK) {
+    const requests = mockRoommateRequests.map(withPhones)
     return mockResponse({
-      sent: mockRoommateRequests.filter((request) => request.sender._id === mockStudent._id),
-      received: mockRoommateRequests.filter((request) => request.receiver._id === mockStudent._id),
+      sent: requests.filter((request) => request.sender._id === mockStudent._id),
+      received: requests.filter((request) => request.receiver._id === mockStudent._id),
     })
   }
 
@@ -86,7 +98,7 @@ export async function respondToRoommateRequest(requestId, status) {
     if (request.status !== 'pending') return mockError(400, 'This request was already answered.')
 
     request.status = status
-    return mockResponse(request)
+    return mockResponse(withPhones(request))
   }
 
   const response = await api.patch(ROOMMATE_ENDPOINTS.RESPOND(requestId), { status })

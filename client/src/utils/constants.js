@@ -118,6 +118,12 @@ export const REQUEST_STATUSES = [
   { value: 'cancelled', label: 'Cancelled', badge: 'neutral' },
 ]
 
+export const ROOMMATE_REQUEST_STATUSES = [
+  { value: 'pending', label: 'Pending', badge: 'warning' },
+  { value: 'accepted', label: 'Accepted', badge: 'success' },
+  { value: 'declined', label: 'Declined', badge: 'danger' },
+]
+
 export const STUDY_YEARS = [
   { value: '1', label: 'Year 1' },
   { value: '2', label: 'Year 2' },
