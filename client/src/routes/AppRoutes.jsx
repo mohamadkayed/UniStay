@@ -1,7 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import GuestRoute from '../components/common/GuestRoute'
 import ProtectedRoute from '../components/common/ProtectedRoute'
-import DashboardLayout from '../layout/DashboardLayout'
 import MainLayout from '../layout/MainLayout'
 import Landing from '../pages/landing/Landing'
 import ForgotPassword from '../pages/auth/ForgotPassword'
@@ -16,6 +15,7 @@ import DormDetails from '../pages/dorms/DormDetails'
 import SearchDorms from '../pages/dorms/SearchDorms'
 import WriteReview from '../pages/dorms/WriteReview'
 import Notifications from '../pages/notifications/Notifications'
+import Report from '../pages/reports/Report'
 import MyRequests from '../pages/student/MyRequests'
 import RoommateMatching from '../pages/roommates/RoommateMatching'
 import RoommateProfile from '../pages/roommates/RoommateProfile'
@@ -24,14 +24,8 @@ import Recommendations from '../pages/student/Recommendations'
 import SavedDorms from '../pages/student/SavedDorms'
 import StudentDashboard from '../pages/student/StudentDashboard'
 import DashboardPlaceholder from '../pages/dashboard/DashboardPlaceholder'
-import ComingSoonPage from '../pages/comingSoon/ComingSoonPage'
 import NotFoundPage from '../pages/notFound/NotFoundPage'
 import { ROLES } from '../utils/constants'
-
-// Student screens that are not built yet. Each one moves out of this list when it is built.
-const studentPlaceholders = [
-  { path: '/report/user/:userId', title: 'Report user' },
-]
 
 function AppRoutes() {
   return (
@@ -58,13 +52,6 @@ function AppRoutes() {
       <Route path="/roommates/:userId" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><RoommateProfile /></ProtectedRoute>} />
       <Route path="/compare" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><CompareDorms /></ProtectedRoute>} />
       <Route path="/commute" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><CommuteComparison /></ProtectedRoute>} />
-      {studentPlaceholders.map((page) => (
-        <Route
-          key={page.path}
-          path={page.path}
-          element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><DashboardLayout><ComingSoonPage title={page.title} /></DashboardLayout></ProtectedRoute>}
-        />
-      ))}
       <Route
         path="/owner"
         element={<ProtectedRoute allowedRoles={[ROLES.OWNER]}><DashboardPlaceholder title="Owner dashboard" /></ProtectedRoute>}
@@ -79,6 +66,7 @@ function AppRoutes() {
         <Route path="/search" element={<SearchDorms />} />
         <Route path="/dorms/:id" element={<DormDetails />} />
         <Route path="/dorms/:id/review" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><WriteReview /></ProtectedRoute>} />
+        <Route path="/report/:type/:id" element={<ProtectedRoute><Report /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
         <Route path="/calculator" element={<CostCalculator />} />
         <Route path="*" element={<NotFoundPage />} />

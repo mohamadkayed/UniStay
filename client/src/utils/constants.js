@@ -104,6 +104,7 @@ export const REPORT_REASONS = {
     { value: 'unavailable', label: 'Not available' },
     { value: 'unsafe', label: 'Unsafe' },
     { value: 'scam', label: 'Scam' },
+    { value: 'other', label: 'Other' },
   ],
   user: [
     { value: 'harassment', label: 'Harassment' },

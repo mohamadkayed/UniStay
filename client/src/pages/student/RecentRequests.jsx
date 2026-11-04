@@ -24,7 +24,7 @@ function RecentRequests({ requests }) {
             const status = REQUEST_STATUSES.find((item) => item.value === request.status)
             return (
               <li key={request._id}>
-                <Link to="/student/requests" className="flex items-center justify-between gap-3 p-4 hover:bg-neutral-50">
+                <Link to={`/student/requests/${request._id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-neutral-50">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{request.dorm.title}</span>
                     <span className="block text-sm text-neutral-500">{formatShortDate(request.createdAt)}</span>

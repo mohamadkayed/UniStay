@@ -120,7 +120,7 @@ export const mockNotifications = [
   { _id: 'n-2', type: 'price_drop', title: 'Price drop on a saved home', message: 'Byblos Old Souk Room is now $330 / month.',
     listing: '7', link: '/dorms/7', isRead: false, createdAt: '2026-10-29T17:40:00Z' },
   { _id: 'n-3', type: 'roommate_request', title: 'New roommate request', message: 'Lara K. wants to be your roommate (92% match).',
-    listing: null, link: '/roommates', isRead: false, createdAt: '2026-10-29T10:05:00Z' },
+    listing: null, link: '/student/requests?tab=roommate', isRead: false, createdAt: '2026-10-29T10:05:00Z' },
   { _id: 'n-4', type: 'dorm_available', title: 'A home is available again', message: 'Makdessi Shared Loft has a free bed.',
     listing: '3', link: '/dorms/3', isRead: true, createdAt: '2026-10-27T14:30:00Z' },
   { _id: 'n-5', type: 'review_reply', title: 'The owner replied to your review', message: 'Karim S. answered your review of Jbeil Seaside Double.',

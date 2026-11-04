@@ -5,17 +5,18 @@
 | File | Job |
 |---|---|
 | `pages/student/StudentDashboard.jsx` | The page: loads all data, shows loading/error, arranges the sections. |
-| `pages/student/RecentRequests.jsx` | Last 3 requests with title, date and status badge. |
+| `pages/student/RecentRequests.jsx` | Last 3 requests with title, date and status badge. Each one opens its conversation. |
 | `pages/student/QuickActions.jsx` | Links to search, calculator and roommates. |
 | `components/ui/StatCard.jsx` | One number with a label and an icon. |
 | `components/ui/Badge.jsx` | Colored status label. |
-| `components/common/DormCard.jsx` | One recommended dorm. |
+| `components/common/DormCard.jsx` | One recommended dorm, with its match badge and reasons. |
+| `utils/scoreDorm.js` | Ranks the dorms, so the dashboard shows the top 3. |
 | `layout/DashboardLayout.jsx`, `layout/Sidebar.jsx` | Sidebar + page. |
 | `components/common/ProtectedRoute.jsx` | Only logged-in students can open `/student`. |
 | `hooks/useFetch.js` | Gives `data`, `isLoading`, `error`, `refetch`. |
 | `utils/constants.js` | `REQUEST_STATUSES`: status label and badge color. |
 | `utils/formatDate.js` | `formatShortDate`: "Oct 25, 2026". |
-| `routes/AppRoutes.jsx` | `/student`, and "coming soon" pages for student screens not built yet. |
+| `routes/AppRoutes.jsx` | The `/student` route, for students only. |
 
 ## Flow: opening the dashboard
 

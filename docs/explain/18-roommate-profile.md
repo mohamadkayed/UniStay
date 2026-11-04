@@ -15,7 +15,7 @@
 | `services/userService.js`, `services/universityService.js` | My profile and the universities. |
 | `hooks/useFetch.js` | Loads the page and gives `errorStatus` for the 404 case. |
 | `pages/student/MyRequests.jsx` | `?tab=roommate` opens the roommate tab. |
-| `routes/AppRoutes.jsx` | The `/roommates/:userId` route, and a placeholder for `/report/user/:userId`. |
+| `routes/AppRoutes.jsx` | The `/roommates/:userId` route. "Report user" opens `/report/user/:userId` (screen 20). |
 
 ## Flow: sending a request
 
@@ -123,4 +123,4 @@ Every box looks the same, so one small component draws them with different props
    The profile still shows, but there's no match score and no Send button. A link goes to the Roommate profile tab, because the score needs both profiles.
 
 5. **Can a student report someone?**
-   Yes, "Report user" goes to `/report/user/:userId`. For now it opens a "coming soon" page, and the form comes with screen 20.
+   Yes, "Report user" goes to `/report/user/:userId`, the Report screen (screen 20). The report goes to the admin team and stays private.

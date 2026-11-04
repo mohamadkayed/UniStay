@@ -119,6 +119,9 @@ function DormDetails() {
           <DormCostBox dorm={dorm} />
           <OwnerCard owner={dorm.owner} />
           <RequestForm dormId={dorm._id} ownerName={dorm.owner.fullName} />
+          <p className="text-center">
+            <Link to={`/report/dorm/${dorm._id}`} className="rounded text-xs font-medium text-neutral-500 underline hover:text-black">Report listing</Link>
+          </p>
         </aside>
       </div>
 

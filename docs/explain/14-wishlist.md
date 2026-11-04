@@ -13,7 +13,7 @@
 | `utils/distance.js` | `getDistanceKm`, for the card and the distance sort. |
 | `utils/constants.js` | `SAVED_SORT_OPTIONS`: the three sort choices. |
 | `hooks/useFetch.js` | Loads the data and gives `isLoading`, `error`, `refetch`. |
-| `routes/AppRoutes.jsx` | The `/student/wishlist` route, and a "coming soon" page at `/compare`. |
+| `routes/AppRoutes.jsx` | The `/student/wishlist` route. |
 
 ## Flow: removing a dorm
 

@@ -18,7 +18,7 @@
 | `services/roommateService.js` | `getRoommateRequests`, `respondToRoommateRequest`. |
 | `utils/constants.js` | `REQUEST_STATUSES`, `ROOMMATE_REQUEST_STATUSES`. |
 | `utils/timeAgo.js`, `utils/formatDate.js` | "4d ago" and "Oct 29, 2026". |
-| `routes/AppRoutes.jsx` | `/student/requests/:requestId?`, and a placeholder for the review screen. |
+| `routes/AppRoutes.jsx` | `/student/requests/:requestId?`. "Write a review" goes to screen 19, `/dorms/:id/review`. |
 
 ## Flow: sending a message
 
@@ -47,6 +47,14 @@ The `?` makes the id optional, so the same page handles both URLs and keeps its 
 ```
 
 With an id in the URL, the list is hidden on phones but shown on desktop (`lg:`). The thread does the opposite. So on a phone the conversation looks like its own page, and on desktop it's the right panel.
+
+### `MyRequests.jsx`: opening the roommate tab from a link
+
+```js
+const [activeTab, setActiveTab] = useState(searchParams.get('tab') === ROOMMATE_TAB ? ROOMMATE_TAB : DORM_TAB)
+```
+
+The Roommate profile page (screen 18) and the roommate notification link to `/student/requests?tab=roommate`, so the page reads the starting tab from the URL.
 
 ### `RequestThread.jsx`: new messages without duplicates
 

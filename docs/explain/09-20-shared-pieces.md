@@ -1,6 +1,6 @@
 # Screens 09–20: shared pieces
 
-This task built no pages. It prepared what the student screens (09–20) will use.
+This task built no pages. It prepared what the student screens (09–20) use.
 
 ## File map
 
@@ -20,11 +20,11 @@ This task built no pages. It prepared what the student screens (09–20) will us
 | `components/ui/StarRating.jsx` | Stars to read (no `onChange`) or to choose (with `onChange`). |
 | `layout/Sidebar.jsx` | Student links, active link in black, drawer on phones. |
 | `layout/DashboardLayout.jsx` | Sidebar + page; `min-w-0` stops wide content from pushing the page sideways. |
-| `routes/AppRoutes.jsx` | "Coming soon" pages for the sidebar links that have no screen yet. |
+| `routes/AppRoutes.jsx` | One route per student screen. All of them are built now. |
 
-## Flow: cancelling a request (how a future screen will use these pieces)
+## Flow: cancelling a request (how screen 16 uses these pieces)
 
-1. **Requests page (not built yet)**: the student clicks "Cancel", and `isOpen` becomes true.
+1. **`CancelRequest.jsx`**: the student clicks "Cancel request", and `isOpen` becomes true.
 2. **`Modal.jsx` → `useEffect`**: `isOpen` is true, so it calls `dialog.showModal()`.
 3. The student confirms → the page calls **`requestService.js` → `cancelRequest(requestId)`**.
 4. **Mock mode**: it finds the request in `mockRequests`. If the status is not `pending`, it returns `mockError(400, 'Only pending requests can be cancelled.')`. Otherwise it sets `cancelled` and returns `mockResponse(...)` after 400 ms.

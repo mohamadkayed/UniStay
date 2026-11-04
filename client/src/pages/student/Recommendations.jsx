@@ -64,7 +64,7 @@ function Recommendations() {
 
         {!hasPreferences && (
           <EmptyState title="Tell us what you're looking for" message="Add your budget and preferences so we can rank homes for you.">
-            <Link to={PREFERENCES_PATH} className="rounded-lg font-semibold underline">Set your preferences</Link>
+            <Link to={PREFERENCES_PATH} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Set your preferences</Link>
           </EmptyState>
         )}
 

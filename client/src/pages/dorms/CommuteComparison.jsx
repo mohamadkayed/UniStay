@@ -92,7 +92,7 @@ function CommuteComparison() {
 
         {data.dorms.length === 0 && (
           <EmptyState title="No saved homes yet" message="Save a home you like, then compare the commute from here.">
-            <Link to="/search" className="rounded-lg font-semibold underline">Search dorms</Link>
+            <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Search dorms</Link>
           </EmptyState>
         )}
         {data.dorms.length > 0 && rows.length === 0 && (

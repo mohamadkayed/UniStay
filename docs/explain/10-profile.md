@@ -44,6 +44,15 @@
 - A component that stays on the page keeps its state, so unsaved changes survive switching tabs.
 - If we rendered only the active tab, its `useState` would start again from the old profile each time.
 
+### `Profile.jsx`: opening one tab from a link
+
+```js
+const tabInLink = searchParams.get('tab')
+const [activeTab, setActiveTab] = useState(tabs.some((tab) => tab.value === tabInLink) ? tabInLink : 'personal')
+```
+
+Recommendations links to `?tab=housing`, and the roommate screens link to `?tab=roommate`. If the name isn't a real tab, the page opens Personal info, so no tab ends up empty.
+
 ### `AuthContext.jsx`: `updateUser`
 
 ```js

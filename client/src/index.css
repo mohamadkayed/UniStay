@@ -12,6 +12,7 @@ body {
 /* Visible focus ring for keyboard users on every link and button (Button has its own ring) */
 a:focus-visible,
 button:focus-visible,
-input[type='checkbox']:focus-visible {
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
   @apply outline-2 outline-offset-2 outline-black;
 }

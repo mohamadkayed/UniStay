@@ -15,7 +15,7 @@
 | `services/universityService.js` | `getUniversities`. |
 | `hooks/useFetch.js` | Loads the data again when a filter changes. |
 | `pages/student/Profile.jsx` | `?tab=roommate` opens the Roommate profile tab. |
-| `routes/AppRoutes.jsx` | The `/roommates` route, and a placeholder for `/roommates/:userId` until screen 18. |
+| `routes/AppRoutes.jsx` | The `/roommates` route. A card opens `/roommates/:userId` (screen 18). |
 
 ## Flow: changing a filter
 

@@ -92,7 +92,7 @@ function StudentDashboard() {
         <section>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold">Recommended for you</h2>
-            <Link to="/student/recommendations" className="rounded-lg text-sm font-semibold underline">See all</Link>
+            <Link to="/student/recommendations" className="text-sm font-semibold text-neutral-600 hover:text-black">View all</Link>
           </div>
           {recommendations.length === 0 ? (
             <div className="mt-4">
@@ -100,7 +100,7 @@ function StudentDashboard() {
                 <EmptyState title="No matching homes yet" message="Try adding more cities to your preferences." />
               ) : (
                 <EmptyState title="Tell us what you're looking for" message="Add your budget and preferences so we can rank homes for you.">
-                  <Link to="/student/profile?tab=housing" className="rounded-lg font-semibold underline">Set your preferences</Link>
+                  <Link to="/student/profile?tab=housing" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Set your preferences</Link>
                 </EmptyState>
               )}
             </div>
