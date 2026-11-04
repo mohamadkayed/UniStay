@@ -1,0 +1,91 @@
+import { Link } from 'react-router-dom'
+import { RotateCw, SlidersHorizontal } from 'lucide-react'
+import DormCard from '../../components/common/DormCard'
+import Alert from '../../components/ui/Alert'
+import Button from '../../components/ui/Button'
+import EmptyState from '../../components/ui/EmptyState'
+import Loader from '../../components/ui/Loader'
+import useFetch from '../../hooks/useFetch'
+import useSavedDorms from '../../hooks/useSavedDorms'
+import DashboardLayout from '../../layout/DashboardLayout'
+import { getDormsForStudent } from '../../services/dormService'
+import { getUniversities } from '../../services/universityService'
+import { getProfile } from '../../services/userService'
+import { hasHousingPreferences, rankDorms } from '../../utils/scoreDorm'
+import PreferenceChips from './PreferenceChips'
+
+const MAX_RECOMMENDATIONS = 12
+const PREFERENCES_PATH = '/student/profile?tab=housing'
+
+// The profile comes first because the dorms to load depend on the student's university and cities
+async function loadRecommendations() {
+  const profile = await getProfile()
+  const [universities, dorms] = await Promise.all([getUniversities(), getDormsForStudent(profile)])
+  return { profile, universities, dorms }
+}
+
+function Recommendations() {
+  const { data, isLoading, error, refetch } = useFetch(loadRecommendations, [])
+  const { canSave, isSaved, toggleSave, saveError } = useSavedDorms()
+
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Finding your best matches" /></div></DashboardLayout>
+
+  if (error) {
+    return (
+      <DashboardLayout>
+        <Alert type="error">
+          <p>{error}</p>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+        </Alert>
+      </DashboardLayout>
+    )
+  }
+
+  const { profile, universities, dorms } = data
+  const university = universities.find((item) => item._id === profile.university)
+  const hasPreferences = hasHousingPreferences(profile)
+  const recommendations = hasPreferences ? rankDorms(dorms, profile, university).slice(0, MAX_RECOMMENDATIONS) : []
+
+  return (
+    <DashboardLayout>
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Recommended for you</h1>
+            <p className="mt-2 text-neutral-600">Ranked by how well each home fits your preferences, with the reasons why.</p>
+          </div>
+          <Link to={PREFERENCES_PATH} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100">
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            Edit preferences
+          </Link>
+        </div>
+
+        {saveError && <Alert type="error">{saveError}</Alert>}
+
+        {!hasPreferences && (
+          <EmptyState title="Tell us what you're looking for" message="Add your budget and preferences so we can rank homes for you.">
+            <Link to={PREFERENCES_PATH} className="rounded-lg font-semibold underline">Set your preferences</Link>
+          </EmptyState>
+        )}
+
+        {hasPreferences && (
+          <>
+            <PreferenceChips preferences={profile.preferences} university={university} />
+            {recommendations.length === 0 ? (
+              <EmptyState title="No matching homes yet" message="Try adding more cities to your preferences." />
+            ) : (
+              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {recommendations.map(({ dorm, score, reasons }) => (
+                  <DormCard key={dorm._id} dorm={dorm} matchScore={score} reasons={reasons}
+                    showSaveButton={canSave} isSaved={isSaved(dorm._id)} onToggleSave={toggleSave} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </DashboardLayout>
+  )
+}
+
+export default Recommendations
