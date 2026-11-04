@@ -4,7 +4,7 @@ import { Calculator, Search, Users } from 'lucide-react'
 const actions = [
   { label: 'Search dorms', to: '/search', Icon: Search },
   { label: 'Cost calculator', to: '/calculator', Icon: Calculator },
-  { label: 'Find a roommate', to: '/student/roommates', Icon: Users },
+  { label: 'Find a roommate', to: '/roommates', Icon: Users },
 ]
 
 function QuickActions() {

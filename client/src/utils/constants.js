@@ -86,6 +86,9 @@ export const SLEEP_SCHEDULES = [
   { value: 'flexible', label: 'Flexible' },
 ]
 
+// The choices of the "Max budget" filter on the roommate screen, in $ per month
+export const ROOMMATE_BUDGET_OPTIONS = [300, 400, 500, 600]
+
 export const STUDY_HABITS = [
   { value: 'quiet_room', label: 'Quiet, in my room' },
   { value: 'with_music', label: 'With music on' },

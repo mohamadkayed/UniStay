@@ -13,7 +13,7 @@ const extraLinks = {
     { label: 'Wishlist', to: '/student/wishlist', Icon: Heart },
     { label: 'Compare', to: '/compare', Icon: Scale },
     { label: 'Requests', to: '/student/requests', Icon: MessageSquare },
-    { label: 'Roommates', to: '/student/roommates', Icon: Users },
+    { label: 'Roommates', to: '/roommates', Icon: Users },
     { label: 'Calculator', to: '/calculator', Icon: Calculator },
     { label: 'Commute', to: '/commute', Icon: Bus },
     { label: 'Notifications', to: '/notifications', Icon: Bell },
