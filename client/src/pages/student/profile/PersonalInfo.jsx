@@ -1,0 +1,102 @@
+import { useState } from 'react'
+import Alert from '../../../components/ui/Alert'
+import Button from '../../../components/ui/Button'
+import Input from '../../../components/ui/Input'
+import Select from '../../../components/ui/Select'
+import useAuth from '../../../hooks/useAuth'
+import { updateProfile } from '../../../services/userService'
+import { GENDERS, STUDY_YEARS } from '../../../utils/constants'
+import { getErrorMessage } from '../../../utils/getErrorMessage'
+import { getInitials } from '../../../utils/getInitials'
+import { isValidLebanesePhone } from '../../../utils/validators'
+
+function validate(form) {
+  const errors = {}
+  if (form.fullName.trim().length < 3) errors.fullName = 'Enter your full name'
+  if (!isValidLebanesePhone(form.phone)) errors.phone = 'Enter an 8-digit Lebanese number'
+  if (!form.university) errors.university = 'Choose your university'
+  if (!form.major.trim()) errors.major = 'Enter your major'
+  if (!form.year) errors.year = 'Choose your year'
+  if (!form.gender) errors.gender = 'Choose your gender'
+  return errors
+}
+
+function PersonalInfo({ profile, universities }) {
+  const { updateUser } = useAuth()
+  const [form, setForm] = useState({
+    fullName: profile.fullName || '',
+    phone: profile.phone || '',
+    university: profile.university || '',
+    major: profile.major || '',
+    year: profile.year ? String(profile.year) : '',
+    gender: profile.gender || '',
+  })
+  const [errors, setErrors] = useState({})
+  const [successMessage, setSuccessMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleChange = (event) => {
+    setForm({ ...form, [event.target.name]: event.target.value })
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setSuccessMessage('')
+    setErrorMessage('')
+
+    // Allow "71 234 567" but send "71234567"
+    const cleanForm = { ...form, phone: form.phone.replace(/\s/g, ''), fullName: form.fullName.trim(), major: form.major.trim() }
+    const formErrors = validate(cleanForm)
+    setErrors(formErrors)
+    if (Object.keys(formErrors).length > 0) return
+
+    setIsLoading(true)
+    try {
+      const changes = { ...cleanForm, year: Number(cleanForm.year) }
+      await updateProfile(changes)
+      // The sidebar shows the name from AuthContext, so it must change there too
+      updateUser(changes)
+      setSuccessMessage('Your personal info was saved.')
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Could not save your personal info. Please try again.'))
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-5 rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+      {successMessage && <Alert type="success">{successMessage}</Alert>}
+      {errorMessage && <Alert type="error">{errorMessage}</Alert>}
+
+      <div className="flex items-center gap-4">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-xl font-bold" aria-hidden="true">
+          {getInitials(form.fullName)}
+        </span>
+        <p className="min-w-0 truncate text-lg font-bold">{form.fullName}</p>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Input id="fullName" name="fullName" label="Full name" autoComplete="name"
+          value={form.fullName} onChange={handleChange} error={errors.fullName} />
+        <Input id="email" label="Email" type="email" value={profile.email || ''} readOnly />
+        <Input id="phone" name="phone" label="Phone" type="tel" prefix="+961" autoComplete="tel-national"
+          value={form.phone} onChange={handleChange} error={errors.phone} />
+        <Select id="gender" name="gender" label="Gender" options={GENDERS}
+          value={form.gender} onChange={handleChange} error={errors.gender} />
+        <Select id="university" name="university" label="University" className="sm:col-span-2"
+          options={universities.map((item) => ({ value: item._id, label: item.name }))}
+          value={form.university} onChange={handleChange} error={errors.university} />
+        <Input id="major" name="major" label="Major"
+          value={form.major} onChange={handleChange} error={errors.major} />
+        <Select id="year" name="year" label="Year of study" options={STUDY_YEARS}
+          value={form.year} onChange={handleChange} error={errors.year} />
+      </div>
+
+      <Button type="submit" isLoading={isLoading}>{isLoading ? 'Saving...' : 'Save personal info'}</Button>
+    </form>
+  )
+}
+
+export default PersonalInfo
