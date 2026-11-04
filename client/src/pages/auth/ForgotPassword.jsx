@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, Info, KeyRound } from 'lucide-react'
+import Alert from '../../components/ui/Alert'
+import Button from '../../components/ui/Button'
+import Input from '../../components/ui/Input'
+import { forgotPassword } from '../../services/authService'
+import { isValidEmail } from '../../utils/validators'
+import CenteredAuthLayout from './CenteredAuthLayout'
+
+const SUCCESS_MESSAGE = 'If an account exists for this email, we sent a reset link.'
+
+function ForgotPassword() {
+  const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setSuccessMessage('')
+    setErrorMessage('')
+
+    if (!isValidEmail(email.trim())) {
+      setEmailError('Enter a valid email')
+      return
+    }
+    setEmailError('')
+
+    setIsLoading(true)
+    try {
+      await forgotPassword(email.trim())
+      setSuccessMessage(SUCCESS_MESSAGE)
+    } catch (error) {
+      // We show the same message whether the email has an account or not (even if the server says "not found").
+      // Otherwise anyone could type emails here to find out who is registered on UniStay.
+      // We only show an error when the server could not be reached or crashed, because that says nothing about the account.
+      if (!error.response || error.response.status >= 500) {
+        setErrorMessage('Could not send the reset link right now. Please try again later.')
+      } else {
+        setSuccessMessage(SUCCESS_MESSAGE)
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const loginLink = (
+    <p className="text-sm text-neutral-600">
+      Remembered it?{' '}
+      <Link to="/login" className="font-semibold text-black hover:underline">Log in</Link>
+    </p>
+  )
+
+  return (
+    <CenteredAuthLayout headerAction={loginLink} isCentered={false}>
+      <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-neutral-100">
+        <KeyRound size={36} strokeWidth={1.8} aria-hidden="true" />
+      </span>
+
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Step 1 of 2</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Forgot your password?</h1>
+        <p className="mt-3 text-neutral-600">Enter the email you signed up with and we&apos;ll send you a link to reset it.</p>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        {successMessage && <Alert type="success">{successMessage}</Alert>}
+        {errorMessage && <Alert type="error">{errorMessage}</Alert>}
+
+        <Input id="email" label="Email" type="email" autoComplete="email"
+          value={email} onChange={(event) => setEmail(event.target.value)} error={emailError} />
+
+        <Button type="submit" isLoading={isLoading} size="lg" className="w-full">
+          {isLoading ? 'Sending...' : 'Send reset link'}
+        </Button>
+      </form>
+
+      <p className="flex items-start gap-3 rounded-lg bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+        <Info size={18} className="mt-0.5 shrink-0 text-neutral-500" aria-hidden="true" />
+        The link is valid for 30 minutes. For your security, we won&apos;t say whether this email has an account.
+      </p>
+
+      <Link to="/login" className="flex items-center gap-2 self-center text-sm font-semibold hover:underline">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to log in
+      </Link>
+    </CenteredAuthLayout>
+  )
+}
+
+export default ForgotPassword
