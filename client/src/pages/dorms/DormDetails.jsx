@@ -18,6 +18,7 @@ import DormLocation from './DormLocation'
 import MobileRequestBar from './MobileRequestBar'
 import OwnerCard from './OwnerCard'
 import RequestForm from './RequestForm'
+import DormReviews from './reviews/DormReviews'
 
 function DormDetails() {
   const { id } = useParams()
@@ -110,6 +111,8 @@ function DormDetails() {
           </section>
 
           <DormLocation location={dorm.location} university={university} />
+
+          <DormReviews dormId={dorm._id} />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

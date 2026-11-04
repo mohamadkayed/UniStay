@@ -14,6 +14,7 @@ import CommuteComparison from '../pages/dorms/CommuteComparison'
 import CompareDorms from '../pages/dorms/CompareDorms'
 import DormDetails from '../pages/dorms/DormDetails'
 import SearchDorms from '../pages/dorms/SearchDorms'
+import WriteReview from '../pages/dorms/WriteReview'
 import Notifications from '../pages/notifications/Notifications'
 import MyRequests from '../pages/student/MyRequests'
 import RoommateMatching from '../pages/roommates/RoommateMatching'
@@ -29,7 +30,6 @@ import { ROLES } from '../utils/constants'
 
 // Student screens that are not built yet. Each one moves out of this list when it is built.
 const studentPlaceholders = [
-  { path: '/dorms/:id/review', title: 'Write a review' },
   { path: '/report/user/:userId', title: 'Report user' },
 ]
 
@@ -78,6 +78,7 @@ function AppRoutes() {
         <Route path="/" element={<Landing />} />
         <Route path="/search" element={<SearchDorms />} />
         <Route path="/dorms/:id" element={<DormDetails />} />
+        <Route path="/dorms/:id/review" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><WriteReview /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
         <Route path="/calculator" element={<CostCalculator />} />
         <Route path="*" element={<NotFoundPage />} />

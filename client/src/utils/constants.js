@@ -127,6 +127,14 @@ export const ROOMMATE_REQUEST_STATUSES = [
   { value: 'declined', label: 'Declined', badge: 'danger' },
 ]
 
+// value matches the fields of POST /api/dorms/:id/reviews
+export const REVIEW_CATEGORIES = [
+  { value: 'cleanliness', label: 'Cleanliness' },
+  { value: 'value', label: 'Value for money' },
+  { value: 'location', label: 'Location' },
+  { value: 'owner', label: 'Owner' },
+]
+
 export const STUDY_YEARS = [
   { value: '1', label: 'Year 1' },
   { value: '2', label: 'Year 2' },
