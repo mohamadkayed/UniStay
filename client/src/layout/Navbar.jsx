@@ -1,0 +1,101 @@
+import { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Menu, X } from 'lucide-react'
+import useAuth from '../hooks/useAuth'
+import { DASHBOARD_PATHS } from '../utils/constants'
+import logo from '../assets/logo/unistay-logo-black.svg'
+import NotificationBell from './NotificationBell'
+
+const navLinks = [
+  { label: 'Find dorms', to: '/search' },
+  { label: 'Cost calculator', to: '/calculator' },
+  { label: 'For owners', to: '/register?role=owner' },
+]
+
+const linkClasses = 'rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-600 hover:text-black'
+const blackButtonClasses = 'rounded-lg bg-black px-4 py-2 text-center text-sm font-semibold text-white hover:bg-neutral-800'
+
+function Navbar() {
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  const closeMenu = () => setIsMenuOpen(false)
+
+  const handleLogout = () => {
+    logout()
+    closeMenu()
+    navigate('/')
+  }
+
+  // Right side of the navbar: changes when the user is logged in
+  const accountLinks = user ? (
+    <>
+      <button type="button" onClick={handleLogout} className={linkClasses}>
+        Log out
+      </button>
+      <Link to={DASHBOARD_PATHS[user.role]} onClick={closeMenu} className={`md:ml-2 ${blackButtonClasses}`}>
+        Dashboard
+      </Link>
+    </>
+  ) : (
+    <>
+      <NavLink to="/login" onClick={closeMenu} className={linkClasses}>
+        Log in
+      </NavLink>
+      <Link to="/register" onClick={closeMenu} className={`md:ml-2 ${blackButtonClasses}`}>
+        Sign up
+      </Link>
+    </>
+  )
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link to="/" className="rounded-lg">
+          <img src={logo} alt="UniStay" className="h-8 w-auto" />
+        </Link>
+
+        <div className="flex items-center gap-1">
+          {/* Desktop links */}
+          <div className="hidden items-center gap-1 md:flex">
+            {navLinks.map((link) => (
+              <NavLink key={link.to} to={link.to} className={linkClasses}>
+                {link.label}
+              </NavLink>
+            ))}
+            {accountLinks}
+          </div>
+
+          {/* The bell stays visible on phones too, next to the menu button */}
+          {user && <NotificationBell />}
+
+          {/* Mobile hamburger button */}
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+            className="rounded-lg p-2 text-neutral-900 hover:bg-neutral-100 md:hidden"
+          >
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile menu */}
+      {isMenuOpen && (
+        <div className="flex flex-col gap-1 border-t border-neutral-200 px-4 py-3 md:hidden">
+          {navLinks.map((link) => (
+            <NavLink key={link.to} to={link.to} onClick={closeMenu} className={linkClasses}>
+              {link.label}
+            </NavLink>
+          ))}
+          {accountLinks}
+        </div>
+      )}
+    </header>
+  )
+}
+
+export default Navbar

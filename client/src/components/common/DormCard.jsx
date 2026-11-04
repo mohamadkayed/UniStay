@@ -1,0 +1,95 @@
+import { Link } from 'react-router-dom'
+import { BedDouble, Heart, MapPin, Navigation, Star } from 'lucide-react'
+import { calculateMonthlyTotal } from '../../utils/calculateCost'
+import { formatPrice } from '../../utils/formatPrice'
+import { GENDER_POLICIES, ROOM_TYPES } from '../../utils/constants'
+import dormPlaceholder from '../../assets/images/placeholders/dorm-placeholder.jpg'
+
+// Finds the label of a value in a constants list, e.g. 'girls' → 'Girls only'
+function getLabel(list, value) {
+  return list.find((item) => item.value === value)?.label || value
+}
+
+// dorm uses the ERD "listings" fields. distanceKm is only there when a university is selected.
+// showSaveButton / isSaved / onToggleSave control the heart button.
+// matchScore and reasons are only passed on recommended dorms.
+function DormCard({ dorm, universityName, showSaveButton = false, isSaved = false, onToggleSave, matchScore, reasons = [] }) {
+  const photoUrl = dorm.photos?.[0]?.url || dormPlaceholder
+  const monthlyTotal = calculateMonthlyTotal({ rent: dorm.rent, costs: dorm.extraCosts })
+
+  return (
+    // "relative" + the title link's "after:inset-0" make the whole card clickable, while the heart stays its own button
+    <article className="relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-shadow hover:shadow-md">
+      <div className="relative h-48 bg-neutral-100">
+        <img src={photoUrl} alt={dorm.title} loading="lazy" className="h-full w-full object-cover" />
+        <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-700">
+          {getLabel(GENDER_POLICIES, dorm.genderPolicy)}
+        </span>
+        {matchScore !== undefined && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">{matchScore}% match</span>
+        )}
+        {showSaveButton && (
+          <button
+            type="button"
+            onClick={() => onToggleSave(dorm._id)}
+            aria-label={isSaved ? `Remove ${dorm.title} from saved` : `Save ${dorm.title}`}
+            aria-pressed={isSaved}
+            className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white hover:bg-neutral-100"
+          >
+            <Heart size={18} className={isSaved ? 'fill-black' : ''} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <div className="flex items-center justify-between gap-2 text-sm text-neutral-500">
+          <span className="flex items-center gap-1.5">
+            <BedDouble size={15} aria-hidden="true" />
+            {getLabel(ROOM_TYPES, dorm.roomType)}
+          </span>
+          {dorm.ratingAvg && (
+            <span className="flex items-center gap-1 font-semibold text-black">
+              <Star size={14} className="fill-black" aria-hidden="true" />
+              {dorm.ratingAvg}
+            </span>
+          )}
+        </div>
+
+        <h3 className="text-lg font-bold tracking-tight">
+          <Link to={`/dorms/${dorm._id}`} className="after:absolute after:inset-0 hover:underline">
+            {dorm.title}
+          </Link>
+        </h3>
+
+        <p className="flex items-center gap-1.5 text-sm text-neutral-500">
+          <MapPin size={15} aria-hidden="true" />
+          {dorm.location.address}, {dorm.location.city}
+        </p>
+        {dorm.distanceKm !== undefined && universityName && (
+          <p className="flex items-center gap-1.5 text-sm font-medium text-neutral-700">
+            <Navigation size={15} aria-hidden="true" />
+            {dorm.distanceKm} km from {universityName}
+          </p>
+        )}
+
+        {reasons.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5 pb-2">
+            {reasons.slice(0, 3).map((reason) => (
+              <li key={reason} className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700">{reason}</li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-auto border-t border-neutral-100 pt-4">
+          <p className="whitespace-nowrap">
+            <span className="text-2xl font-extrabold tracking-tight">{formatPrice(dorm.rent)}</span>
+            <span className="text-sm text-neutral-500"> / month rent</span>
+          </p>
+          <p className="mt-1 text-sm font-semibold text-neutral-700">≈ {formatPrice(monthlyTotal)}/month all-in</p>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export default DormCard
