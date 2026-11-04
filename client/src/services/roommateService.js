@@ -41,7 +41,8 @@ export async function getRoommates(filters = {}) {
 export async function getRoommate(userId) {
   if (USE_MOCK) {
     const roommate = mockRoommates.find((item) => item._id === userId)
-    if (!roommate) return mockError(404, 'This student was not found.')
+    // Same gender only, also when the id is typed into the URL (the real backend must do the same)
+    if (!roommate || roommate.gender !== mockStudent.gender) return mockError(404, 'This student was not found.')
 
     const isAccepted = mockRoommateRequests.some((request) =>
       request.status === 'accepted' && (request.sender._id === userId || request.receiver._id === userId))

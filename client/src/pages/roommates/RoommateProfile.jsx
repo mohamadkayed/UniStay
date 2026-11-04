@@ -1,0 +1,120 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, Lock, Mail, Phone, RotateCw } from 'lucide-react'
+import Alert from '../../components/ui/Alert'
+import Button from '../../components/ui/Button'
+import EmptyState from '../../components/ui/EmptyState'
+import Loader from '../../components/ui/Loader'
+import useFetch from '../../hooks/useFetch'
+import DashboardLayout from '../../layout/DashboardLayout'
+import { getRoommate, getRoommateRequests } from '../../services/roommateService'
+import { getUniversities } from '../../services/universityService'
+import { getProfile } from '../../services/userService'
+import { STUDY_YEARS } from '../../utils/constants'
+import { getInitials } from '../../utils/getInitials'
+import { calculateMatchScore, isRoommateProfileReady } from '../../utils/matchScore'
+import MatchLists from './MatchLists'
+import RoommateDetails from './RoommateDetails'
+import RoommateRequestAction from './RoommateRequestAction'
+
+async function loadRoommateProfile(userId) {
+  const [profile, universities, roommate, requests] = await Promise.all([getProfile(), getUniversities(), getRoommate(userId), getRoommateRequests()])
+  // The request between me and this student, in either direction, if there is one
+  const request = [...requests.sent, ...requests.received].find((item) => item.sender._id === userId || item.receiver._id === userId)
+  return { profile, universities, roommate, request }
+}
+
+function RoommateProfile() {
+  const { userId } = useParams()
+  const { data, isLoading, error, errorStatus, refetch } = useFetch(() => loadRoommateProfile(userId), [userId])
+  // A request sent from this page, so the button changes without loading again
+  const [sentRequest, setSentRequest] = useState(null)
+
+  const backLink = (
+    <Link to="/roommates" className="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-neutral-600 hover:text-black">
+      <ArrowLeft size={16} aria-hidden="true" />
+      Back to matches
+    </Link>
+  )
+
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading this profile" /></div></DashboardLayout>
+
+  if (errorStatus === 404) {
+    return (
+      <DashboardLayout>
+        <EmptyState title="Student not found" message="This student may have stopped looking for a roommate.">{backLink}</EmptyState>
+      </DashboardLayout>
+    )
+  }
+
+  if (error) {
+    return (
+      <DashboardLayout>
+        <Alert type="error">
+          <p>{error}</p>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+        </Alert>
+      </DashboardLayout>
+    )
+  }
+
+  const { profile, universities, roommate } = data
+  // The page stays open when moving to another student, so check the sent request is for this one
+  const request = sentRequest?.receiver._id === userId ? sentRequest : data.request
+  const firstName = roommate.fullName.split(' ')[0]
+  const university = universities.find((item) => item._id === roommate.university)
+  const year = STUDY_YEARS.find((item) => item.value === String(roommate.year))
+  const isMyProfileReady = isRoommateProfileReady(profile.roommateProfile)
+  const match = isMyProfileReady ? calculateMatchScore(profile.roommateProfile, roommate.roommateProfile) : null
+  // The server only sends these after a request is accepted. The status check is a second safety.
+  const isConnected = request?.status === 'accepted'
+
+  return (
+    <DashboardLayout>
+      <div className="mx-auto max-w-6xl space-y-6">
+        {backLink}
+
+        <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+          <aside className="flex flex-col items-center gap-4 rounded-xl border border-neutral-200 bg-white p-6 text-center">
+            <span className="flex h-24 w-24 items-center justify-center rounded-xl bg-neutral-100 text-3xl font-bold" aria-hidden="true">{getInitials(roommate.fullName)}</span>
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight">{firstName}</h1>
+              <p className="mt-1 text-sm text-neutral-600">{university?.name}</p>
+              <p className="text-sm text-neutral-600">{roommate.major} · {year?.label || `Year ${roommate.year}`}</p>
+            </div>
+            {match && <span className="rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-white">{match.score}% match</span>}
+
+            {isMyProfileReady ? (
+              <RoommateRequestAction userId={userId} firstName={firstName} myId={profile._id} request={request} onSent={setSentRequest} />
+            ) : (
+              <p className="text-sm text-neutral-600">
+                <Link to="/student/profile?tab=roommate" className="rounded font-semibold underline">Set up your roommate profile</Link> to see your match and send a request.
+              </p>
+            )}
+
+            {isConnected ? (
+              <ul className="w-full space-y-2 rounded-lg bg-neutral-50 p-3 text-left text-sm">
+                <li><a href={`tel:${roommate.phone}`} className="flex items-center gap-2 rounded font-semibold hover:underline"><Phone size={15} aria-hidden="true" />{roommate.phone}</a></li>
+                <li><a href={`mailto:${roommate.email}`} className="flex items-center gap-2 break-all rounded font-semibold hover:underline"><Mail size={15} className="shrink-0" aria-hidden="true" />{roommate.email}</a></li>
+              </ul>
+            ) : (
+              <p className="flex items-start gap-2 text-left text-xs text-neutral-500">
+                <Lock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                Phone and email stay hidden until a request is accepted.
+              </p>
+            )}
+
+            <Link to={`/report/user/${userId}`} className="rounded text-xs font-medium text-neutral-500 underline hover:text-black">Report user</Link>
+          </aside>
+
+          <div className="min-w-0 space-y-6">
+            <RoommateDetails firstName={firstName} roommateProfile={roommate.roommateProfile} />
+            {match && <MatchLists matches={match.matches} differences={match.differences} />}
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  )
+}
+
+export default RoommateProfile

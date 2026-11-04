@@ -1,19 +1,22 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import Tabs from '../../components/ui/Tabs'
 import DashboardLayout from '../../layout/DashboardLayout'
 import DormRequests from './requests/DormRequests'
 import RoommateRequests from './requests/RoommateRequests'
 
 const DORM_TAB = 'dorm'
+const ROOMMATE_TAB = 'roommate'
 const tabs = [
   { value: DORM_TAB, label: 'Dorm requests' },
-  { value: 'roommate', label: 'Roommate requests' },
+  { value: ROOMMATE_TAB, label: 'Roommate requests' },
 ]
 
 function MyRequests() {
   const { requestId } = useParams()
-  const [activeTab, setActiveTab] = useState(DORM_TAB)
+  // A link can open the roommate tab directly: /student/requests?tab=roommate
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') === ROOMMATE_TAB ? ROOMMATE_TAB : DORM_TAB)
   // On phones an open conversation is its own page, so the title and tabs are hidden
   const isThreadOpen = Boolean(requestId) && activeTab === DORM_TAB
 
