@@ -68,9 +68,9 @@ export async function toggleSaveDorm(dormId) {
   return response.data
 }
 
-// Resolves to the list of dorms the student saved
+// Resolves to the list of dorms the student saved, in the order they were saved (oldest first)
 export async function getSavedDorms() {
-  if (USE_MOCK) return mockResponse(mockDorms.filter((dorm) => mockSavedDormIds.includes(dorm._id)))
+  if (USE_MOCK) return mockResponse(mockSavedDormIds.map((dormId) => mockDorms.find((dorm) => dorm._id === dormId)))
 
   const response = await api.get(SAVED_ENDPOINTS.LIST)
   return response.data

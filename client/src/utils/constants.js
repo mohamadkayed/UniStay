@@ -51,6 +51,13 @@ export const SORT_OPTIONS = [
   { value: 'distance', label: 'Closest to campus' },
 ]
 
+// The saved dorms are sorted in the page, so these values are not sent to the backend
+export const SAVED_SORT_OPTIONS = [
+  { value: 'recent', label: 'Recently saved' },
+  { value: 'price', label: 'Lowest total cost' },
+  { value: 'distance', label: 'Closest to campus' },
+]
+
 // Values match notifications.type
 export const NOTIFICATION_TYPES = {
   INQUIRY_REPLY: 'inquiry_reply',

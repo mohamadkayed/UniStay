@@ -13,13 +13,14 @@ function getLabel(list, value) {
 // dorm uses the ERD "listings" fields. distanceKm is only there when a university is selected.
 // showSaveButton / isSaved / onToggleSave control the heart button.
 // matchScore and reasons are only passed on recommended dorms.
-function DormCard({ dorm, universityName, showSaveButton = false, isSaved = false, onToggleSave, matchScore, reasons = [] }) {
+// className and children let a page add a ring or its own buttons at the bottom of the card.
+function DormCard({ dorm, universityName, showSaveButton = false, isSaved = false, onToggleSave, matchScore, reasons = [], className = '', children }) {
   const photoUrl = dorm.photos?.[0]?.url || dormPlaceholder
   const monthlyTotal = calculateMonthlyTotal({ rent: dorm.rent, costs: dorm.extraCosts })
 
   return (
     // "relative" + the title link's "after:inset-0" make the whole card clickable, while the heart stays its own button
-    <article className="relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-shadow hover:shadow-md">
+    <article className={`relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-shadow hover:shadow-md ${className}`}>
       <div className="relative h-48 bg-neutral-100">
         <img src={photoUrl} alt={dorm.title} loading="lazy" className="h-full w-full object-cover" />
         <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-700">
@@ -87,6 +88,9 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
           </p>
           <p className="mt-1 text-sm font-semibold text-neutral-700">≈ {formatPrice(monthlyTotal)}/month all-in</p>
         </div>
+
+        {/* z-10 lifts the buttons above the title link that covers the whole card */}
+        {children && <div className="relative z-10 border-t border-neutral-100 pt-3">{children}</div>}
       </div>
     </article>
   )
