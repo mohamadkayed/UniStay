@@ -11,7 +11,7 @@ const extraLinks = {
     { label: 'Search dorms', to: '/search', Icon: Search },
     { label: 'Recommendations', to: '/student/recommendations', Icon: Sparkles },
     { label: 'Wishlist', to: '/student/wishlist', Icon: Heart },
-    { label: 'Compare', to: '/student/compare', Icon: Scale },
+    { label: 'Compare', to: '/compare', Icon: Scale },
     { label: 'Requests', to: '/student/requests', Icon: MessageSquare },
     { label: 'Roommates', to: '/student/roommates', Icon: Users },
     { label: 'Calculator', to: '/calculator', Icon: Calculator },

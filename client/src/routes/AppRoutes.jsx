@@ -11,6 +11,7 @@ import ResetPassword from '../pages/auth/ResetPassword'
 import VerifyEmail from '../pages/auth/VerifyEmail'
 import CostCalculator from '../pages/calculator/CostCalculator'
 import CommuteComparison from '../pages/dorms/CommuteComparison'
+import CompareDorms from '../pages/dorms/CompareDorms'
 import DormDetails from '../pages/dorms/DormDetails'
 import SearchDorms from '../pages/dorms/SearchDorms'
 import Notifications from '../pages/notifications/Notifications'
@@ -25,8 +26,6 @@ import { ROLES } from '../utils/constants'
 
 // Student screens that are not built yet. Each one moves out of this list when it is built.
 const studentPlaceholders = [
-  { path: '/student/compare', title: 'Compare' },
-  { path: '/compare', title: 'Compare' },
   { path: '/student/requests', title: 'Requests' },
   { path: '/student/roommates', title: 'Roommates' },
 ]
@@ -50,6 +49,7 @@ function AppRoutes() {
       <Route path="/student/profile" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><Profile /></ProtectedRoute>} />
       <Route path="/student/recommendations" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><Recommendations /></ProtectedRoute>} />
       <Route path="/student/wishlist" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><SavedDorms /></ProtectedRoute>} />
+      <Route path="/compare" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><CompareDorms /></ProtectedRoute>} />
       <Route path="/commute" element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]}><CommuteComparison /></ProtectedRoute>} />
       {studentPlaceholders.map((page) => (
         <Route
