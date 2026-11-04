@@ -1,0 +1,42 @@
+import { Heart, MessageSquare } from 'lucide-react'
+import heroImage from '../../assets/images/storyboard/room-single-main.jpg'
+import markWhite from '../../assets/logo/unistay-mark-white.svg'
+
+const highlights = [
+  { Icon: Heart, title: 'Your saved homes', text: 'Your wishlist stays on your account' },
+  { Icon: MessageSquare, title: 'Owner replies', text: 'All your inquiries in one inbox' },
+]
+
+// Dark panel next to the login form on large screens
+function LoginSidePanel() {
+  return (
+    <aside className="relative hidden flex-col justify-center gap-9 overflow-hidden rounded-2xl bg-black p-12 text-white lg:flex">
+      <img src={markWhite} alt="" className="absolute -right-24 -top-24 w-96 opacity-[0.07]" />
+
+      <div className="relative">
+        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">Pick up where you left off</p>
+        <h2 className="mt-3 max-w-md text-4xl font-extrabold tracking-tight">Your saved homes are waiting.</h2>
+      </div>
+
+      <div className="relative max-w-lg rounded-xl bg-white p-3">
+        <img src={heroImage} alt="Furnished single student room" className="h-64 w-full rounded-lg object-cover" />
+      </div>
+
+      <ul className="relative max-w-lg space-y-3">
+        {highlights.map((item) => (
+          <li key={item.title} className="flex items-center gap-4 rounded-lg bg-white px-4 py-3 text-black">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-neutral-100">
+              <item.Icon size={20} aria-hidden="true" />
+            </span>
+            <span>
+              <strong className="block text-sm font-semibold">{item.title}</strong>
+              <span className="block text-sm text-neutral-500">{item.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+export default LoginSidePanel
