@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-white text-neutral-900 antialiased;
+}
+
+/* Visible focus ring for keyboard users on every link and button (Button has its own ring) */
+a:focus-visible,
+button:focus-visible,
+input[type='checkbox']:focus-visible {
+  @apply outline-2 outline-offset-2 outline-black;
+}
