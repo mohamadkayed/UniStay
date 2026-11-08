@@ -49,7 +49,7 @@ function Report() {
 
   const backPath = type === 'dorm' ? `/dorms/${id}` : `/roommates/${id}`
 
-  if (!reasons || errorStatus === 404) {
+  if (!reasons || errorStatus === 404 || errorStatus === 400) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <EmptyState title="Nothing to report here" message="This page or person does not exist anymore.">

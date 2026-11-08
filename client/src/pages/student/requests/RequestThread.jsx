@@ -49,6 +49,12 @@ function RequestThread({ requestId, onChange }) {
   const status = REQUEST_STATUSES.find((item) => item.value === statusValue)
   const isClosed = statusValue === 'rejected' || statusValue === 'cancelled'
 
+  // The list on the left shows the last message and the status, so it reloads too
+  const handleRefresh = () => {
+    refetch()
+    onChange()
+  }
+
   const handleSent = (message) => {
     setSentMessages([...sentMessages, message])
     onChange()
@@ -74,7 +80,7 @@ function RequestThread({ requestId, onChange }) {
           </div>
           <div className="flex items-center gap-2">
             <Badge variant={status?.badge}>{status?.label || statusValue}</Badge>
-            <Button variant="secondary" onClick={refetch} isLoading={isLoading}>
+            <Button variant="secondary" onClick={handleRefresh} isLoading={isLoading}>
               {!isLoading && <RotateCw size={16} aria-hidden="true" />}
               Refresh
             </Button>

@@ -41,7 +41,7 @@ export const AMENITIES = [
   { value: 'security', label: 'Security' },
 ]
 
-export const CITIES = ['Beirut', 'Jbeil', 'Tripoli', 'Saida']
+export const CITIES = ['Beirut', 'Jbeil', 'Tripoli', 'Saida', 'Zahle']
 
 // Values match the "sort" query of GET /api/dorms
 export const SORT_OPTIONS = [

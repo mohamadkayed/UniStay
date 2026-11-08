@@ -1,0 +1,172 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "fullName",
+      "email",
+      "passwordHash",
+      "role",
+      "status"
+    ],
+    "properties": {
+      "fullName": {
+        "bsonType": "string"
+      },
+      "email": {
+        "bsonType": "string"
+      },
+      "passwordHash": {
+        "bsonType": "string"
+      },
+      "role": {
+        "enum": [
+          "student",
+          "owner",
+          "admin"
+        ]
+      },
+      "status": {
+        "enum": [
+          "unverified",
+          "active",
+          "suspended"
+        ]
+      },
+      "gender": {
+        "enum": [
+          "male",
+          "female"
+        ]
+      },
+      "studentProfile": {
+        "bsonType": "object",
+        "properties": {
+          "campus": {
+            "bsonType": "objectId"
+          },
+          "budgetMax": {
+            "bsonType": "number",
+            "minimum": 0
+          },
+          "transportMode": {
+            "enum": [
+              "walk",
+              "service",
+              "van",
+              "car"
+            ]
+          },
+          "maxCommuteMinutes": {
+            "bsonType": "number",
+            "minimum": 0
+          },
+          "lookingForRoommate": {
+            "bsonType": "bool"
+          },
+          "habits": {
+            "bsonType": "object",
+            "properties": {
+              "smoking": {
+                "bsonType": "bool"
+              },
+              "sleepSchedule": {
+                "enum": [
+                  "early_bird",
+                  "night_owl",
+                  "flexible"
+                ]
+              },
+              "cleanliness": {
+                "bsonType": "number",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "guests": {
+                "bsonType": "bool"
+              },
+              "studyHabits": {
+                "enum": [
+                  "quiet_room",
+                  "with_music",
+                  "library",
+                  "group"
+                ]
+              }
+            }
+          },
+          "major": {
+            "bsonType": "string"
+          },
+          "year": {
+            "bsonType": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "roomTypes": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "objectId"
+            }
+          },
+          "cities": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "string"
+            }
+          },
+          "amenities": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "objectId"
+            }
+          },
+          "roommateBudget": {
+            "bsonType": "number",
+            "minimum": 0
+          },
+          "moveInDate": {
+            "bsonType": "date"
+          },
+          "bio": {
+            "bsonType": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "compareListings": {
+        "bsonType": "array",
+        "maxItems": 4,
+        "items": {
+          "bsonType": "objectId"
+        }
+      },
+      "ownerProfile": {
+        "bsonType": "object",
+        "properties": {
+          "phone": {
+            "bsonType": "string"
+          },
+          "isVerified": {
+            "bsonType": "bool"
+          }
+        }
+      },
+      "blockedUsers": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "objectId"
+        }
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      },
+      "phone": {
+        "bsonType": "string",
+        "pattern": "^[0-9]{8}$"
+      }
+    }
+  }
+}

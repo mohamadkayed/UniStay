@@ -1,0 +1,46 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "university",
+      "name",
+      "city",
+      "isActive"
+    ],
+    "properties": {
+      "university": {
+        "bsonType": "objectId"
+      },
+      "name": {
+        "bsonType": "string"
+      },
+      "city": {
+        "bsonType": "string"
+      },
+      "location": {
+        "bsonType": "object",
+        "properties": {
+          "lat": {
+            "bsonType": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "bsonType": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
+      },
+      "isActive": {
+        "bsonType": "bool"
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

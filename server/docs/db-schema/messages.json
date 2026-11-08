@@ -1,0 +1,42 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "conversationType",
+      "conversation",
+      "sender",
+      "text"
+    ],
+    "properties": {
+      "conversationType": {
+        "enum": [
+          "inquiry",
+          "roommateRequest"
+        ]
+      },
+      "conversation": {
+        "bsonType": "objectId"
+      },
+      "sender": {
+        "bsonType": "objectId"
+      },
+      "text": {
+        "bsonType": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "readAt": {
+        "bsonType": [
+          "date",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

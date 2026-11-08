@@ -1,0 +1,199 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "owner",
+      "title",
+      "status",
+      "availability"
+    ],
+    "properties": {
+      "owner": {
+        "bsonType": "objectId"
+      },
+      "roomType": {
+        "bsonType": "objectId"
+      },
+      "amenities": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "objectId"
+        }
+      },
+      "nearbyCampuses": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": [
+            "campus"
+          ],
+          "properties": {
+            "campus": {
+              "bsonType": "objectId"
+            }
+          }
+        }
+      },
+      "title": {
+        "bsonType": "string",
+        "maxLength": 120
+      },
+      "description": {
+        "bsonType": "string",
+        "maxLength": 3000
+      },
+      "propertyType": {
+        "enum": [
+          "dorm",
+          "apartment",
+          "studio"
+        ]
+      },
+      "genderPolicy": {
+        "enum": [
+          "boys",
+          "girls",
+          "mixed"
+        ]
+      },
+      "location": {
+        "bsonType": "object",
+        "properties": {
+          "address": {
+            "bsonType": "string"
+          },
+          "city": {
+            "bsonType": "string"
+          },
+          "lat": {
+            "bsonType": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "bsonType": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
+      },
+      "rent": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "deposit": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "extraCosts": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": [
+            "name",
+            "amount",
+            "frequency"
+          ],
+          "properties": {
+            "name": {
+              "bsonType": "string"
+            },
+            "amount": {
+              "bsonType": "number",
+              "minimum": 0
+            },
+            "frequency": {
+              "enum": [
+                "monthly",
+                "one_time"
+              ]
+            }
+          }
+        }
+      },
+      "totalMonthlyCost": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "capacity": {
+        "bsonType": "number",
+        "minimum": 1
+      },
+      "minLeaseMonths": {
+        "bsonType": "number",
+        "minimum": 1
+      },
+      "rules": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "string"
+        }
+      },
+      "photos": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "bsonType": "string"
+            },
+            "isCover": {
+              "bsonType": "bool"
+            }
+          }
+        }
+      },
+      "status": {
+        "enum": [
+          "draft",
+          "pending",
+          "approved",
+          "rejected",
+          "hidden",
+          "suspended"
+        ]
+      },
+      "availability": {
+        "enum": [
+          "available",
+          "full"
+        ]
+      },
+      "lastConfirmedAt": {
+        "bsonType": "date"
+      },
+      "adminFeedback": {
+        "bsonType": "object",
+        "properties": {
+          "reason": {
+            "bsonType": "string"
+          },
+          "reviewedBy": {
+            "bsonType": "objectId"
+          },
+          "reviewedAt": {
+            "bsonType": "date"
+          }
+        }
+      },
+      "viewsCount": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "ratingAvg": {
+        "bsonType": "number",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

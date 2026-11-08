@@ -1,0 +1,36 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "sender",
+      "receiver",
+      "status"
+    ],
+    "properties": {
+      "sender": {
+        "bsonType": "objectId"
+      },
+      "receiver": {
+        "bsonType": "objectId"
+      },
+      "matchScore": {
+        "bsonType": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "accepted",
+          "declined"
+        ]
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

@@ -93,9 +93,6 @@ Field names for a dorm/listing come from `docs/erd.png` (expected: title, descri
 Base URL comes from `.env` → `VITE_API_URL=http://localhost:5000/api`.
 The backend may not be running yet: forms must handle a failed request gracefully (show the error Alert, never crash).
 
-### Mock mode (temporary, until the backend routes exist)
-If `.env` has `VITE_USE_MOCK=true`, the service functions return data from `src/utils/mockData.js` (wrapped in a Promise with a small delay) instead of calling axios. The mock logic lives **only inside the service files**, so pages never know the difference. Delete mock mode when the backend is ready.
-
 ## Shared logic
 - `utils/calculateCost.js` — true monthly cost = rent + generator + electricity + water + internet + transport. Also returns semester (×4) and year (×12). Use it everywhere a total is shown.
 - `utils/distance.js` — straight-line km between two lat/lng points (Haversine). Used for "X km from campus" (no real routing APIs — out of scope).

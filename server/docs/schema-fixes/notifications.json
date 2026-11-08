@@ -1,0 +1,55 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "user",
+      "type",
+      "title",
+      "isRead"
+    ],
+    "properties": {
+      "user": {
+        "bsonType": "objectId"
+      },
+      "listing": {
+        "bsonType": [
+          "objectId",
+          "null"
+        ]
+      },
+      "type": {
+        "enum": [
+          "inquiry_reply",
+          "new_inquiry",
+          "listing_approved",
+          "listing_rejected",
+          "listing_changed",
+          "availability_reminder",
+          "roommate_request",
+          "review_reply",
+          "system",
+          "price_drop",
+          "dorm_available"
+        ]
+      },
+      "title": {
+        "bsonType": "string"
+      },
+      "message": {
+        "bsonType": "string"
+      },
+      "link": {
+        "bsonType": "string"
+      },
+      "isRead": {
+        "bsonType": "bool"
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

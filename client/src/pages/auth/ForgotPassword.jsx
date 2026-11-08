@@ -79,7 +79,7 @@ function ForgotPassword() {
 
       <p className="flex items-start gap-3 rounded-lg bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
         <Info size={18} className="mt-0.5 shrink-0 text-neutral-500" aria-hidden="true" />
-        The link is valid for 30 minutes. For your security, we won&apos;t say whether this email has an account.
+        The link is valid for 1 hour. For your security, we won&apos;t say whether this email has an account.
       </p>
 
       <Link to="/login" className="flex items-center gap-2 self-center text-sm font-semibold hover:underline">

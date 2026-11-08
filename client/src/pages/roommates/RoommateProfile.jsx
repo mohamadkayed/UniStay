@@ -39,7 +39,7 @@ function RoommateProfile() {
 
   if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading this profile" /></div></DashboardLayout>
 
-  if (errorStatus === 404) {
+  if (errorStatus === 404 || errorStatus === 400) {
     return (
       <DashboardLayout>
         <EmptyState title="Student not found" message="This student may have stopped looking for a roommate.">{backLink}</EmptyState>

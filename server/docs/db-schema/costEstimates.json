@@ -1,0 +1,64 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "student",
+      "listing",
+      "rent",
+      "monthlyTotal"
+    ],
+    "properties": {
+      "student": {
+        "bsonType": "objectId"
+      },
+      "listing": {
+        "bsonType": "objectId"
+      },
+      "rent": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "costs": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": [
+            "name",
+            "amount"
+          ],
+          "properties": {
+            "name": {
+              "bsonType": "string"
+            },
+            "amount": {
+              "bsonType": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "transportMode": {
+        "enum": [
+          "walk",
+          "service",
+          "bus",
+          "car"
+        ]
+      },
+      "transportCost": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "monthlyTotal": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

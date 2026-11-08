@@ -13,4 +13,18 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// A logged-in user getting 401 means the token expired or the account is gone.
+// Without this the pages would show an error forever, because the saved login still looks valid.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && localStorage.getItem('token')) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.location.assign('/login')
+    }
+    return Promise.reject(error)
+  },
+)
+
 export default api

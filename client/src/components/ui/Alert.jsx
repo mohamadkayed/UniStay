@@ -15,7 +15,8 @@ function Alert({ type = 'info', children, className = '' }) {
       className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm ${classes} ${className}`}
     >
       <Icon size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-      <div>{children}</div>
+      {/* A long word, like a URL in an error, wraps instead of pushing the page sideways */}
+      <div className="min-w-0 break-words">{children}</div>
     </div>
   )
 }

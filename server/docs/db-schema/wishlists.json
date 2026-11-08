@@ -1,0 +1,23 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "student",
+      "listing"
+    ],
+    "properties": {
+      "student": {
+        "bsonType": "objectId"
+      },
+      "listing": {
+        "bsonType": "objectId"
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

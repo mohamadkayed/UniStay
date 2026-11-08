@@ -34,7 +34,7 @@ function WriteReview() {
 
   if (isLoading) return <div className="py-32"><Loader size={36} label="Loading dorm" /></div>
 
-  if (errorStatus === 404) {
+  if (errorStatus === 404 || errorStatus === 400) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <EmptyState title="Dorm not found" message="This dorm does not exist anymore or was removed by its owner.">

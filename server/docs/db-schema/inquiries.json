@@ -1,0 +1,40 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "listing",
+      "student",
+      "owner",
+      "status"
+    ],
+    "properties": {
+      "listing": {
+        "bsonType": "objectId"
+      },
+      "student": {
+        "bsonType": "objectId"
+      },
+      "owner": {
+        "bsonType": "objectId"
+      },
+      "status": {
+        "enum": [
+          "open",
+          "closed"
+        ]
+      },
+      "lastMessageAt": {
+        "bsonType": "date"
+      },
+      "isTenant": {
+        "bsonType": "bool"
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

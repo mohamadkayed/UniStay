@@ -1,0 +1,48 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "freshness",
+      "transport"
+    ],
+    "properties": {
+      "freshness": {
+        "bsonType": "object",
+        "properties": {
+          "staleAfterDays": {
+            "bsonType": "number"
+          },
+          "autoHideAfterDays": {
+            "bsonType": "number"
+          }
+        }
+      },
+      "transport": {
+        "bsonType": "object",
+        "properties": {
+          "serviceFare": {
+            "bsonType": "number"
+          },
+          "busFare": {
+            "bsonType": "number"
+          },
+          "carCostPerKm": {
+            "bsonType": "number"
+          },
+          "schoolDaysPerMonth": {
+            "bsonType": "number"
+          }
+        }
+      },
+      "updatedBy": {
+        "bsonType": "objectId"
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

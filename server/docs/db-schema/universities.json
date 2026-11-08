@@ -1,0 +1,27 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "name",
+      "shortName",
+      "isActive"
+    ],
+    "properties": {
+      "name": {
+        "bsonType": "string"
+      },
+      "shortName": {
+        "bsonType": "string"
+      },
+      "isActive": {
+        "bsonType": "bool"
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

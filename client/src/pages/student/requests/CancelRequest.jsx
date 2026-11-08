@@ -36,7 +36,7 @@ function CancelRequest({ requestId, dormTitle, onCancelled }) {
 
       <Modal isOpen={isModalOpen} title="Cancel this request?" onClose={handleClose}>
         {errorMessage && <Alert type="error" className="mb-4">{errorMessage}</Alert>}
-        <p className="text-sm text-neutral-600">Your request for {dormTitle} will be cancelled. You can&apos;t undo this.</p>
+        <p className="text-sm text-neutral-600">Your request for {dormTitle} will be cancelled. You can send a new request later.</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={handleClose}>Keep request</Button>
           <Button isLoading={isCancelling} onClick={handleConfirm}>Yes, cancel it</Button>

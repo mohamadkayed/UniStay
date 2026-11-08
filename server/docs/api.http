@@ -1,0 +1,445 @@
+@baseUrl = http://localhost:5000/api
+
+# Paste values here: the links are printed in the server's console,
+# and the login token comes from the login answer.
+@verifyToken = paste_token_from_the_console
+@resetToken = paste_token_from_the_console
+@loginToken = paste_token_from_login
+# Copy ids from the answers of GET /universities and GET /dorms
+@campusId = paste_id_from_universities
+@dormId = paste_id_from_dorms
+# Copy an id from the answer of GET /notifications
+@notificationId = paste_id_from_notifications
+# Copy an id from the answer of POST /requests
+@requestId = paste_id_from_requests
+# Copy ids from GET /roommates and GET /roommates/requests
+@roommateId = paste_id_from_roommates
+@roommateRequestId = paste_id_from_roommate_requests
+
+### Health check: 200 { "status": "ok" }
+GET {{baseUrl}}/health
+
+### Unknown route: 404
+GET {{baseUrl}}/nope
+
+### Broken JSON: 400
+POST {{baseUrl}}/health
+Content-Type: application/json
+
+{bad
+
+### ---------- Auth ----------
+
+### Register: 201. The verify link is printed in the server's console. Same email again: 409.
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Nour Assaf",
+  "email": "nour@mail.com",
+  "phone": "71234567",
+  "password": "first1234",
+  "role": "student",
+  "gender": "female"
+}
+
+### Register as admin: 400, not allowed
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Bad Actor",
+  "email": "bad@mail.com",
+  "phone": "71234567",
+  "password": "first1234",
+  "role": "admin",
+  "gender": "male"
+}
+
+### Register with bad fields: 400 with errors for each field
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "a",
+  "email": "no",
+  "phone": "12",
+  "password": "short",
+  "role": "x",
+  "gender": "y"
+}
+
+### Login before verifying: 403 with code EMAIL_NOT_VERIFIED
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nour@mail.com",
+  "password": "first1234"
+}
+
+### Resend the link: 200. Same answer for an email that doesn't exist.
+POST {{baseUrl}}/auth/resend-verification
+Content-Type: application/json
+
+{
+  "email": "nour@mail.com"
+}
+
+### Verify email: 200. Used, wrong or expired link: 400.
+GET {{baseUrl}}/auth/verify-email/{{verifyToken}}
+
+### Login: 200 { token, user }
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nour@mail.com",
+  "password": "first1234"
+}
+
+### Login with a wrong password: 401 "Invalid email or password"
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nour@mail.com",
+  "password": "wrong1234"
+}
+
+### Current user: 200, without the password hash
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginToken}}
+
+### Current user without a token: 401
+GET {{baseUrl}}/auth/me
+
+### Forgot password: 200. Same answer for an email that doesn't exist.
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "nour@mail.com"
+}
+
+### Reset password: 200. Used, wrong or expired link: 400.
+POST {{baseUrl}}/auth/reset-password/{{resetToken}}
+Content-Type: application/json
+
+{
+  "password": "second1234"
+}
+
+### ---------- Universities and dorms ----------
+
+### Universities: one row per campus
+GET {{baseUrl}}/universities
+
+### All approved dorms: { dorms, total, page, pages }, each with costSummary
+GET {{baseUrl}}/dorms
+
+### Filters
+GET {{baseUrl}}/dorms?city=Beirut&minRent=200&maxRent=400&roomType=single&gender=girls
+
+### Amenities: the dorm must have all of them
+GET {{baseUrl}}/dorms?amenities=wifi,parking
+
+### Near a campus, closest first, each with distanceKm
+GET {{baseUrl}}/dorms?university={{campusId}}&sort=distance
+
+### Sort by rent, second page of 4
+GET {{baseUrl}}/dorms?sort=price_asc&page=2&limit=4
+
+### Bad values: 400 with errors for each field
+GET {{baseUrl}}/dorms?university=abc&minRent=-5&sort=best
+
+### One dorm, with owner, costSummary and ratings
+GET {{baseUrl}}/dorms/{{dormId}}
+
+### Bad id: 400
+GET {{baseUrl}}/dorms/abc
+
+### Id that doesn't exist: 404
+GET {{baseUrl}}/dorms/6ae91bc986c080bda042ca5b
+
+### ---------- Profile, saved dorms and notifications ----------
+### Log in first as nour.student@unistay.test (password: SEED_PASSWORD in .env), and paste the token in @loginToken
+
+### My profile, in the shape the client expects
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{loginToken}}
+
+### Save or unsave a dorm: { saved: true/false }. Run it twice to see both.
+POST {{baseUrl}}/users/saved/{{dormId}}
+Authorization: Bearer {{loginToken}}
+
+### Saved dorms, oldest first, each with costSummary
+GET {{baseUrl}}/users/saved
+Authorization: Bearer {{loginToken}}
+
+### Bad dorm id: 400
+POST {{baseUrl}}/users/saved/abc
+Authorization: Bearer {{loginToken}}
+
+### No token: 401
+GET {{baseUrl}}/users/saved
+
+### Notifications, newest first: { notifications, unreadCount }
+GET {{baseUrl}}/notifications
+Authorization: Bearer {{loginToken}}
+
+### Only unread ones
+GET {{baseUrl}}/notifications?unread=true
+Authorization: Bearer {{loginToken}}
+
+### Mark one as read. Someone else's: 404.
+PATCH {{baseUrl}}/notifications/{{notificationId}}/read
+Authorization: Bearer {{loginToken}}
+
+### Mark all as read
+PATCH {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{loginToken}}
+
+### ---------- Profile updates ----------
+
+### Update my profile: returns the updated user. role, email and password in the body are ignored.
+PUT {{baseUrl}}/users/me
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Nour Assaf",
+  "phone": "76543210",
+  "gender": "female",
+  "university": "{{campusId}}",
+  "major": "Computer Science",
+  "year": 3,
+  "role": "admin"
+}
+
+### Update my profile with bad fields: 400 with errors for each field
+PUT {{baseUrl}}/users/me
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "fullName": "a",
+  "phone": "12",
+  "gender": "x",
+  "university": "abc",
+  "major": "",
+  "year": 9
+}
+
+### Housing preferences. "van" needs docs/schema-fixes/users.json pasted in Compass.
+PUT {{baseUrl}}/users/me/preferences
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "maxBudget": 500,
+  "roomTypes": ["single", "double"],
+  "cities": ["Beirut"],
+  "amenities": ["wifi", "generator"],
+  "transportMode": "walk"
+}
+
+### Roommate profile. "early_bird" and "night_owl" need docs/schema-fixes/users.json pasted in Compass.
+PUT {{baseUrl}}/users/me/roommate-profile
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "lookingForRoommate": true,
+  "budget": 400,
+  "moveInDate": "2027-02-01",
+  "sleepSchedule": "flexible",
+  "cleanliness": 4,
+  "smoking": false,
+  "guests": false,
+  "studyHabits": "library",
+  "bio": "Third-year CS student."
+}
+
+### Roommate profile off, with an empty form like the client sends: 200
+PUT {{baseUrl}}/users/me/roommate-profile
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "lookingForRoommate": false,
+  "budget": 0,
+  "moveInDate": "",
+  "sleepSchedule": "",
+  "cleanliness": 0,
+  "smoking": false,
+  "guests": false,
+  "studyHabits": "",
+  "bio": ""
+}
+
+### Change password with a wrong current one: 400
+PUT {{baseUrl}}/users/me/password
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "wrong1234",
+  "newPassword": "newpass123"
+}
+
+### ---------- Dashboard ----------
+
+### My requests, with dorm and messages
+GET {{baseUrl}}/requests/my
+Authorization: Bearer {{loginToken}}
+
+### My roommate requests: { sent, received }
+GET {{baseUrl}}/roommates/requests
+Authorization: Bearer {{loginToken}}
+
+### ---------- Requests ----------
+### These need docs/schema-fixes/inquiries.json pasted in Compass.
+### To accept one for the demo: node scripts/acceptRequest.js <requestId>
+
+### Send a request: 201. Again while it's active: 409.
+POST {{baseUrl}}/requests
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "dormId": "{{dormId}}",
+  "message": "Hi, is the room still free?",
+  "moveInDate": "2027-02-01"
+}
+
+### Bad fields: 400 with errors for each field
+POST {{baseUrl}}/requests
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "dormId": "abc",
+  "message": "short",
+  "moveInDate": "2020-01-01"
+}
+
+### My requests, latest update first
+GET {{baseUrl}}/requests/my
+Authorization: Bearer {{loginToken}}
+
+### One request, with its messages. The owner's phone only shows once accepted.
+GET {{baseUrl}}/requests/{{requestId}}
+Authorization: Bearer {{loginToken}}
+
+### Send a message: 201. On a cancelled or rejected request: 400.
+POST {{baseUrl}}/requests/{{requestId}}/messages
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "text": "Can I visit on Friday?"
+}
+
+### Cancel: 200 while pending, otherwise 400
+PATCH {{baseUrl}}/requests/{{requestId}}/cancel
+Authorization: Bearer {{loginToken}}
+
+### ---------- Roommates ----------
+### Other demo students: lara.k, maya.s, jana.h, rita.n, omar.m, ali.f, hadi.z (all @unistay.test)
+
+### Students of my gender who are looking: first name, no email or phone
+GET {{baseUrl}}/roommates
+Authorization: Bearer {{loginToken}}
+
+### With filters
+GET {{baseUrl}}/roommates?university={{campusId}}&maxBudget=400
+Authorization: Bearer {{loginToken}}
+
+### One student, with requestStatus: none, sent, received or accepted
+GET {{baseUrl}}/roommates/{{roommateId}}
+Authorization: Bearer {{loginToken}}
+
+### Send a request: 201. Again while it's pending or accepted: 409.
+POST {{baseUrl}}/roommates/{{roommateId}}/request
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "message": "Hi, are you still looking for a roommate?"
+}
+
+### My requests: { sent, received }. Accepted ones include both phone numbers.
+GET {{baseUrl}}/roommates/requests
+Authorization: Bearer {{loginToken}}
+
+### Answer a request. Only the receiver can: log in as that student first.
+PATCH {{baseUrl}}/roommates/requests/{{roommateRequestId}}
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{
+  "status": "accepted"
+}
+
+###############################################
+# Reviews
+# Writing needs an ACCEPTED request on this dorm: use scripts/acceptRequest.js for now.
+###############################################
+
+### Reviews of a dorm + averages per category (no login needed)
+GET {{baseUrl}}/dorms/{{dormId}}/reviews
+
+### Write a review (student with an accepted request)
+POST {{baseUrl}}/dorms/{{dormId}}/reviews
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{ "rating": 5, "cleanliness": 5, "value": 4, "location": 5, "owner": 4, "comment": "Great room and the costs matched the listing exactly." }
+
+### Only the required fields: categories can be skipped (needs reviews.json pasted in Compass)
+POST {{baseUrl}}/dorms/{{dormId}}/reviews
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{ "rating": 3, "comment": "Fine for the price, but a little far from campus." }
+
+### Error: stars out of range and a short comment gives 400
+POST {{baseUrl}}/dorms/{{dormId}}/reviews
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{ "rating": 6, "comment": "short" }
+
+###############################################
+# Reports
+###############################################
+
+### Report a dorm
+POST {{baseUrl}}/reports
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{ "targetType": "dorm", "targetId": "{{dormId}}", "reason": "wrong_price", "details": "" }
+
+### Report a user
+POST {{baseUrl}}/reports
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{ "targetType": "user", "targetId": "{{roommateId}}", "reason": "spam" }
+
+### Error: reason "other" without details gives 400
+POST {{baseUrl}}/reports
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{ "targetType": "dorm", "targetId": "{{dormId}}", "reason": "other" }
+
+### Error: a reason from the other list gives 400
+POST {{baseUrl}}/reports
+Authorization: Bearer {{loginToken}}
+Content-Type: application/json
+
+{ "targetType": "user", "targetId": "{{roommateId}}", "reason": "scam" }
+

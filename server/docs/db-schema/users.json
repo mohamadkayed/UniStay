@@ -1,0 +1,120 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "fullName",
+      "email",
+      "passwordHash",
+      "role",
+      "status"
+    ],
+    "properties": {
+      "fullName": {
+        "bsonType": "string"
+      },
+      "email": {
+        "bsonType": "string"
+      },
+      "passwordHash": {
+        "bsonType": "string"
+      },
+      "role": {
+        "enum": [
+          "student",
+          "owner",
+          "admin"
+        ]
+      },
+      "status": {
+        "enum": [
+          "unverified",
+          "active",
+          "suspended"
+        ]
+      },
+      "gender": {
+        "enum": [
+          "male",
+          "female"
+        ]
+      },
+      "studentProfile": {
+        "bsonType": "object",
+        "properties": {
+          "campus": {
+            "bsonType": "objectId"
+          },
+          "roomType": {
+            "bsonType": "objectId"
+          },
+          "budgetMax": {
+            "bsonType": "number",
+            "minimum": 0
+          },
+          "transportMode": {
+            "enum": [
+              "walk",
+              "service",
+              "bus",
+              "car"
+            ]
+          },
+          "maxCommuteMinutes": {
+            "bsonType": "number",
+            "minimum": 0
+          },
+          "lookingForRoommate": {
+            "bsonType": "bool"
+          },
+          "habits": {
+            "bsonType": "object",
+            "properties": {
+              "smoking": {
+                "bsonType": "bool"
+              },
+              "sleepSchedule": {
+                "enum": [
+                  "early",
+                  "late",
+                  "flexible"
+                ]
+              },
+              "cleanliness": {
+                "bsonType": "number",
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          }
+        }
+      },
+      "compareListings": {
+        "bsonType": "array",
+        "maxItems": 4,
+        "items": {
+          "bsonType": "objectId"
+        }
+      },
+      "ownerProfile": {
+        "bsonType": "object",
+        "properties": {
+          "phone": {
+            "bsonType": "string"
+          }
+        }
+      },
+      "blockedUsers": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "objectId"
+        }
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

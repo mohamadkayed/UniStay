@@ -1,0 +1,40 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "user",
+      "type",
+      "tokenHash",
+      "expiresAt"
+    ],
+    "properties": {
+      "user": {
+        "bsonType": "objectId"
+      },
+      "type": {
+        "enum": [
+          "verify_email",
+          "reset_password"
+        ]
+      },
+      "tokenHash": {
+        "bsonType": "string"
+      },
+      "expiresAt": {
+        "bsonType": "date"
+      },
+      "usedAt": {
+        "bsonType": [
+          "date",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "listing",
+      "student",
+      "inquiry",
+      "ratings",
+      "overall",
+      "status"
+    ],
+    "properties": {
+      "listing": {
+        "bsonType": "objectId"
+      },
+      "student": {
+        "bsonType": "objectId"
+      },
+      "inquiry": {
+        "bsonType": "objectId"
+      },
+      "ratings": {
+        "bsonType": "object",
+        "required": [
+          "cleanliness",
+          "location",
+          "value",
+          "owner"
+        ],
+        "properties": {
+          "cleanliness": {
+            "bsonType": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "location": {
+            "bsonType": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "value": {
+            "bsonType": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "owner": {
+            "bsonType": "number",
+            "minimum": 1,
+            "maximum": 5
+          }
+        }
+      },
+      "overall": {
+        "bsonType": "number",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "comment": {
+        "bsonType": "string",
+        "maxLength": 1000
+      },
+      "ownerReply": {
+        "bsonType": "object",
+        "properties": {
+          "text": {
+            "bsonType": "string"
+          },
+          "repliedAt": {
+            "bsonType": "date"
+          }
+        }
+      },
+      "status": {
+        "enum": [
+          "visible",
+          "hidden"
+        ]
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

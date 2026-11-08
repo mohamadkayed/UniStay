@@ -1,0 +1,50 @@
+import { countUnreadNotifications, getNotificationsCollection } from '../models/notifications.model.js'
+import { AppError } from '../utils/AppError.js'
+import { toObjectId } from '../utils/objectId.js'
+
+const MAX_NOTIFICATIONS = 50
+
+// Other services call this when something happens, e.g. an owner replies to an inquiry.
+// type must be one of the values in the Compass rules for notifications.
+export async function createNotification(userId, type, title, message, link) {
+  const now = new Date()
+  const notification = { user: userId, type, title, message, link, isRead: false, createdAt: now, updatedAt: now }
+  const { insertedId } = await getNotificationsCollection().insertOne(notification)
+  return { ...notification, _id: insertedId }
+}
+
+// A failed notification must not fail what really happened, like a message that was already saved
+export async function notifySafely(userId, type, title, message, link) {
+  try {
+    await createNotification(userId, type, title, message, link)
+  } catch (error) {
+    console.error(`Could not create the notification "${title}": ${error.message}`)
+  }
+}
+
+// unreadCount is always the full count, even when the list shows only unread ones or stops at 50
+export async function getNotifications(userId, onlyUnread) {
+  const filter = { user: userId }
+  if (onlyUnread) filter.isRead = false
+
+  const [notifications, unreadCount] = await Promise.all([
+    getNotificationsCollection().find(filter).sort({ createdAt: -1 }).limit(MAX_NOTIFICATIONS).toArray(),
+    countUnreadNotifications(userId),
+  ])
+  return { notifications, unreadCount }
+}
+
+// "user" in the filter means nobody can change another user's notification: it simply isn't found
+export async function markAsRead(userId, notificationId) {
+  const notification = await getNotificationsCollection().findOneAndUpdate(
+    { _id: toObjectId(notificationId), user: userId },
+    { $set: { isRead: true, updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  )
+  if (!notification) throw new AppError('Notification not found.', 404)
+  return notification
+}
+
+export async function markAllAsRead(userId) {
+  await getNotificationsCollection().updateMany({ user: userId, isRead: false }, { $set: { isRead: true, updatedAt: new Date() } })
+}

@@ -41,7 +41,7 @@ function DormDetails() {
 
   if (isLoading && !dorm) return <div className="py-32"><Loader size={36} label="Loading dorm" /></div>
 
-  if (errorStatus === 404) {
+  if (errorStatus === 404 || errorStatus === 400) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <EmptyState title="Dorm not found" message="This dorm does not exist anymore or was removed by its owner.">
@@ -83,7 +83,7 @@ function DormDetails() {
       </div>
 
       <div className="mt-10 grid gap-10 pb-12 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-10">
+        <div className="min-w-0 space-y-10">
           <dl className="grid grid-cols-3 gap-3">
             {facts.map((fact) => (
               <div key={fact.label} className="rounded-lg bg-neutral-50 p-3">

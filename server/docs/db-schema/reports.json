@@ -1,0 +1,62 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "reporter",
+      "targetType",
+      "targetId",
+      "reason",
+      "priority",
+      "status"
+    ],
+    "properties": {
+      "reporter": {
+        "bsonType": "objectId"
+      },
+      "targetType": {
+        "enum": [
+          "listing",
+          "user",
+          "review"
+        ]
+      },
+      "targetId": {
+        "bsonType": "objectId"
+      },
+      "reason": {
+        "bsonType": "string"
+      },
+      "details": {
+        "bsonType": "string",
+        "maxLength": 1000
+      },
+      "priority": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      "status": {
+        "enum": [
+          "open",
+          "in_review",
+          "resolved",
+          "dismissed"
+        ]
+      },
+      "handledBy": {
+        "bsonType": [
+          "objectId",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}
