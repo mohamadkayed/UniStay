@@ -1,5 +1,7 @@
 import { calculateMonthlyTotal } from './calculateCost'
 import { getDistanceKm } from './distance'
+import { POLICY_FOR_GENDER } from './constants'
+import { formatPrice } from './formatPrice'
 import { getDaysAgo } from './formatDate'
 
 // The points add up to 100, so the score reads as a percentage match
@@ -11,11 +13,11 @@ const WEIGHTS = {
   freshness: 10, // The smallest: a recently confirmed listing is more likely to be correct
 }
 
-const POLICY_FOR_GENDER = { male: 'boys', female: 'girls' }
 const OVER_BUDGET_LIMIT = 1.2 // Up to 20% over budget still gets half the points
 
+// Every dorm is boys only or girls only, so it must match the student's gender
 function canLiveThere(dorm, gender) {
-  return dorm.genderPolicy === 'mixed' || dorm.genderPolicy === POLICY_FOR_GENDER[gender]
+  return dorm.genderPolicy === POLICY_FOR_GENDER[gender]
 }
 
 // Closer means more points, out of WEIGHTS.distance
@@ -32,13 +34,15 @@ export function hasHousingPreferences(profile) {
   return Boolean(profile.preferences?.maxBudget)
 }
 
-// Returns { score, reasons }, or null when the student can't live there (wrong gender) or the dorm is full.
+// Returns { score, reasons, warning }, or null when the student can't live there (wrong gender) or the dorm is full.
 // Reasons go from the biggest weight to the smallest, so the first ones are the strongest.
+// warning is set when the dorm costs more than the budget, so a high score never hides that.
 export function scoreDorm(dorm, profile, university) {
   if (!canLiveThere(dorm, profile.gender) || dorm.availability === 'full') return null
 
   const { maxBudget, roomTypes = [], amenities = [] } = profile.preferences
   const reasons = []
+  let warning = ''
   let score = 0
 
   // Budget uses the true monthly cost (rent + extras), not only the rent
@@ -46,8 +50,9 @@ export function scoreDorm(dorm, profile, university) {
   if (monthlyTotal <= maxBudget) {
     score += WEIGHTS.budget
     reasons.push('Within your budget')
-  } else if (monthlyTotal <= maxBudget * OVER_BUDGET_LIMIT) {
-    score += Math.round(WEIGHTS.budget / 2)
+  } else {
+    warning = `Over your budget by ${formatPrice(monthlyTotal - maxBudget)}`
+    if (monthlyTotal <= maxBudget * OVER_BUDGET_LIMIT) score += Math.round(WEIGHTS.budget / 2)
   }
 
   if (university) {
@@ -83,11 +88,11 @@ export function scoreDorm(dorm, profile, university) {
     reasons.push('Confirmed this month')
   }
 
-  return { score, reasons }
+  return { score, reasons, warning }
 }
 
 // Scores every dorm, removes the excluded ones and puts the best first.
-// Each item is { dorm, score, reasons }.
+// Each item is { dorm, score, reasons, warning }.
 export function rankDorms(dorms, profile, university) {
   const ranked = []
   dorms.forEach((dorm) => {

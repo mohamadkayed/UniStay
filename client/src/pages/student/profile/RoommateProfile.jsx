@@ -11,6 +11,7 @@ import { getErrorMessage } from '../../../utils/getErrorMessage'
 
 const MAX_BIO_LENGTH = 300
 
+// Returns an object with one message for each wrong field (empty object = all good)
 function validate(form) {
   const errors = {}
   if (Number(form.budget) <= 0) errors.budget = 'Enter a budget above 0'
@@ -24,6 +25,7 @@ function validate(form) {
 
 // roommateProfile can be missing for a new student
 function RoommateProfile({ roommateProfile = {} }) {
+  // Numbers become text here (String(...)) because inputs always work with text
   const [form, setForm] = useState({
     lookingForRoommate: roommateProfile.lookingForRoommate || false,
     budget: roommateProfile.budget ? String(roommateProfile.budget) : '',
@@ -57,6 +59,7 @@ function RoommateProfile({ roommateProfile = {} }) {
 
     setIsLoading(true)
     try {
+      // Back to a number before sending, and trim the extra spaces of the bio
       await updateRoommateProfile({ ...form, budget: Number(form.budget), bio: form.bio.trim() })
       setSuccessMessage('Your roommate profile was saved.')
     } catch (error) {
@@ -78,7 +81,28 @@ function RoommateProfile({ roommateProfile = {} }) {
         </span>
         {/* A real checkbox, drawn as a switch: "peer-checked" styles the track when the checkbox is on */}
         <input type="checkbox" role="switch" name="lookingForRoommate" checked={form.lookingForRoommate} onChange={handleChange} className="peer sr-only" />
-        <span className="relative h-7 w-12 shrink-0 rounded-full bg-neutral-300 transition-colors peer-checked:bg-black peer-focus-visible:ring-2 peer-focus-visible:ring-black peer-focus-visible:ring-offset-2 after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true" />
+        <span className={[
+          'relative',                          // Position relative to itself, so children can be placed inside
+          'h-7',                               // Height: 1.75rem
+          'w-12',                              // Width: 3rem
+          'shrink-0',                          // Never shrink
+          'rounded-full',                      // Fully round, like a circle or pill
+          'bg-neutral-300',                    // Light gray background
+          'transition-colors',                 // Animate color changes
+          'peer-checked:bg-black',             // When the checkbox is checked: black background
+          'peer-focus-visible:ring-2',         // When the checkbox is focused by keyboard: 2px ring around it
+          'peer-focus-visible:ring-black',     // When the checkbox is focused by keyboard: black ring
+          'peer-focus-visible:ring-offset-2',  // When the checkbox is focused by keyboard: gap between the element and its ring
+          'after:absolute',                    // Place the dot freely inside the switch
+          'after:left-1',                      // On the extra piece: distance from the left: 0.25rem
+          'after:top-1',                       // On the extra piece: distance from the top: 0.25rem
+          'after:h-5',                         // On the extra piece: height: 1.25rem
+          'after:w-5',                         // On the extra piece: width: 1.25rem
+          'after:rounded-full',                // Make the dot round
+          'after:bg-white',                    // On the extra piece: white background
+          'after:transition-transform',        // On the extra piece: animate movement
+          'peer-checked:after:translate-x-5',  // Slide the dot to the right
+        ].join(' ')} aria-hidden="true" />
       </label>
 
       {/* A disabled fieldset disables every input inside it */}
@@ -111,7 +135,21 @@ function RoommateProfile({ roommateProfile = {} }) {
         <div>
           <label htmlFor="bio" className="mb-1.5 block text-sm font-medium">Short bio</label>
           <textarea id="bio" name="bio" rows={4} maxLength={MAX_BIO_LENGTH} value={form.bio} onChange={handleChange}
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500" />
+            className={[
+              'w-full',                       // Full width
+              'rounded-lg',                   // Rounded corners
+              'border',                       // 1px border on all sides
+              'border-neutral-300',           // Light gray border
+              'px-3',                         // Space inside, left and right: 0.75rem
+              'py-2.5',                       // Space inside, top and bottom: 0.625rem
+              'text-sm',                      // Small text
+              'focus:outline-none',           // Remove the default outline
+              'focus:ring-2',                 // When focused: 2px ring around it
+              'focus:ring-black',             // When focused: black ring
+              'disabled:cursor-not-allowed',  // When disabled: show the "not allowed" mouse pointer
+              'disabled:bg-neutral-100',      // When disabled: light gray background
+              'disabled:text-neutral-500',    // When disabled: medium gray text
+            ].join(' ')} />
           <p className="mt-1 text-right text-xs text-neutral-500">{form.bio.length} / {MAX_BIO_LENGTH}</p>
         </div>
       </fieldset>

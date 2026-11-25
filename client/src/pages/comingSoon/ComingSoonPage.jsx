@@ -9,7 +9,18 @@ function ComingSoonPage({ title }) {
       <p className="mt-2 text-neutral-500">This page is not ready yet.</p>
       <Link
         to="/"
-        className="mt-6 inline-block rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800"
+        className={[
+          'mt-6',                  // Space outside, top: 1.5rem
+          'inline-block',          // Show as an inline block
+          'rounded-lg',            // Rounded corners
+          'bg-black',              // Black background
+          'px-4',                  // Space inside, left and right: 1rem
+          'py-2.5',                // Space inside, top and bottom: 0.625rem
+          'text-sm',               // Small text
+          'font-semibold',         // Semi-bold text
+          'text-white',            // White text
+          'hover:bg-neutral-800',  // On hover: dark gray background
+        ].join(' ')}
       >
         Back to home
       </Link>

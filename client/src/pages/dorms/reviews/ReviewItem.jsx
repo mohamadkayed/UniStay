@@ -13,9 +13,10 @@ function ReviewItem({ review }) {
       </div>
       <p className="mt-3 break-words text-sm text-neutral-700">{review.comment}</p>
       {review.ownerReply && (
-        <div className="mt-3 rounded-lg bg-neutral-50 p-3 text-sm">
-          <p className="font-semibold">Owner&apos;s reply</p>
-          <p className="mt-1 text-neutral-700">{review.ownerReply.text}</p>
+        // The owner's one reply, under the review it answers
+        <div className="mt-3 rounded-lg border-l-4 border-black bg-neutral-50 p-3 text-sm">
+          <p className="font-semibold">Owner&apos;s reply <span className="font-normal text-neutral-500">· {formatShortDate(review.ownerReply.updatedAt || review.ownerReply.createdAt)}</span></p>
+          <p className="mt-1 whitespace-pre-line break-words text-neutral-700">{review.ownerReply.text}</p>
         </div>
       )}
     </li>

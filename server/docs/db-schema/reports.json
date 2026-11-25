@@ -56,6 +56,30 @@
       },
       "updatedAt": {
         "bsonType": "date"
+      },
+      "resolution": {
+        "bsonType": "object",
+        "required": [
+          "action",
+          "resolvedAt"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "none",
+              "warn",
+              "hide_listing",
+              "suspend_user"
+            ]
+          },
+          "note": {
+            "bsonType": "string",
+            "maxLength": 1000
+          },
+          "resolvedAt": {
+            "bsonType": "date"
+          }
+        }
       }
     }
   }

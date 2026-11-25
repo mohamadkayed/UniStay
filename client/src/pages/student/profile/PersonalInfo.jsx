@@ -21,8 +21,9 @@ function validate(form) {
   return errors
 }
 
+// The "Personal info" tab. The form starts with the saved profile values (|| '' covers a missing field).
 function PersonalInfo({ profile, universities }) {
-  const { updateUser } = useAuth()
+  const { updateUser } = useAuth() // updates the name stored in AuthContext
   const [form, setForm] = useState({
     fullName: profile.fullName || '',
     phone: profile.phone || '',
@@ -36,6 +37,7 @@ function PersonalInfo({ profile, universities }) {
   const [errorMessage, setErrorMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
+  // One handler for all fields: the input's "name" says which one to update
   const handleChange = (event) => {
     setForm({ ...form, [event.target.name]: event.target.value })
   }
@@ -53,6 +55,7 @@ function PersonalInfo({ profile, universities }) {
 
     setIsLoading(true)
     try {
+      // The select gives text ("2"), but the backend expects a number
       const changes = { ...cleanForm, year: Number(cleanForm.year) }
       await updateProfile(changes)
       // The sidebar shows the name from AuthContext, so it must change there too
@@ -71,7 +74,18 @@ function PersonalInfo({ profile, universities }) {
       {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
       <div className="flex items-center gap-4">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-xl font-bold" aria-hidden="true">
+        <span className={[
+          'flex',            // Flexbox layout
+          'h-16',            // Height: 4rem
+          'w-16',            // Width: 4rem
+          'shrink-0',        // Never shrink
+          'items-center',    // Center the children vertically
+          'justify-center',  // Center the children horizontally
+          'rounded-xl',      // Larger rounded corners
+          'bg-neutral-100',  // Light gray background
+          'text-xl',         // Extra large text
+          'font-bold',       // Bold text
+        ].join(' ')} aria-hidden="true">
           {getInitials(form.fullName)}
         </span>
         <p className="min-w-0 truncate text-lg font-bold">{form.fullName}</p>

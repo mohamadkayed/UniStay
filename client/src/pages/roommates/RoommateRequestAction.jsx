@@ -11,18 +11,31 @@ const STATUS_CLASSES = 'w-full rounded-lg border border-neutral-300 bg-neutral-5
 function RoommateRequestAction({ userId, firstName, myId, request, onSent }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
 
+  // request?.status: the "?." avoids an error when there is no request yet
   if (request?.status === 'accepted') return <p className={STATUS_CLASSES}>Connected</p>
   if (request?.status === 'declined') return <p className={STATUS_CLASSES}>Request declined</p>
 
   if (request?.status === 'pending') {
     if (request.sender._id === myId) return <p className={STATUS_CLASSES}>Request sent</p>
+    // The other student sent it to me: go and answer it
     return (
-      <Link to="/student/requests?tab=roommate" className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">
+      <Link to="/student/requests?tab=roommate" className={[
+        'w-full',                // Full width
+        'rounded-lg',            // Rounded corners
+        'bg-black',              // Black background
+        'px-4',                  // Space inside, left and right: 1rem
+        'py-2.5',                // Space inside, top and bottom: 0.625rem
+        'text-sm',               // Small text
+        'font-semibold',         // Semi-bold text
+        'text-white',            // White text
+        'hover:bg-neutral-800',  // On hover: dark gray background
+      ].join(' ')}>
         {firstName} sent you a request
       </Link>
     )
   }
 
+  // No request yet: close the popup and tell the parent page, so the button changes to "Request sent"
   const handleSent = (newRequest) => {
     setIsModalOpen(false)
     onSent(newRequest)

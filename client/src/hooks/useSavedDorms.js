@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import useAuth from './useAuth'
 import useFetch from './useFetch'
 import { getSavedDorms, toggleSaveDorm } from '../services/userService'
@@ -9,6 +9,7 @@ import { getErrorMessage } from '../utils/getErrorMessage'
 // Everything the heart (save) button on a dorm card needs, shared by the landing and search pages
 function useSavedDorms() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const isStudent = user?.role === ROLES.STUDENT
 
@@ -24,13 +25,14 @@ function useSavedDorms() {
   }
 
   const toggleSave = async (dormId) => {
+    // A guest who clicks the heart is sent to log in first
     if (!user) {
-      navigate('/login')
+      navigate('/login', { state: { from: location.pathname + location.search } }) // come back here after login
       return
     }
     setSaveError('')
     try {
-      const result = await toggleSaveDorm(dormId)
+      const result = await toggleSaveDorm(dormId) // the server answers { saved: true/false }
       setChanges({ ...changes, [dormId]: result.saved })
     } catch (error) {
       setSaveError(getErrorMessage(error, 'Could not save this dorm. Please try again.'))

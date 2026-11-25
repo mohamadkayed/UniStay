@@ -1,0 +1,57 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "owner",
+      "status"
+    ],
+    "properties": {
+      "owner": {
+        "bsonType": "objectId"
+      },
+      "documents": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "name": {
+              "bsonType": "string"
+            },
+            "url": {
+              "bsonType": "string"
+            }
+          }
+        }
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "more_info"
+        ]
+      },
+      "adminNote": {
+        "bsonType": "string"
+      },
+      "reviewedBy": {
+        "bsonType": [
+          "objectId",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      },
+      "reviewedAt": {
+        "bsonType": "date"
+      }
+    }
+  }
+}

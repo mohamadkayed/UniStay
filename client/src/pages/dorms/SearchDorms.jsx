@@ -14,8 +14,9 @@ import { readFilters, toSearchParams } from './searchFilters'
 const RESULTS_PER_PAGE = 9
 
 function SearchDorms() {
+  // The filters live in the URL (?city=...&maxRent=...), so a search can be shared or bookmarked
   const [searchParams, setSearchParams] = useSearchParams()
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false)
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false) // only used for the phone panel
   const filters = readFilters(searchParams)
 
   const { data: universities } = useFetch(getUniversities, [])
@@ -25,6 +26,7 @@ function SearchDorms() {
     [searchParams.toString()],
   )
 
+  // Used to write "near AUB" in the title
   const selectedUniversity = (universities || []).find((item) => item._id === filters.university)
 
   const handleApplyFilters = (newFilters) => {
@@ -45,6 +47,7 @@ function SearchDorms() {
 
   const handlePageChange = (page) => {
     setSearchParams(toSearchParams({ ...filters, page }))
+    // Go back to the top so the user sees the first dorm of the new page
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

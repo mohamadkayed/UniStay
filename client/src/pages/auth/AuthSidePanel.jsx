@@ -1,4 +1,4 @@
-import heroImage from '../../assets/images/storyboard/hero-living-room.jpg'
+import heroImage from '../../assets/images/hero-living-room.jpg'
 import markWhite from '../../assets/logo/unistay-mark-white.svg'
 
 const benefits = [
@@ -10,7 +10,19 @@ const benefits = [
 // Dark "Why UniStay" panel shown next to the auth forms on large screens
 function AuthSidePanel() {
   return (
-    <aside className="relative hidden flex-col justify-center gap-10 overflow-hidden rounded-2xl bg-black p-12 text-white lg:flex">
+    <aside className={[
+      'relative',         // Position relative to itself, so children can be placed inside
+      'hidden',           // Hide it
+      'flex-col',         // Stack the children from top to bottom
+      'justify-center',   // Center the children horizontally
+      'gap-10',           // Space between the children: 2.5rem
+      'overflow-hidden',  // Hide whatever sticks out
+      'rounded-2xl',      // Very rounded corners
+      'bg-black',         // Black background
+      'p-12',             // Space inside, all sides: 3rem
+      'text-white',       // White text
+      'lg:flex',          // Flexbox layout
+    ].join(' ')}>
       <img src={markWhite} alt="" className="absolute -right-24 -top-24 w-96 opacity-[0.07]" />
 
       <div className="relative">

@@ -10,7 +10,21 @@ function CompareBar({ selectedIds }) {
   const ids = selectedIds.join(',')
 
   return (
-    <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black p-3 pl-5 text-white">
+    <div className={[
+      'sticky',           // Stick to the edge while scrolling
+      'bottom-4',         // Distance from the bottom: 1rem
+      'z-20',             // Stacking order 20, higher goes on top
+      'flex',             // Flexbox layout
+      'flex-wrap',        // Let children wrap to the next line
+      'items-center',     // Center the children vertically
+      'justify-between',  // Push the children to the edges
+      'gap-3',            // Space between the children: 0.75rem
+      'rounded-xl',       // Larger rounded corners
+      'bg-black',         // Black background
+      'p-3',              // Space inside, all sides: 0.75rem
+      'pl-5',             // Space inside, left: 1.25rem
+      'text-white',       // White text
+    ].join(' ')}>
       <p className="text-sm font-medium">
         {selectedIds.length} selected
         {selectedIds.length < MIN_TO_COMPARE && <span className="text-neutral-300"> · select one more to compare</span>}

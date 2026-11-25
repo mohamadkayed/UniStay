@@ -17,6 +17,7 @@ import MatchLists from './MatchLists'
 import RoommateDetails from './RoommateDetails'
 import RoommateRequestAction from './RoommateRequestAction'
 
+// Loads my profile (for the match score), the other student, and our requests, all at the same time
 async function loadRoommateProfile(userId) {
   const [profile, universities, roommate, requests] = await Promise.all([getProfile(), getUniversities(), getRoommate(userId), getRoommateRequests()])
   // The request between me and this student, in either direction, if there is one
@@ -25,7 +26,7 @@ async function loadRoommateProfile(userId) {
 }
 
 function RoommateProfile() {
-  const { userId } = useParams()
+  const { userId } = useParams() // the other student's id from /roommates/:userId
   const { data, isLoading, error, errorStatus, refetch } = useFetch(() => loadRoommateProfile(userId), [userId])
   // A request sent from this page, so the button changes without loading again
   const [sentRequest, setSentRequest] = useState(null)
@@ -75,8 +76,29 @@ function RoommateProfile() {
         {backLink}
 
         <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <aside className="flex flex-col items-center gap-4 rounded-xl border border-neutral-200 bg-white p-6 text-center">
-            <span className="flex h-24 w-24 items-center justify-center rounded-xl bg-neutral-100 text-3xl font-bold" aria-hidden="true">{getInitials(roommate.fullName)}</span>
+          <aside className={[
+            'flex',                // Flexbox layout
+            'flex-col',            // Stack the children from top to bottom
+            'items-center',        // Center the children vertically
+            'gap-4',               // Space between the children: 1rem
+            'rounded-xl',          // Larger rounded corners
+            'border',              // 1px border on all sides
+            'border-neutral-200',  // Very light gray border
+            'bg-white',            // White background
+            'p-6',                 // Space inside, all sides: 1.5rem
+            'text-center',         // Center the text
+          ].join(' ')}>
+            <span className={[
+              'flex',            // Flexbox layout
+              'h-24',            // Height: 6rem
+              'w-24',            // Width: 6rem
+              'items-center',    // Center the children vertically
+              'justify-center',  // Center the children horizontally
+              'rounded-xl',      // Larger rounded corners
+              'bg-neutral-100',  // Light gray background
+              'text-3xl',        // Very large text
+              'font-bold',       // Bold text
+            ].join(' ')} aria-hidden="true">{getInitials(roommate.fullName)}</span>
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight">{firstName}</h1>
               <p className="mt-1 text-sm text-neutral-600">{university?.name}</p>

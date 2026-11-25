@@ -16,6 +16,7 @@ import { calculateMatchScore, isRoommateProfileReady } from '../../utils/matchSc
 import RoommateCard from './RoommateCard'
 
 const ROOMMATE_PROFILE_PATH = '/student/profile?tab=roommate'
+// Turns the numbers (200, 300...) into options like "Up to $200" for the Select
 const budgetOptions = ROOMMATE_BUDGET_OPTIONS.map((budget) => ({ value: String(budget), label: `Up to ${formatPrice(budget)}` }))
 
 async function loadRoommates(universityInUrl, maxBudget) {
@@ -49,9 +50,11 @@ function RoommateMatching() {
   }
 
   const { profile, universities, roommates } = data
+  // The student must fill their own roommate profile first, or there is nothing to compare
   const isReady = isRoommateProfileReady(profile.roommateProfile)
   const getUniversity = (id) => universities.find((item) => item._id === id)
 
+  // Changes one filter in the URL and keeps the others
   const updateFilter = (name, value) => {
     const newParams = new URLSearchParams(searchParams)
     newParams.set(name, value)
@@ -73,7 +76,21 @@ function RoommateMatching() {
             <p className="mt-2 text-neutral-600">Students ranked by how well your habits and budget match.</p>
           </div>
           {isReady && (
-            <Link to={ROOMMATE_PROFILE_PATH} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100">
+            <Link to={ROOMMATE_PROFILE_PATH} className={[
+              'inline-flex',           // Flexbox, but sized to its content
+              'shrink-0',              // Never shrink
+              'items-center',          // Center the children vertically
+              'justify-center',        // Center the children horizontally
+              'gap-2',                 // Space between the children: 0.5rem
+              'rounded-lg',            // Rounded corners
+              'border',                // 1px border on all sides
+              'border-neutral-300',    // Light gray border
+              'px-4',                  // Space inside, left and right: 1rem
+              'py-2.5',                // Space inside, top and bottom: 0.625rem
+              'text-sm',               // Small text
+              'font-semibold',         // Semi-bold text
+              'hover:bg-neutral-100',  // On hover: light gray background
+            ].join(' ')}>
               <SlidersHorizontal size={16} aria-hidden="true" />
               Edit my profile
             </Link>

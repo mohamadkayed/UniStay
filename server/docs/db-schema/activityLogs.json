@@ -34,6 +34,9 @@
       },
       "updatedAt": {
         "bsonType": "date"
+      },
+      "details": {
+        "bsonType": "object"
       }
     }
   }

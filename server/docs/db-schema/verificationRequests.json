@@ -48,6 +48,9 @@
       },
       "updatedAt": {
         "bsonType": "date"
+      },
+      "reviewedAt": {
+        "bsonType": "date"
       }
     }
   }

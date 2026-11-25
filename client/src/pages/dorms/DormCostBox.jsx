@@ -8,12 +8,13 @@ function DormCostBox({ dorm }) {
 
   // An empty or negative transport cost counts as 0
   const transportAmount = Math.max(0, Number(transportCost) || 0)
-  const totals = calculateCostTotals({ rent: dorm.rent, costs: dorm.extraCosts, transportCost: transportAmount })
+  // dorm.rent || 0: a draft may have no rent yet
+  const totals = calculateCostTotals({ rent: dorm.rent || 0, costs: dorm.extraCosts, transportCost: transportAmount })
 
   return (
     <section className="rounded-xl border border-neutral-200 bg-white p-5">
       <p>
-        <span className="text-3xl font-extrabold tracking-tight">{formatPrice(dorm.rent)}</span>
+        <span className="text-3xl font-extrabold tracking-tight">{formatPrice(dorm.rent || 0)}</span>
         <span className="text-neutral-500"> / month rent</span>
       </p>
 
@@ -21,7 +22,7 @@ function DormCostBox({ dorm }) {
       <ul className="mt-3 divide-y divide-neutral-100 text-sm">
         <li className="flex justify-between py-2">
           <span className="text-neutral-600">Rent</span>
-          <span className="font-semibold">{formatPrice(dorm.rent)}</span>
+          <span className="font-semibold">{formatPrice(dorm.rent || 0)}</span>
         </li>
         {dorm.extraCosts.map((cost) => (
           <li key={cost.name} className="flex justify-between py-2">
@@ -40,7 +41,19 @@ function DormCostBox({ dorm }) {
               placeholder="0"
               value={transportCost}
               onChange={(event) => setTransportCost(event.target.value)}
-              className="w-20 rounded-lg border border-neutral-300 px-2 py-1 text-right font-semibold focus:outline-none focus:ring-2 focus:ring-black"
+              className={[
+                'w-20',                // Width: 5rem
+                'rounded-lg',          // Rounded corners
+                'border',              // 1px border on all sides
+                'border-neutral-300',  // Light gray border
+                'px-2',                // Space inside, left and right: 0.5rem
+                'py-1',                // Space inside, top and bottom: 0.25rem
+                'text-right',          // Align the text to the right
+                'font-semibold',       // Semi-bold text
+                'focus:outline-none',  // Remove the default outline
+                'focus:ring-2',        // When focused: 2px ring around it
+                'focus:ring-black',    // When focused: black ring
+              ].join(' ')}
             />
           </span>
         </li>
@@ -62,9 +75,12 @@ function DormCostBox({ dorm }) {
         </div>
       </div>
 
-      <p className="mt-4 text-sm text-neutral-600">
-        Plus a one-time deposit of <strong className="text-black">{formatPrice(dorm.deposit)}</strong>.
-      </p>
+      {/* No deposit set (possible in a draft): nothing to say */}
+      {dorm.deposit > 0 && (
+        <p className="mt-4 text-sm text-neutral-600">
+          Plus a one-time deposit of <strong className="text-black">{formatPrice(dorm.deposit)}</strong>.
+        </p>
+      )}
     </section>
   )
 }

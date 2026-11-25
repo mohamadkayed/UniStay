@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-react'
 function Input({ label, id, error, type = 'text', prefix, className = '', ...rest }) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
 
+  // The eye button switches a password field between hidden and visible text
   const isPassword = type === 'password'
   const inputType = isPassword && isPasswordVisible ? 'text' : type
 
@@ -15,7 +16,20 @@ function Input({ label, id, error, type = 'text', prefix, className = '', ...res
       </label>
       <div className="relative">
         {prefix && (
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center border-r border-neutral-300 px-3 text-sm font-medium text-neutral-600">
+          <span className={[
+            'pointer-events-none',  // Ignore clicks and taps
+            'absolute',             // Place it freely inside its parent
+            'inset-y-0',            // Stretch from the top to the bottom
+            'left-0',               // Distance from the left: 0rem
+            'flex',                 // Flexbox layout
+            'items-center',         // Center the children vertically
+            'border-r',             // 1px border on the right
+            'border-neutral-300',   // Light gray border
+            'px-3',                 // Space inside, left and right: 0.75rem
+            'text-sm',              // Small text
+            'font-medium',          // Medium-weight text
+            'text-neutral-600',     // Medium-dark gray text
+          ].join(' ')}>
             {prefix}
           </span>
         )}
@@ -26,14 +40,25 @@ function Input({ label, id, error, type = 'text', prefix, className = '', ...res
           className={`w-full rounded-lg border bg-white px-3 py-2.5 text-sm placeholder:text-neutral-400 read-only:bg-neutral-100 read-only:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-black disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500 ${
             error ? 'border-red-500' : 'border-neutral-300'
           } ${isPassword ? 'pr-10' : ''} ${prefix ? 'pl-16' : ''}`}
-          {...rest}
+          {...rest} // value, onChange, placeholder... come from the parent
         />
         {isPassword && (
           <button
             type="button"
             onClick={() => setIsPasswordVisible(!isPasswordVisible)}
             aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-500 hover:text-neutral-900 focus:outline-none focus-visible:text-black"
+            className={[
+              'absolute',                  // Place it freely inside its parent
+              'inset-y-0',                 // Stretch from the top to the bottom
+              'right-0',                   // Distance from the right: 0rem
+              'flex',                      // Flexbox layout
+              'items-center',              // Center the children vertically
+              'px-3',                      // Space inside, left and right: 0.75rem
+              'text-neutral-500',          // Medium gray text
+              'hover:text-neutral-900',    // On hover: almost black text
+              'focus:outline-none',        // Remove the default outline
+              'focus-visible:text-black',  // When focused by keyboard: black text
+            ].join(' ')}
           >
             {isPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>

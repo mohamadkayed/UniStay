@@ -1,4 +1,5 @@
 import { countUnreadNotifications, getNotificationsCollection } from '../models/notifications.model.js'
+import { getUsersCollection } from '../models/users.model.js'
 import { AppError } from '../utils/AppError.js'
 import { toObjectId } from '../utils/objectId.js'
 
@@ -20,6 +21,12 @@ export async function notifySafely(userId, type, title, message, link) {
   } catch (error) {
     console.error(`Could not create the notification "${title}": ${error.message}`)
   }
+}
+
+// Tells every active admin, e.g. "a listing is waiting for review". One notification each.
+export async function notifyAdmins(title, message, link) {
+  const admins = await getUsersCollection().find({ role: 'admin', status: 'active' }).project({ _id: 1 }).toArray()
+  await Promise.all(admins.map((admin) => notifySafely(admin._id, 'system', title, message, link)))
 }
 
 // unreadCount is always the full count, even when the list shows only unread ones or stops at 50

@@ -3,6 +3,7 @@ import { APPROVED_STATUS, findApprovedListingById, getListingsCollection } from 
 import { findUserById } from '../models/users.model.js'
 import { AppError } from '../utils/AppError.js'
 import { getDistanceKm } from '../utils/distance.js'
+import { daysAgo, HIDE_DAYS } from '../utils/freshness.js'
 import { toObjectId } from '../utils/objectId.js'
 import { loadKeyMaps, toDorm } from './listingView.js'
 import { getRatingSummary } from './reviews.service.js'
@@ -19,7 +20,10 @@ const SORTS = {
 
 // Returns the MongoDB filter, or null when a key doesn't exist, which means nothing can match
 function buildFilter(query, campusId, keyMaps) {
-  const filter = { status: APPROVED_STATUS }
+  // Not hidden by the admin, and confirmed by the owner in the last HIDE_DAYS days (older ones come back when the owner confirms)
+  const filter = { status: APPROVED_STATUS, isHidden: { $ne: true }, lastConfirmedAt: { $gte: daysAgo(HIDE_DAYS) } }
+  // A full dorm can't take anyone, so search hides it by default. Its own page still opens from a saved link.
+  if (query.showFull !== 'true') filter.availability = 'available'
 
   if (campusId) filter['nearbyCampuses.campus'] = campusId
   if (query.city) filter['location.city'] = query.city
@@ -46,10 +50,12 @@ function buildFilter(query, campusId, keyMaps) {
   return filter
 }
 
+// Straight-line km (Haversine) from the campus to the dorm. No routing API.
 function addDistance(listing, campus) {
   return { ...listing, distanceKm: getDistanceKm(campus.location, listing.location) }
 }
 
+// Steps: read page and limit -> build the MongoDB filter -> sort -> cut one page -> count the total
 export async function searchDorms(query) {
   const page = Number(query.page) || 1
   const limit = Math.min(Number(query.limit) || DEFAULT_LIMIT, MAX_LIMIT)
@@ -64,7 +70,7 @@ export async function searchDorms(query) {
   if (!filter) return emptyResult
 
   const listings = getListingsCollection()
-  const start = (page - 1) * limit
+  const start = (page - 1) * limit // how many results to skip: page 2 with limit 9 skips 9
   let found
 
   if (query.sort === 'distance' && campus) {
@@ -90,6 +96,7 @@ export async function searchDorms(query) {
 }
 
 export async function getDormDetails(id) {
+  // toObjectId gives a 400 for a broken id; a missing or not approved dorm gives 404
   const listing = await findApprovedListingById(toObjectId(id))
   if (!listing) throw new AppError('This dorm does not exist or was removed.', 404)
 
@@ -104,6 +111,8 @@ export async function getDormDetails(id) {
     owner: {
       fullName: owner?.fullName,
       isVerified: owner?.ownerProfile?.isVerified === true,
+      bio: owner?.ownerProfile?.bio || '',
+      contactHours: owner?.ownerProfile?.contactHours || '',
       createdAt: owner?.createdAt,
     },
   }

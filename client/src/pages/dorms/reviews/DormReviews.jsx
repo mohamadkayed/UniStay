@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RotateCw } from 'lucide-react'
 import Alert from '../../../components/ui/Alert'
@@ -10,22 +11,21 @@ import useFetch from '../../../hooks/useFetch'
 import { getMyRequests } from '../../../services/requestService'
 import { getReviews } from '../../../services/reviewService'
 import { REVIEW_CATEGORIES, ROLES } from '../../../utils/constants'
+import { getErrorMessage } from '../../../utils/getErrorMessage'
 import ReviewItem from './ReviewItem'
 
-// The average of the numbers that exist. A category the student skipped doesn't count as 0.
-function getAverage(numbers) {
-  const rated = numbers.filter(Boolean)
-  if (rated.length === 0) return null
-  const total = rated.reduce((sum, number) => sum + number, 0)
-  return Math.round((total / rated.length) * 10) / 10
-}
-
+// The reviews section of the dorm page: the averages, the reviews 5 at a time, and the "Write a review" button
 function DormReviews({ dormId }) {
   const { user } = useAuth()
   const isStudent = user?.role === ROLES.STUDENT
-  const { data: reviews, isLoading, error, refetch } = useFetch(() => getReviews(dormId), [dormId])
-  // Anyone can read reviews, but only a student has requests, so nobody else asks for them
-  const { data: requests } = useFetch(() => (isStudent ? getMyRequests() : Promise.resolve([])), [isStudent])
+  // Page 1 comes with the averages of ALL the reviews (calculated by the server)
+  const { data, isLoading, error, refetch } = useFetch(() => getReviews(dormId), [dormId])
+  // Only "do I have an accepted request for this dorm?": one item is enough to know
+  const { data: accepted } = useFetch(() => (isStudent ? getMyRequests({ status: 'accepted', listingId: dormId, limit: 1 }) : Promise.resolve(null)), [isStudent, dormId])
+  // The pages loaded with "Show more" are added under page 1
+  const [morePages, setMorePages] = useState([])
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [moreError, setMoreError] = useState('')
 
   if (isLoading) return <section><h2 className="text-xl font-bold">Reviews</h2><div className="py-10"><Loader label="Loading reviews" /></div></section>
 
@@ -41,13 +41,27 @@ function DormReviews({ dormId }) {
     )
   }
 
+  const reviews = [...data.reviews, ...morePages.flatMap((page) => page.reviews)]
+  const lastPage = morePages.at(-1) || data
+  const { averages } = data
+
   // The same two rules as the backend: an accepted request for this dorm, and no review yet.
   // The button is only a help: the backend still checks when the review is sent.
-  const hasAcceptedRequest = (requests || []).some((request) => request.dorm._id === dormId && request.status === 'accepted')
   const hasReviewed = reviews.some((review) => review.student._id === user?._id)
-  const canReview = isStudent && hasAcceptedRequest && !hasReviewed
+  const canReview = isStudent && accepted?.total > 0 && !hasReviewed
 
-  const averageRating = getAverage(reviews.map((review) => review.overall))
+  const handleShowMore = async () => {
+    setMoreError('')
+    setIsLoadingMore(true)
+    try {
+      const nextPage = await getReviews(dormId, lastPage.page + 1)
+      setMorePages([...morePages, nextPage])
+    } catch (loadError) {
+      setMoreError(getErrorMessage(loadError, 'Could not load more reviews.'))
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }
 
   return (
     <section>
@@ -56,19 +70,19 @@ function DormReviews({ dormId }) {
         {canReview && <Link to={`/dorms/${dormId}/review`} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Write a review</Link>}
       </div>
 
-      {reviews.length === 0 ? (
+      {data.total === 0 ? (
         <div className="mt-4"><EmptyState title="No reviews yet" message="Students who lived here can share their experience." /></div>
       ) : (
         <>
           <div className="mt-4 grid gap-6 rounded-xl border border-neutral-200 bg-white p-5 sm:grid-cols-[auto_1fr]">
             <div>
-              <p className="text-4xl font-extrabold tracking-tight">{averageRating}</p>
-              <StarRating value={averageRating} size={16} />
-              <p className="mt-1 text-sm text-neutral-500">{reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</p>
+              <p className="text-4xl font-extrabold tracking-tight">{averages.average}</p>
+              <StarRating value={averages.average} size={16} />
+              <p className="mt-1 text-sm text-neutral-500">{data.total} {data.total === 1 ? 'review' : 'reviews'}</p>
             </div>
             <dl className="grid gap-2 text-sm sm:grid-cols-2 sm:gap-x-6">
               {REVIEW_CATEGORIES.map((category) => {
-                const average = getAverage(reviews.map((review) => review.ratings[category.value]))
+                const average = averages[category.value]
                 return (
                   <div key={category.value}>
                     <div className="flex justify-between gap-3">
@@ -88,6 +102,16 @@ function DormReviews({ dormId }) {
           <ul className="mt-4 space-y-4">
             {reviews.map((review) => <ReviewItem key={review._id} review={review} />)}
           </ul>
+
+          {moreError && <Alert type="error" className="mt-3">{moreError}</Alert>}
+          {/* More pages on the server: load the next 5 under these ones */}
+          {lastPage.page < lastPage.pages && (
+            <div className="mt-4 text-center">
+              <Button variant="secondary" onClick={handleShowMore} isLoading={isLoadingMore}>
+                Show more reviews ({data.total - reviews.length} left)
+              </Button>
+            </div>
+          )}
         </>
       )}
     </section>

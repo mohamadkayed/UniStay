@@ -1,10 +1,29 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import useAuth from '../../hooks/useAuth'
+import { ROLES } from '../../utils/constants'
 
+// Visitors: sign up as an owner. A logged-in owner: add a listing. Students and admins: nothing to show.
 function OwnerCta() {
+  const { user } = useAuth()
+  if (user && user.role !== ROLES.OWNER) return null
+  const isOwner = user?.role === ROLES.OWNER
+
   return (
     <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
-      <div className="flex flex-col gap-8 rounded-2xl bg-black p-8 text-white sm:p-12 md:flex-row md:items-end md:justify-between">
+      <div className={[
+        'flex',                // Flexbox layout
+        'flex-col',            // Stack the children from top to bottom
+        'gap-8',               // Space between the children: 2rem
+        'rounded-2xl',         // Very rounded corners
+        'bg-black',            // Black background
+        'p-8',                 // Space inside, all sides: 2rem
+        'text-white',          // White text
+        'sm:p-12',             // Space inside, all sides: 3rem
+        'md:flex-row',         // Place the children side by side
+        'md:items-end',        // From 768px wide: align the children to the bottom
+        'md:justify-between',  // From 768px wide: push the children to the edges
+      ].join(' ')}>
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">For property owners</p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Own a dorm? List it for free</h2>
@@ -13,10 +32,25 @@ function OwnerCta() {
           </p>
         </div>
         <Link
-          to="/register?role=owner"
-          className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-neutral-200 md:self-auto"
+          to={isOwner ? '/owner/listings/new' : '/register?role=owner'}
+          className={[
+            'inline-flex',           // Flexbox, but sized to its content
+            'shrink-0',              // Never shrink
+            'items-center',          // Center the children vertically
+            'gap-2',                 // Space between the children: 0.5rem
+            'self-start',            // Align itself to the start
+            'rounded-lg',            // Rounded corners
+            'bg-white',              // White background
+            'px-5',                  // Space inside, left and right: 1.25rem
+            'py-3',                  // Space inside, top and bottom: 0.75rem
+            'text-sm',               // Small text
+            'font-semibold',         // Semi-bold text
+            'text-black',            // Black text
+            'hover:bg-neutral-200',  // On hover: very light gray background
+            'md:self-auto',          // From 768px wide: align itself like its siblings
+          ].join(' ')}
         >
-          List your dorm
+          {isOwner ? 'Add a listing' : 'List your dorm'}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>

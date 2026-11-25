@@ -1,17 +1,18 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, GraduationCap, House, ShieldCheck } from 'lucide-react'
 import Alert from '../../components/ui/Alert'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import useAuth from '../../hooks/useAuth'
 import { login } from '../../services/authService'
-import { DASHBOARD_PATHS } from '../../utils/constants'
+import { getReturnPath } from '../../utils/getReturnPath'
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import { isValidEmail } from '../../utils/validators'
 import logo from '../../assets/logo/unistay-logo-black.svg'
 import LoginSidePanel from './LoginSidePanel'
 
+// Small badges under the form: they only show who can log in here
 const roleChips = [
   { label: 'Student', Icon: GraduationCap },
   { label: 'Property owner', Icon: House },
@@ -20,20 +21,23 @@ const roleChips = [
 
 function Login() {
   const navigate = useNavigate()
-  const auth = useAuth()
+  const location = useLocation()
+  const auth = useAuth() // gives us auth.login() to save the user in AuthContext
 
+  // Controlled inputs: each field has its own state
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState({})
-  const [errorMessage, setErrorMessage] = useState('')
+  const [errors, setErrors] = useState({}) // field errors, shown under each input
+  const [errorMessage, setErrorMessage] = useState('') // general error, shown in the Alert
   const [isNotVerified, setIsNotVerified] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault() // stop the browser from reloading the page
     setErrorMessage('')
     setIsNotVerified(false)
 
+    // Check the fields first, so we do not call the backend with bad data
     const formErrors = {}
     if (!isValidEmail(email.trim())) formErrors.email = 'Enter a valid email'
     if (!password) formErrors.password = 'Password is required'
@@ -43,13 +47,16 @@ function Login() {
     setIsLoading(true)
     try {
       const { token, user } = await login({ email: email.trim(), password })
-      auth.login(token, user)
-      navigate(DASHBOARD_PATHS[user.role], { replace: true })
+      auth.login(token, user) // saves the token and the user
+      // Back to the page that sent the user here (e.g. a dorm), otherwise their dashboard.
+      // replace: true so the Back button does not return to the login page
+      navigate(getReturnPath(location.state, user.role), { replace: true })
     } catch (error) {
       // The backend answers 403 + code EMAIL_NOT_VERIFIED when the account is not verified yet
       if (error.response?.data?.code === 'EMAIL_NOT_VERIFIED') setIsNotVerified(true)
       else setErrorMessage(getErrorMessage(error, 'Could not log you in. Please try again.'))
     } finally {
+      // Runs after success or failure, so the button never stays disabled
       setIsLoading(false)
     }
   }
@@ -74,6 +81,7 @@ function Login() {
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
             {errorMessage && <Alert type="error">{errorMessage}</Alert>}
+            {/* Special case: the account exists but the email was never verified */}
             {isNotVerified && (
               <Alert type="info">
                 <p>Your email is not verified yet. Check your inbox or get a new link.</p>
@@ -103,11 +111,22 @@ function Login() {
             </Button>
           </form>
 
+          {/* Info box: one chip for each role */}
           <div className="mt-6 rounded-lg bg-white p-4 ring-1 ring-neutral-200">
             <p className="text-sm font-medium text-neutral-600">You&apos;ll go straight to your dashboard</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {roleChips.map((chip) => (
-                <li key={chip.label} className="flex items-center gap-2 rounded-lg bg-neutral-100 px-3 py-1.5 text-sm font-medium">
+                <li key={chip.label} className={[
+                  'flex',            // Flexbox layout
+                  'items-center',    // Center the children vertically
+                  'gap-2',           // Space between the children: 0.5rem
+                  'rounded-lg',      // Rounded corners
+                  'bg-neutral-100',  // Light gray background
+                  'px-3',            // Space inside, left and right: 0.75rem
+                  'py-1.5',          // Space inside, top and bottom: 0.375rem
+                  'text-sm',         // Small text
+                  'font-medium',     // Medium-weight text
+                ].join(' ')}>
                   <chip.Icon size={16} aria-hidden="true" />
                   {chip.label}
                 </li>

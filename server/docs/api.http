@@ -298,6 +298,10 @@ Authorization: Bearer {{loginToken}}
 GET {{baseUrl}}/roommates/requests
 Authorization: Bearer {{loginToken}}
 
+### Cancel a roommate request I sent: 200. Only the sender, only while pending (403 / 400 otherwise)
+PATCH {{baseUrl}}/roommates/requests/{{roommateRequestId}}/cancel
+Authorization: Bearer {{loginToken}}
+
 ### ---------- Requests ----------
 ### These need docs/schema-fixes/inquiries.json pasted in Compass.
 ### To accept one for the demo: node scripts/acceptRequest.js <requestId>
@@ -443,3 +447,278 @@ Content-Type: application/json
 
 { "targetType": "user", "targetId": "{{roommateId}}", "reason": "scam" }
 
+
+###############################################
+# OWNER (screens 21–29). Log in as rana.owner@unistay.test (password = SEED_PASSWORD in your .env)
+# and paste the token below. Copy a listing id from GET /owner/listings.
+###############################################
+@ownerToken = paste_owner_token
+@listingId = paste_id_from_owner_listings
+
+### Login as the owner: copy "token" into @ownerToken
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rana.owner@unistay.test",
+  "password": "paste_SEED_PASSWORD_here"
+}
+
+### Dashboard numbers
+GET {{baseUrl}}/owner/stats
+Authorization: Bearer {{ownerToken}}
+
+### My listings (tabs: draft, pending, approved, rejected)
+GET {{baseUrl}}/owner/listings?status=approved
+Authorization: Bearer {{ownerToken}}
+
+### New draft: 201
+POST {{baseUrl}}/owner/listings
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "title": "Quiet single room near AUB"
+}
+
+### Partial edit (an approved listing goes back to pending)
+PUT {{baseUrl}}/owner/listings/{{listingId}}
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "description": "A quiet single room. The rent includes the generator, water and Wi-Fi; electricity is paid separately."
+}
+
+### Submit for review: 400 lists what is missing
+POST {{baseUrl}}/owner/listings/{{listingId}}/submit
+Authorization: Bearer {{ownerToken}}
+
+### Confirm availability: brings a stale listing back to search
+PATCH {{baseUrl}}/owner/listings/{{listingId}}/availability
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "isAvailable": true,
+  "availableRooms": 1
+}
+
+### Inquiries and reviews
+GET {{baseUrl}}/owner/requests?status=pending
+Authorization: Bearer {{ownerToken}}
+
+###
+GET {{baseUrl}}/owner/reviews?replied=false
+Authorization: Bearer {{ownerToken}}
+
+### Verification status
+GET {{baseUrl}}/owner/verification
+Authorization: Bearer {{ownerToken}}
+
+###############################################
+# ADMIN (screens 30–38). Log in as seed.admin@unistay.test (password = SEED_PASSWORD in your .env).
+# Every /admin route gives 401 without a token and 403 with a student's or owner's token.
+###############################################
+@adminToken = paste_admin_token
+@userId = paste_id_from_admin_users
+@reportId = paste_id_from_admin_reports
+@reviewId = paste_id_from_admin_reviews
+@universityId = paste_id_from_admin_universities
+@campusId2 = paste_campus_id_from_admin_universities
+
+### Login as the admin: copy "token" into @adminToken
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "seed.admin@unistay.test",
+  "password": "paste_SEED_PASSWORD_here"
+}
+
+### Error: an owner's token on an admin route gives 403
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{ownerToken}}
+
+### Dashboard (screen 30)
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### Users (screen 31)
+GET {{baseUrl}}/admin/users?search=rana&role=owner
+Authorization: Bearer {{adminToken}}
+
+### Suspend: reason required. Not yourself, not an admin.
+PATCH {{baseUrl}}/admin/users/{{userId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "suspended",
+  "reason": "Asked students to pay before any visit."
+}
+
+### Reactivate
+PATCH {{baseUrl}}/admin/users/{{userId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "active"
+}
+
+### Owner verification (screen 32): the waiting owners
+GET {{baseUrl}}/admin/verifications
+Authorization: Bearer {{adminToken}}
+
+### The private document (opens the file itself)
+GET {{baseUrl}}/admin/verifications/{{userId}}/document
+Authorization: Bearer {{adminToken}}
+
+### Error: rejecting without a note gives 400
+PATCH {{baseUrl}}/admin/verifications/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "rejected"
+}
+
+### Approve: the owner gets the "Verified owner" badge
+PATCH {{baseUrl}}/admin/verifications/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "approved"
+}
+
+### Moderation queue (screen 33), oldest first
+GET {{baseUrl}}/admin/listings/pending
+Authorization: Bearer {{adminToken}}
+
+### One listing with its feedback history
+GET {{baseUrl}}/admin/listings/{{listingId}}
+Authorization: Bearer {{adminToken}}
+
+### Reject: message required. Answer: { status, nextListingId }
+PATCH {{baseUrl}}/admin/listings/{{listingId}}/review
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "decision": "rejected",
+  "message": "Please say if the rent includes the generator."
+}
+
+### Approve (no message needed)
+PATCH {{baseUrl}}/admin/listings/{{listingId}}/review
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "decision": "approved"
+}
+
+### Stale listings (screen 34) + the freshness rules
+GET {{baseUrl}}/admin/listings/stale
+Authorization: Bearer {{adminToken}}
+
+### Remind: one notification per owner
+POST {{baseUrl}}/admin/listings/remind
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "listingIds": ["{{listingId}}"]
+}
+
+### Hide a listing: reason required
+PATCH {{baseUrl}}/admin/listings/{{listingId}}/visibility
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "isHidden": true,
+  "reason": "Students reported the photos are of another building."
+}
+
+### Reports (screen 35): open ones, oldest first
+GET {{baseUrl}}/admin/reports?status=open&targetType=listing
+Authorization: Bearer {{adminToken}}
+
+###
+GET {{baseUrl}}/admin/reports/{{reportId}}
+Authorization: Bearer {{adminToken}}
+
+### Resolve with a warning: closes every open report on the same target
+PATCH {{baseUrl}}/admin/reports/{{reportId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "resolved",
+  "action": "warn",
+  "note": "Please update the price on your listing."
+}
+
+### Reviews (screen 36): low ratings
+GET {{baseUrl}}/admin/reviews?maxRating=2
+Authorization: Bearer {{adminToken}}
+
+### Hide a review: reason required; the rating is recalculated
+PATCH {{baseUrl}}/admin/reviews/{{reviewId}}/visibility
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "isHidden": true,
+  "reason": "Personal information"
+}
+
+### Platform data (screen 37): universities with campuses and counts
+GET {{baseUrl}}/admin/universities
+Authorization: Bearer {{adminToken}}
+
+### Add a university
+POST {{baseUrl}}/admin/universities
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Notre Dame University",
+  "shortName": "NDU"
+}
+
+### Add a campus: lat/lng must be inside Lebanon (swapped values give 400)
+POST {{baseUrl}}/admin/universities/{{universityId}}/campuses
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Zouk Mosbeh Campus",
+  "city": "Zouk Mosbeh",
+  "lat": 33.9706,
+  "lng": 35.6156
+}
+
+### Deactivate a campus (there is no delete)
+PUT {{baseUrl}}/admin/campuses/{{campusId2}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Zouk Mosbeh Campus",
+  "city": "Zouk Mosbeh",
+  "lat": 33.9706,
+  "lng": 35.6156,
+  "isActive": false
+}
+
+### Activity log (screen 38): filters action, adminId, from, to
+GET {{baseUrl}}/admin/logs?action=listing_rejected&from=2026-11-01&to=2026-11-30
+Authorization: Bearer {{adminToken}}
+
+### Error: the log is read-only, there is no DELETE route (404)
+DELETE {{baseUrl}}/admin/logs/000000000000000000000000
+Authorization: Bearer {{adminToken}}

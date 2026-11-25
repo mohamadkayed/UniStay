@@ -17,5 +17,6 @@ export function findUserByEmail(email) {
 export function toPublicUser(user) {
   const publicUser = { ...user }
   delete publicUser.passwordHash
+  delete publicUser.passwordChangedAt // only the server needs it
   return publicUser
 }

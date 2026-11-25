@@ -15,6 +15,7 @@ function Filters({ filters, universities, onApply, onClear, onClose }) {
     setDraft({ ...draft, [event.target.name]: event.target.value })
   }
 
+  // Ticking an amenity adds it to the list; ticking it again removes it
   const handleAmenityChange = (amenity) => {
     const amenities = draft.amenities.includes(amenity)
       ? draft.amenities.filter((item) => item !== amenity)
@@ -24,12 +25,13 @@ function Filters({ filters, universities, onApply, onClear, onClose }) {
 
   const handleSubmit = (event) => {
     event.preventDefault()
+    // Min rent cannot be higher than max rent
     if (draft.minRent && draft.maxRent && Number(draft.minRent) > Number(draft.maxRent)) {
       setRentError('Min rent must be lower than max rent')
       return
     }
     setRentError('')
-    onApply(draft)
+    onApply(draft) // the parent writes the draft into the URL
   }
 
   return (

@@ -1,6 +1,7 @@
 import { calculateExtraPercent } from '../../utils/calculateCost'
 import { formatPrice } from '../../utils/formatPrice'
 
+// Right side of the calculator: only shows numbers, nothing is stored here
 function CostBreakdown({ lines, totals, rent, deposit }) {
   return (
     <aside className="space-y-4 lg:sticky lg:top-24">
@@ -21,6 +22,7 @@ function CostBreakdown({ lines, totals, rent, deposit }) {
         <p className="mt-4 text-sm text-neutral-300">Plus a one-time deposit of <strong className="text-white">{formatPrice(deposit)}</strong>.</p>
       </section>
 
+      {/* Warning box: only shown when the extras make the real cost higher than the rent */}
       {rent > 0 && totals.monthly > rent && (
         <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-700">
           <strong className="text-black">+{calculateExtraPercent(rent, totals.monthly)}%.</strong> The advertised rent is {formatPrice(rent)}, but you&apos;ll really pay {formatPrice(totals.monthly)} a month.

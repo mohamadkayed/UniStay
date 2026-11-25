@@ -3,6 +3,7 @@ import PasswordRules from '../../../components/common/PasswordRules'
 import Alert from '../../../components/ui/Alert'
 import Button from '../../../components/ui/Button'
 import Input from '../../../components/ui/Input'
+import useAuth from '../../../hooks/useAuth'
 import { changePassword } from '../../../services/userService'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getPasswordError } from '../../../utils/validators'
@@ -10,6 +11,7 @@ import { getPasswordError } from '../../../utils/validators'
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
 function Security() {
+  const { user, login } = useAuth()
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
   const [successMessage, setSuccessMessage] = useState('')
@@ -37,8 +39,10 @@ function Security() {
 
     setIsLoading(true)
     try {
-      await changePassword({ currentPassword: form.currentPassword, newPassword: form.newPassword })
-      setSuccessMessage('Your password was changed.')
+      // The server logs out every other device and sends a new token for this one
+      const { token } = await changePassword({ currentPassword: form.currentPassword, newPassword: form.newPassword })
+      login(token, user)
+      setSuccessMessage('Your password was changed. Other devices were logged out.')
       setForm(EMPTY_FORM)
     } catch (error) {
       setErrorMessage(getErrorMessage(error, 'Could not change your password. Please try again.'))

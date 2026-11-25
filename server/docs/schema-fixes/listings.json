@@ -52,8 +52,7 @@
       "genderPolicy": {
         "enum": [
           "boys",
-          "girls",
-          "mixed"
+          "girls"
         ]
       },
       "location": {
@@ -166,16 +165,29 @@
         "bsonType": "date"
       },
       "adminFeedback": {
-        "bsonType": "object",
-        "properties": {
-          "reason": {
-            "bsonType": "string"
-          },
-          "reviewedBy": {
-            "bsonType": "objectId"
-          },
-          "reviewedAt": {
-            "bsonType": "date"
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": [
+            "status",
+            "message",
+            "createdAt"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "approved",
+                "rejected",
+                "resubmitted"
+              ]
+            },
+            "message": {
+              "bsonType": "string",
+              "maxLength": 1000
+            },
+            "createdAt": {
+              "bsonType": "date"
+            }
           }
         }
       },
@@ -197,6 +209,23 @@
       "reviewCount": {
         "bsonType": "number",
         "minimum": 0
+      },
+      "submittedAt": {
+        "bsonType": "date"
+      },
+      "availableRooms": {
+        "bsonType": "number",
+        "minimum": 0
+      },
+      "isHidden": {
+        "bsonType": "bool"
+      },
+      "hiddenReason": {
+        "bsonType": "string",
+        "maxLength": 500
+      },
+      "hiddenAt": {
+        "bsonType": "date"
       }
     }
   }

@@ -17,14 +17,16 @@ import { getDistanceKm } from '../../utils/distance'
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import CompareBar from './CompareBar'
 
-const MAX_SELECTED = 3
+const MAX_SELECTED = 3 // the comparison table fits up to 3 dorms
 
+// Loads the profile (to know the university), the universities and the saved dorms together
 async function loadSavedDorms() {
   const [profile, universities, savedDorms] = await Promise.all([getProfile(), getUniversities(), getSavedDorms()])
   return { university: universities.find((item) => item._id === profile.university), savedDorms }
 }
 
 // The list arrives oldest first, so reversing it puts the most recently saved first
+// [...dorms] makes a copy first, because sort() and reverse() change the array they are called on
 function sortDorms(dorms, sort) {
   if (sort === 'price') return [...dorms].sort((first, second) => getMonthlyTotal(first) - getMonthlyTotal(second))
   if (sort === 'distance') return [...dorms].sort((first, second) => first.distanceKm - second.distanceKm)
@@ -37,10 +39,10 @@ function getMonthlyTotal(dorm) {
 
 function SavedDorms() {
   const { data, isLoading, error, refetch } = useFetch(loadSavedDorms, [])
-  const [removedIds, setRemovedIds] = useState([])
-  const [selectedIds, setSelectedIds] = useState([])
+  const [removedIds, setRemovedIds] = useState([]) // hidden at once, without reloading the list
+  const [selectedIds, setSelectedIds] = useState([]) // dorms ticked for "Compare"
   const [sort, setSort] = useState('recent')
-  const [removingId, setRemovingId] = useState(null)
+  const [removingId, setRemovingId] = useState(null) // the dorm being removed right now
   const [removeError, setRemoveError] = useState('')
 
   if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your saved dorms" /></div></DashboardLayout>
@@ -59,6 +61,7 @@ function SavedDorms() {
   const { university, savedDorms } = data
   // Distance needs a university, so without one that sort is not offered
   const sortOptions = SAVED_SORT_OPTIONS.filter((option) => option.value !== 'distance' || university)
+  // Hide removed dorms and add the distance from the student's university
   const dorms = savedDorms
     .filter((dorm) => !removedIds.includes(dorm._id))
     .map((dorm) => (university ? { ...dorm, distanceKm: getDistanceKm(university, dorm.location) } : dorm))

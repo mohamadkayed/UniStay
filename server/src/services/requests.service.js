@@ -3,14 +3,19 @@ import { findApprovedListingById } from '../models/listings.model.js'
 import { getMessagesCollection } from '../models/messages.model.js'
 import { AppError } from '../utils/AppError.js'
 import { toObjectId } from '../utils/objectId.js'
+import { countByField, pageInfo, readPage } from '../utils/pagination.js'
 import { notifySafely } from './notification.service.js'
 import { toClientMessage, toClientRequests } from './requestView.js'
 
 const NOT_FOUND = 'This request does not exist.'
 const CLOSED_STATUSES = ['rejected', 'cancelled']
 const DUPLICATE_KEY_CODE = 11000
+const REQUESTS_PER_PAGE = 10
+// Every dorm is boys only or girls only, so a student can only ask about the dorms of their gender
+const POLICY_FOR_GENDER = { male: 'boys', female: 'girls' }
 
-function insertMessage(inquiryId, senderId, text, now) {
+// Every message (including the first one the student writes) is saved in the messages collection
+export function insertMessage(inquiryId, senderId, text, now) {
   return getMessagesCollection().insertOne({
     conversationType: 'inquiry',
     conversation: inquiryId,
@@ -22,6 +27,7 @@ function insertMessage(inquiryId, senderId, text, now) {
   })
 }
 
+// The view helper works on a list, so we wrap one request in an array and take the first result
 async function toClientRequest(inquiry) {
   const [request] = await toClientRequests([inquiry])
   return request
@@ -61,21 +67,39 @@ async function saveInquiry(student, listing, moveInDate, now) {
   }
 }
 
+// Steps: find the dorm -> check the gender -> save (or reopen) the inquiry -> save the first message -> notify the owner
 export async function createRequest(student, { dormId, message, moveInDate }) {
   const listing = await findApprovedListingById(toObjectId(dormId))
   if (!listing) throw new AppError('This dorm does not exist or was removed.', 404)
+  // The gender comes from the logged-in student in the database, so a changed request can't get around it
+  if (listing.genderPolicy !== POLICY_FOR_GENDER[student.gender]) {
+    throw new AppError(`This dorm is for ${listing.genderPolicy} only, so you can't send a request.`, 403)
+  }
 
   const now = new Date()
   const inquiry = await saveInquiry(student, listing, new Date(`${moveInDate}T00:00:00.000Z`), now)
   await insertMessage(inquiry._id, student._id, message, now)
-  await notifySafely(listing.owner, 'new_inquiry', 'New request', `${student.fullName} asked about ${listing.title}.`, '/owner')
+  // Only the first name: the owner sees the full name after accepting
+  await notifySafely(listing.owner, 'new_inquiry', 'New request', `${student.fullName.split(' ')[0]} asked about ${listing.title}.`, `/owner/requests/${inquiry._id}`)
 
   return toClientRequest(inquiry)
 }
 
-export async function getMyRequests(studentId) {
-  const inquiries = await getInquiriesCollection().find({ student: studentId }).sort({ updatedAt: -1 }).toArray()
-  return toClientRequests(inquiries)
+// One page of this student's requests, the most recently active first.
+// Filters: status, listingId (e.g. "do I have an accepted request for this dorm?"). counts are for the status filter.
+export async function getMyRequests(studentId, query = {}) {
+  const { page, limit, skip } = readPage(query, REQUESTS_PER_PAGE)
+  const filter = { student: studentId }
+  if (query.status) filter.status = query.status
+  if (query.listingId) filter.listing = toObjectId(query.listingId)
+
+  const inquiries = getInquiriesCollection()
+  const [pageItems, total, counts] = await Promise.all([
+    inquiries.find(filter).sort({ updatedAt: -1, _id: 1 }).skip(skip).limit(limit).toArray(),
+    inquiries.countDocuments(filter),
+    countByField(inquiries, { student: studentId }, 'status', ['pending', 'accepted', 'rejected', 'cancelled']),
+  ])
+  return { requests: await toClientRequests(pageItems), counts, ...pageInfo(total, page, limit) }
 }
 
 export async function getRequest(user, requestId) {
@@ -91,10 +115,10 @@ export async function addMessage(user, requestId, text) {
   await insertMessage(inquiry._id, user._id, text, now)
   await getInquiriesCollection().updateOne({ _id: inquiry._id }, { $set: { lastMessageAt: now, updatedAt: now } })
 
-  // Tell the other person. Only the student has a thread screen so far: owner screens come later.
+  // Tell the other person, with a link to this conversation in their own inbox
   const isFromStudent = inquiry.student.equals(user._id)
   const receiver = isFromStudent ? inquiry.owner : inquiry.student
-  const link = isFromStudent ? '/owner' : `/student/requests/${inquiry._id}`
+  const link = isFromStudent ? `/owner/requests/${inquiry._id}` : `/student/requests/${inquiry._id}`
   await notifySafely(receiver, 'inquiry_reply', `New message from ${user.fullName}`, text, link)
 
   return toClientMessage(message, user)
@@ -108,15 +132,4 @@ export async function cancelRequest(user, requestId) {
   const updatedAt = new Date()
   await getInquiriesCollection().updateOne({ _id: inquiry._id }, { $set: { status: 'cancelled', updatedAt } })
   return toClientRequest({ ...inquiry, status: 'cancelled', updatedAt })
-}
-
-// Only scripts/acceptRequest.js uses this for now. The owner screens will use it later.
-export async function acceptRequest(requestId) {
-  const inquiries = getInquiriesCollection()
-  const inquiry = await inquiries.findOne({ _id: toObjectId(requestId) })
-  if (!inquiry) throw new AppError(NOT_FOUND, 404)
-  if (inquiry.status !== 'pending') throw new AppError(`Only pending requests can be accepted. This one is ${inquiry.status}.`, 400)
-
-  await inquiries.updateOne({ _id: inquiry._id }, { $set: { status: 'accepted', updatedAt: new Date() } })
-  await notifySafely(inquiry.student, 'inquiry_reply', 'Your request was accepted', 'You can now see the owner\'s phone number.', `/student/requests/${inquiry._id}`)
 }

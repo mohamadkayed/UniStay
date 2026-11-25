@@ -6,8 +6,10 @@ const TRANSPORT_MODES = ['walk', 'service', 'van', 'car']
 const SLEEP_SCHEDULES = ['early_bird', 'night_owl', 'flexible']
 const STUDY_HABITS = ['quiet_room', 'with_music', 'library', 'group']
 const MAX_BIO_LENGTH = 300
+const MAX_CONTACT_HOURS_LENGTH = 100
 
 const isStudent = (value, { req }) => req.user.role === 'student'
+const isOwner = (value, { req }) => req.user.role === 'owner'
 const isNumber = (value) => typeof value === 'number'
 
 // A list of texts. Anything else, like a list of objects, is refused.
@@ -19,13 +21,18 @@ export const profileRules = [
     .trim().isLength({ min: 3 }).withMessage('Enter your full name'),
   body('phone').isString().withMessage('Enter an 8-digit Lebanese number').bail()
     .matches(/^\d{8}$/).withMessage('Enter an 8-digit Lebanese number'),
-  body('gender').isString().isIn(['male', 'female']).withMessage('Choose your gender'),
-  // Only a student has these three
+  // Only a student has these four. Sending them as an owner is refused in users.service.js.
+  body('gender').if(isStudent).isString().isIn(['male', 'female']).withMessage('Choose your gender'),
   body('university').if(isStudent).isString().isMongoId().withMessage('Choose your university'),
   body('major').if(isStudent).isString().withMessage('Enter your major').bail()
     .trim().notEmpty().withMessage('Enter your major'),
   body('year').if(isStudent).custom(isNumber).withMessage('Choose your year').bail()
     .isInt({ min: 1, max: 5 }).withMessage('Choose your year'),
+  // Only an owner has these two. Both may be empty.
+  body('bio').if(isOwner).optional({ values: 'falsy' }).isString().withMessage('Enter your bio as text').bail()
+    .trim().isLength({ max: MAX_BIO_LENGTH }).withMessage(`Keep your bio under ${MAX_BIO_LENGTH} characters`),
+  body('contactHours').if(isOwner).optional({ values: 'falsy' }).isString().withMessage('Enter your contact hours as text').bail()
+    .trim().isLength({ max: MAX_CONTACT_HOURS_LENGTH }).withMessage(`Keep it under ${MAX_CONTACT_HOURS_LENGTH} characters`),
 ]
 
 export const preferencesRules = [

@@ -26,6 +26,7 @@ async function loadRecommendations() {
 
 function Recommendations() {
   const { data, isLoading, error, refetch } = useFetch(loadRecommendations, [])
+  // Lets each card show a heart and save the dorm
   const { canSave, isSaved, toggleSave, saveError } = useSavedDorms()
 
   if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Finding your best matches" /></div></DashboardLayout>
@@ -44,6 +45,7 @@ function Recommendations() {
   const { profile, universities, dorms } = data
   const university = universities.find((item) => item._id === profile.university)
   const hasPreferences = hasHousingPreferences(profile)
+  // rankDorms gives each dorm a score and the reasons for it, best first
   const recommendations = hasPreferences ? rankDorms(dorms, profile, university).slice(0, MAX_RECOMMENDATIONS) : []
 
   return (
@@ -54,7 +56,21 @@ function Recommendations() {
             <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Recommended for you</h1>
             <p className="mt-2 text-neutral-600">Ranked by how well each home fits your preferences, with the reasons why.</p>
           </div>
-          <Link to={PREFERENCES_PATH} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100">
+          <Link to={PREFERENCES_PATH} className={[
+            'inline-flex',           // Flexbox, but sized to its content
+            'shrink-0',              // Never shrink
+            'items-center',          // Center the children vertically
+            'justify-center',        // Center the children horizontally
+            'gap-2',                 // Space between the children: 0.5rem
+            'rounded-lg',            // Rounded corners
+            'border',                // 1px border on all sides
+            'border-neutral-300',    // Light gray border
+            'px-4',                  // Space inside, left and right: 1rem
+            'py-2.5',                // Space inside, top and bottom: 0.625rem
+            'text-sm',               // Small text
+            'font-semibold',         // Semi-bold text
+            'hover:bg-neutral-100',  // On hover: light gray background
+          ].join(' ')}>
             <SlidersHorizontal size={16} aria-hidden="true" />
             Edit preferences
           </Link>
@@ -75,8 +91,8 @@ function Recommendations() {
               <EmptyState title="No matching homes yet" message="Try adding more cities to your preferences." />
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {recommendations.map(({ dorm, score, reasons }) => (
-                  <DormCard key={dorm._id} dorm={dorm} matchScore={score} reasons={reasons}
+                {recommendations.map(({ dorm, score, reasons, warning }) => (
+                  <DormCard key={dorm._id} dorm={dorm} matchScore={score} reasons={reasons} warning={warning}
                     showSaveButton={canSave} isSaved={isSaved(dorm._id)} onToggleSave={toggleSave} />
                 ))}
               </div>

@@ -1,5 +1,6 @@
 import { GENDERS } from '../../utils/constants'
 
+// Two big radio buttons (male / female). The real radio input is hidden; the label looks like a button.
 function GenderPicker({ gender, onChange, error }) {
   return (
     <fieldset>
@@ -20,7 +21,7 @@ function GenderPicker({ gender, onChange, error }) {
                 value={option.value}
                 checked={isSelected}
                 onChange={onChange}
-                className="sr-only"
+                className="sr-only" // hidden on screen, but screen readers and the keyboard still use it
               />
               {option.label}
             </label>

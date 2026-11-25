@@ -8,8 +8,10 @@ export async function sendRequest({ dormId, message, moveInDate }) {
 }
 
 // Resolves to the student's requests, newest message first, each with its dorm info and status
-export async function getMyRequests() {
-  const response = await api.get(REQUEST_ENDPOINTS.MY)
+// filters: { status, listingId, page, limit }, all optional.
+// Resolves to { requests, counts, total, page, pages }: one page, plus how many requests are in each status.
+export async function getMyRequests(filters = {}) {
+  const response = await api.get(REQUEST_ENDPOINTS.MY, { params: filters })
   return response.data
 }
 

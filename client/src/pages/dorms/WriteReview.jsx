@@ -11,11 +11,12 @@ import { getDorm } from '../../services/dormService'
 import { createReview } from '../../services/reviewService'
 import { REVIEW_CATEGORIES } from '../../utils/constants'
 import { getErrorMessage } from '../../utils/getErrorMessage'
-import dormPlaceholder from '../../assets/images/placeholders/dorm-placeholder.jpg'
+import { photoUrl } from '../../utils/photoUrl'
 
 const MIN_COMMENT_LENGTH = 20
 const MAX_COMMENT_LENGTH = 500
 
+// Only the overall rating and the comment are required
 function validate(form) {
   const errors = {}
   if (!form.rating) errors.rating = 'Choose an overall rating'
@@ -27,11 +28,13 @@ function WriteReview() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data: dorm, isLoading, error, errorStatus, refetch } = useFetch(() => getDorm(id), [id])
+  // 0 means "no stars chosen yet"
   const [form, setForm] = useState({ rating: 0, cleanliness: 0, value: 0, location: 0, owner: 0, comment: '' })
   const [errors, setErrors] = useState({})
   const [errorMessage, setErrorMessage] = useState('')
   const [isSending, setIsSending] = useState(false)
 
+  // We load the dorm only to show its name and photo above the form
   if (isLoading) return <div className="py-32"><Loader size={36} label="Loading dorm" /></div>
 
   if (errorStatus === 404 || errorStatus === 400) {
@@ -87,7 +90,7 @@ function WriteReview() {
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="space-y-6 rounded-xl border border-neutral-200 bg-white p-5 sm:p-8">
         <div className="flex items-center gap-4 rounded-lg bg-neutral-50 p-3">
-          <img src={dorm.photos?.[0]?.url || dormPlaceholder} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+          <img src={photoUrl(dorm.photos?.[0]?.url)} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
           <div className="min-w-0">
             <p className="font-bold">{dorm.title}</p>
             <p className="text-sm text-neutral-500">{dorm.location.address}, {dorm.location.city}</p>

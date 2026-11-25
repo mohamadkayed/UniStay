@@ -29,6 +29,7 @@ export function errorHandler(error, req, res, next) { // eslint-disable-line no-
   if (error.errors) body.errors = error.errors
   // Only our own codes: MongoDB and Node errors also have a "code" that the client shouldn't see
   if (error instanceof AppError && error.code) body.code = error.code
-  if (env.NODE_ENV !== 'production') body.stack = error.stack
+  // The stack trace (file names and lines) is never sent: it helps attackers, not users.
+  // 500 errors are already printed in the server console above, where the developer reads them.
   res.status(status).json(body)
 }

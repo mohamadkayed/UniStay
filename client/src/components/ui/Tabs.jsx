@@ -1,7 +1,18 @@
 // tabs: [{ value, label, count }] (count is optional). label describes the group for screen readers.
 function Tabs({ tabs, activeTab, onChange, label }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-lg border border-neutral-200 bg-white p-1">
+    <div role="group" aria-label={label} className={[
+      'inline-flex',         // Flexbox, but sized to its content
+      'max-w-full',          // Never wider than its parent
+      'gap-1',               // Space between the children: 0.25rem
+      'overflow-x-auto',     // Scroll sideways if it is too wide
+      'rounded-lg',          // Rounded corners
+      'border',              // 1px border on all sides
+      'border-neutral-200',  // Very light gray border
+      'bg-white',            // White background
+      'p-1',                 // Space inside, all sides: 0.25rem
+    ].join(' ')}>
+      {/* The parent owns activeTab; clicking a tab only calls onChange with its value */}
       {tabs.map((tab) => {
         const isActive = tab.value === activeTab
         return (

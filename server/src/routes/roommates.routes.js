@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { body, query } from 'express-validator'
 import * as roommatesController from '../controllers/roommates.controller.js'
 import { auth } from '../middleware/auth.js'
+import { roommateRequestLimiter } from '../middleware/rateLimiters.js'
 import { requireRole } from '../middleware/requireRole.js'
 import { validate } from '../middleware/validate.js'
 
@@ -29,7 +30,8 @@ router.get('/', searchRules, validate, roommatesController.findRoommates)
 // Before /:userId, otherwise "requests" would be read as an id
 router.get('/requests', roommatesController.getRequests)
 router.patch('/requests/:id', answerRules, validate, roommatesController.respondToRequest)
+router.patch('/requests/:id/cancel', roommatesController.cancelRequest)
 router.get('/:userId', roommatesController.getRoommate)
-router.post('/:userId/request', requestRules, validate, roommatesController.sendRequest)
+router.post('/:userId/request', roommateRequestLimiter, requestRules, validate, roommatesController.sendRequest)
 
 export default router

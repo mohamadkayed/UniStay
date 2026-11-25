@@ -14,10 +14,10 @@ import NotificationItem from './NotificationItem'
 
 function Notifications() {
   const navigate = useNavigate()
-  const { setUnreadCount } = useAuth()
+  const { setUnreadCount } = useAuth() // keeps the number on the bell in the navbar correct
   const { data, isLoading, error, refetch } = useFetch(() => getNotifications(), [])
 
-  const [activeTab, setActiveTab] = useState('all')
+  const [activeTab, setActiveTab] = useState('all') // 'all' | 'unread'
   // Read on this page without reloading the list: ids read one by one, or "all read"
   const [readIds, setReadIds] = useState([])
   const [isAllRead, setIsAllRead] = useState(false)
@@ -37,14 +37,17 @@ function Notifications() {
     )
   }
 
+  // A notification counts as read if the server says so, or if we marked it on this page
   const isRead = (notification) => notification.isRead || isAllRead || readIds.includes(notification._id)
   const unreadTotal = data.notifications.filter((notification) => !isRead(notification)).length
   const visible = data.notifications.filter((notification) => activeTab === 'all' || !isRead(notification))
+  // The list is shown in two groups
   const groups = [
     { title: 'Today', items: visible.filter((notification) => isToday(notification.createdAt)) },
     { title: 'Earlier', items: visible.filter((notification) => !isToday(notification.createdAt)) },
   ]
 
+  // Click on a notification: mark it as read, then go to the page it points to
   const handleOpen = async (notification) => {
     if (!isRead(notification)) {
       try {

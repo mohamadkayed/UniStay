@@ -2,6 +2,7 @@ import { getListingsCollection } from '../models/listings.model.js'
 import { getMessagesCollection } from '../models/messages.model.js'
 import { getUsersCollection } from '../models/users.model.js'
 import { loadKeyMaps, toDorm } from './listingView.js'
+import { getUniversityList } from './universities.service.js'
 
 // A date → the "YYYY-MM-DD" text a date input needs
 const toDateText = (date) => (date ? date.toISOString().slice(0, 10) : '')
@@ -25,9 +26,11 @@ export async function toClientRequests(inquiries) {
       .toArray(),
     loadKeyMaps(),
   ])
+  // One list of "campus id → university name", for the student's university in the owner's inbox
+  const universities = await getUniversityList()
 
-  const userIds = [...inquiries.map((item) => item.owner), ...messages.map((item) => item.sender)]
-  const users = await getUsersCollection().find({ _id: { $in: userIds } }).project({ fullName: 1, phone: 1, ownerProfile: 1 }).toArray()
+  const userIds = [...inquiries.map((item) => item.owner), ...inquiries.map((item) => item.student), ...messages.map((item) => item.sender)]
+  const users = await getUsersCollection().find({ _id: { $in: userIds } }).project({ fullName: 1, phone: 1, ownerProfile: 1, 'studentProfile.campus': 1 }).toArray()
   const findUser = (id) => users.find((user) => user._id.equals(id))
 
   const requests = []
@@ -36,6 +39,8 @@ export async function toClientRequests(inquiries) {
     if (!listing) return
 
     const owner = findUser(inquiry.owner)
+    const student = findUser(inquiry.student)
+    const isAccepted = inquiry.status === 'accepted'
     const requestMessages = messages
       .filter((message) => message.conversation.equals(inquiry._id))
       .map((message) => toClientMessage(message, findUser(message.sender)))
@@ -48,10 +53,18 @@ export async function toClientRequests(inquiries) {
       createdAt: inquiry.createdAt,
       updatedAt: inquiry.updatedAt,
       lastMessageAt: inquiry.lastMessageAt,
+      // The owner's inbox needs to know who asked. Until the owner accepts, only the first name;
+      // after that the full name and the phone. (The student gets the owner's phone at the same moment.)
+      student: {
+        _id: inquiry.student,
+        fullName: isAccepted ? student?.fullName : (student?.fullName || '').split(' ')[0],
+        phone: isAccepted ? student?.phone : undefined,
+        university: universities.find((item) => item._id.equals(student?.studentProfile?.campus))?.name || '',
+      },
       dorm: {
         ...toDorm(listing, keyMaps),
         // The server decides what leaves it: the phone is never sent before the request is accepted
-        owner: { fullName: owner?.fullName, phone: inquiry.status === 'accepted' ? owner?.phone || owner?.ownerProfile?.phone : undefined },
+        owner: { fullName: owner?.fullName, phone: isAccepted ? owner?.phone || owner?.ownerProfile?.phone : undefined },
       },
       messages: requestMessages,
       lastMessage: requestMessages[requestMessages.length - 1] || null,

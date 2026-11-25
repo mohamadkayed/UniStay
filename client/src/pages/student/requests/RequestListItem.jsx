@@ -3,7 +3,7 @@ import Badge from '../../../components/ui/Badge'
 import useAuth from '../../../hooks/useAuth'
 import { REQUEST_STATUSES } from '../../../utils/constants'
 import { timeAgo } from '../../../utils/timeAgo'
-import dormPlaceholder from '../../../assets/images/placeholders/dorm-placeholder.jpg'
+import { photoUrl } from '../../../utils/photoUrl'
 
 function RequestListItem({ request, isOpen }) {
   const { user } = useAuth()
@@ -18,7 +18,7 @@ function RequestListItem({ request, isOpen }) {
         aria-current={isOpen ? 'true' : undefined}
         className={`flex gap-3 rounded-xl border bg-white p-3 hover:bg-neutral-50 ${isOpen ? 'border-black ring-1 ring-black' : 'border-neutral-200'}`}
       >
-        <img src={request.dorm.photos?.[0]?.url || dormPlaceholder} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+        <img src={photoUrl(request.dorm.photos?.[0]?.url)} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="truncate text-sm font-bold">{request.dorm.title}</p>

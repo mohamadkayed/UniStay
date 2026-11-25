@@ -6,7 +6,7 @@ import { env } from './src/config/env.js'
 // Connect first, so the server never answers requests without a database
 async function startServer() {
   await connectDB()
-  await checkCollections()
+  await checkCollections() // warns if a collection from the ERD is missing in Compass
 
   app.listen(env.PORT, (error) => {
     if (error) throw error
@@ -14,6 +14,7 @@ async function startServer() {
   })
 }
 
+// If the database is not reachable, stop with an error code instead of running half-broken
 startServer().catch((error) => {
   console.error(`Could not start the server: ${error.message}`)
   process.exit(1)

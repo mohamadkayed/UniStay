@@ -1,11 +1,21 @@
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck, Clock } from 'lucide-react'
 import { formatMonthYear } from '../../utils/formatDate'
 import { getInitials } from '../../utils/getInitials'
 
 function OwnerCard({ owner }) {
   return (
-    <section className="flex items-center gap-4 rounded-xl border border-neutral-200 bg-white p-5">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 font-bold" aria-hidden="true">
+    <section className="flex items-start gap-4 rounded-xl border border-neutral-200 bg-white p-5">
+      <span className={[
+        'flex',            // Flexbox layout
+        'h-12',            // Height: 3rem
+        'w-12',            // Width: 3rem
+        'shrink-0',        // Never shrink
+        'items-center',    // Center the children vertically
+        'justify-center',  // Center the children horizontally
+        'rounded-full',    // Fully round, like a circle or pill
+        'bg-neutral-100',  // Light gray background
+        'font-bold',       // Bold text
+      ].join(' ')} aria-hidden="true">
         {getInitials(owner.fullName)}
       </span>
       <div>
@@ -19,6 +29,13 @@ function OwnerCard({ owner }) {
           <p className="text-sm text-neutral-500">Not verified yet</p>
         )}
         {owner.createdAt && <p className="text-sm text-neutral-500">Member since {formatMonthYear(owner.createdAt)}</p>}
+        {owner.contactHours && (
+          <p className="mt-2 flex items-center gap-1 text-sm text-neutral-700">
+            <Clock size={15} aria-hidden="true" />
+            {owner.contactHours}
+          </p>
+        )}
+        {owner.bio && <p className="mt-2 whitespace-pre-line text-sm text-neutral-700">{owner.bio}</p>}
       </div>
     </section>
   )

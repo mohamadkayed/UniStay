@@ -9,7 +9,8 @@ import NotificationBell from './NotificationBell'
 const navLinks = [
   { label: 'Find dorms', to: '/search' },
   { label: 'Cost calculator', to: '/calculator' },
-  { label: 'For owners', to: '/register?role=owner' },
+  // Opens the sign-up form, so only visitors see it: a logged-in user already has an account
+  { label: 'For owners', to: '/register?role=owner', guestOnly: true },
 ]
 
 const linkClasses = 'rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-600 hover:text-black'
@@ -21,6 +22,7 @@ function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const closeMenu = () => setIsMenuOpen(false)
+  const visibleLinks = user ? navLinks.filter((link) => !link.guestOnly) : navLinks
 
   const handleLogout = () => {
     logout()
@@ -51,21 +53,35 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="rounded-lg">
+      {/* On desktop, 3 columns: logo, links in the middle, account on the right. The two outer columns are equal, so the middle one is truly centered. */}
+      <nav className={[
+        'mx-auto',                      // Center it horizontally
+        'flex',                         // Flexbox layout
+        'h-16',                         // Height: 4rem
+        'max-w-6xl',                    // Never wider than 72rem
+        'items-center',                 // Center the children vertically
+        'justify-between',              // Push the children to the edges
+        'px-4',                         // Space inside, left and right: 1rem
+        'sm:px-6',                      // From 640px wide: space inside, left and right: 1.5rem
+        'md:grid',                      // Grid layout
+        'md:grid-cols-[1fr_auto_1fr]',  // Three columns: equal sides, content-sized middle
+      ].join(' ')}>
+        <Link to="/" className="justify-self-start rounded-lg">
           <img src={logo} alt="UniStay" className="h-8 w-auto" />
         </Link>
 
-        <div className="flex items-center gap-1">
-          {/* Desktop links */}
-          <div className="hidden items-center gap-1 md:flex">
-            {navLinks.map((link) => (
-              <NavLink key={link.to} to={link.to} className={linkClasses}>
-                {link.label}
-              </NavLink>
-            ))}
-            {accountLinks}
-          </div>
+        {/* Desktop links */}
+        <div className="hidden items-center gap-1 md:flex">
+          {visibleLinks.map((link) => (
+            <NavLink key={link.to} to={link.to} className={linkClasses}>
+              {link.label}
+            </NavLink>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-end gap-1">
+          {/* Desktop account links */}
+          <div className="hidden items-center gap-1 md:flex">{accountLinks}</div>
 
           {/* The bell stays visible on phones too, next to the menu button */}
           {user && <NotificationBell />}
@@ -86,7 +102,7 @@ function Navbar() {
       {/* Mobile menu */}
       {isMenuOpen && (
         <div className="flex flex-col gap-1 border-t border-neutral-200 px-4 py-3 md:hidden">
-          {navLinks.map((link) => (
+          {visibleLinks.map((link) => (
             <NavLink key={link.to} to={link.to} onClick={closeMenu} className={linkClasses}>
               {link.label}
             </NavLink>

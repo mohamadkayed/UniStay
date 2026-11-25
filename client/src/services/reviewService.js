@@ -1,11 +1,11 @@
 import api from './api'
 import { DORM_ENDPOINTS } from './endpoints'
 
-// Resolves to the dorm's reviews, newest first
-export async function getReviews(dormId) {
-  // The answer is { reviews, averages }. The Reviews section works out its averages from the list.
-  const response = await api.get(DORM_ENDPOINTS.REVIEWS(dormId))
-  return response.data.reviews
+// One page of the dorm's reviews, newest first.
+// Resolves to { reviews, averages, total, page, pages }. averages cover ALL the dorm's reviews, not just this page.
+export async function getReviews(dormId, page = 1) {
+  const response = await api.get(DORM_ENDPOINTS.REVIEWS(dormId), { params: { page } })
+  return response.data
 }
 
 // Only a student with an accepted request can review a dorm, and only once

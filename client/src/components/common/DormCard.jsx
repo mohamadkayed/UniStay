@@ -3,7 +3,7 @@ import { BedDouble, Heart, MapPin, Navigation, Star } from 'lucide-react'
 import { calculateMonthlyTotal } from '../../utils/calculateCost'
 import { formatPrice } from '../../utils/formatPrice'
 import { GENDER_POLICIES, ROOM_TYPES } from '../../utils/constants'
-import dormPlaceholder from '../../assets/images/placeholders/dorm-placeholder.jpg'
+import { photoUrl } from '../../utils/photoUrl'
 
 // Finds the label of a value in a constants list, e.g. 'girls' → 'Girls only'
 function getLabel(list, value) {
@@ -12,22 +12,44 @@ function getLabel(list, value) {
 
 // dorm uses the ERD "listings" fields. distanceKm is only there when a university is selected.
 // showSaveButton / isSaved / onToggleSave control the heart button.
-// matchScore and reasons are only passed on recommended dorms.
+// matchScore, reasons and warning (e.g. "Over your budget by $50") are only passed on recommended dorms.
 // className and children let a page add a ring or its own buttons at the bottom of the card.
-function DormCard({ dorm, universityName, showSaveButton = false, isSaved = false, onToggleSave, matchScore, reasons = [], className = '', children }) {
-  const photoUrl = dorm.photos?.[0]?.url || dormPlaceholder
+function DormCard({ dorm, universityName, showSaveButton = false, isSaved = false, onToggleSave, matchScore, reasons = [], warning, className = '', children }) {
+  const coverUrl = photoUrl(dorm.photos?.[0]?.url)
   const monthlyTotal = calculateMonthlyTotal({ rent: dorm.rent, costs: dorm.extraCosts })
 
   return (
     // "relative" + the title link's "after:inset-0" make the whole card clickable, while the heart stays its own button
     <article className={`relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-shadow hover:shadow-md ${className}`}>
       <div className="relative h-48 bg-neutral-100">
-        <img src={photoUrl} alt={dorm.title} loading="lazy" className="h-full w-full object-cover" />
-        <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-700">
+        <img src={coverUrl} alt={dorm.title} loading="lazy" className="h-full w-full object-cover" />
+        <span className={[
+          'absolute',          // Place it freely inside its parent
+          'left-3',            // Distance from the left: 0.75rem
+          'top-3',             // Distance from the top: 0.75rem
+          'rounded-full',      // Fully round, like a circle or pill
+          'bg-white',          // White background
+          'px-3',              // Space inside, left and right: 0.75rem
+          'py-1',              // Space inside, top and bottom: 0.25rem
+          'text-xs',           // Extra small text
+          'font-semibold',     // Semi-bold text
+          'text-neutral-700',  // Dark gray text
+        ].join(' ')}>
           {getLabel(GENDER_POLICIES, dorm.genderPolicy)}
         </span>
         {matchScore !== undefined && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">{matchScore}% match</span>
+          <span className={[
+            'absolute',       // Place it freely inside its parent
+            'bottom-3',       // Distance from the bottom: 0.75rem
+            'left-3',         // Distance from the left: 0.75rem
+            'rounded-full',   // Fully round, like a circle or pill
+            'bg-black',       // Black background
+            'px-3',           // Space inside, left and right: 0.75rem
+            'py-1',           // Space inside, top and bottom: 0.25rem
+            'text-xs',        // Extra small text
+            'font-semibold',  // Semi-bold text
+            'text-white',     // White text
+          ].join(' ')}>{matchScore}% match</span>
         )}
         {showSaveButton && (
           <button
@@ -35,7 +57,20 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
             onClick={() => onToggleSave(dorm._id)}
             aria-label={isSaved ? `Remove ${dorm.title} from saved` : `Save ${dorm.title}`}
             aria-pressed={isSaved}
-            className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white hover:bg-neutral-100"
+            className={[
+              'absolute',              // Place it freely inside its parent
+              'right-3',               // Distance from the right: 0.75rem
+              'top-3',                 // Distance from the top: 0.75rem
+              'z-10',                  // Stacking order 10, higher goes on top
+              'flex',                  // Flexbox layout
+              'h-10',                  // Height: 2.5rem
+              'w-10',                  // Width: 2.5rem
+              'items-center',          // Center the children vertically
+              'justify-center',        // Center the children horizontally
+              'rounded-full',          // Fully round, like a circle or pill
+              'bg-white',              // White background
+              'hover:bg-neutral-100',  // On hover: light gray background
+            ].join(' ')}
           >
             <Heart size={18} className={isSaved ? 'fill-black' : ''} aria-hidden="true" />
           </button>
@@ -73,8 +108,10 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
           </p>
         )}
 
-        {reasons.length > 0 && (
+        {(reasons.length > 0 || warning) && (
           <ul className="flex flex-wrap gap-1.5 pb-2">
+            {/* The warning comes first and looks different (black outline), so it is never missed */}
+            {warning && <li className="rounded-full border border-black px-2.5 py-1 text-xs font-semibold">{warning}</li>}
             {reasons.slice(0, 3).map((reason) => (
               <li key={reason} className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700">{reason}</li>
             ))}

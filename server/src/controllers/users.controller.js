@@ -21,6 +21,7 @@ export async function changeMyPassword(req, res) {
   res.json(await usersService.changePassword(req.user, req.body))
 }
 
+// Saves the dorm if it is not saved, removes it if it is (answers { saved: true/false })
 export async function toggleSavedDorm(req, res) {
   res.json(await savedService.toggleSavedDorm(req.user._id, req.params.dormId))
 }

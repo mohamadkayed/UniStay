@@ -1,19 +1,22 @@
-import { ExternalLink, MapPin, Navigation } from 'lucide-react'
+import { MapPin, Navigation } from 'lucide-react'
+import GoogleMap from '../../components/common/GoogleMap'
 import { getDistanceKm } from '../../utils/distance'
 
-// Address, distance to a university, a small Google Maps preview and a link to open Google Maps.
+// Address, distance to a university, and a Google map with the dorm (black pin) and the campus (white pin).
 // university: the student's own university if we know it, otherwise the one the dorm is near.
 function DormLocation({ location, university }) {
-  const coordinates = `${location.lat},${location.lng}`
+  // A draft may not have its map position yet: then there is no distance and no map
+  const hasPosition = location.lat !== undefined && location.lng !== undefined
+  const address = [location.address, location.city].filter(Boolean).join(', ')
 
   return (
     <section>
       <h2 className="text-xl font-bold">Location</h2>
       <p className="mt-3 flex items-center gap-2 text-neutral-700">
         <MapPin size={16} aria-hidden="true" />
-        {location.address}, {location.city}
+        {address}
       </p>
-      {university && (
+      {university && hasPosition && (
         <p className="mt-1 flex items-center gap-2 font-medium">
           <Navigation size={16} aria-hidden="true" />
           {getDistanceKm(university, location)} km from {university.shortName || university.name}
@@ -21,23 +24,21 @@ function DormLocation({ location, university }) {
         </p>
       )}
 
-      {/* Simple embed, no API key needed */}
-      <iframe
-        title={`Map of ${location.address}`}
-        src={`https://maps.google.com/maps?q=${coordinates}&z=15&output=embed`}
-        loading="lazy"
-        className="mt-4 h-64 w-full rounded-xl border border-neutral-200"
-      />
-      <a
-        href={`https://www.google.com/maps/search/?api=1&query=${coordinates}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:underline"
-      >
-        Open in Google Maps
-        <ExternalLink size={14} aria-hidden="true" />
-        <span className="sr-only">(opens in a new tab)</span>
-      </a>
+      {hasPosition && (
+        <>
+          <GoogleMap label={`Map of ${address}`} className="mt-4 h-72" markers={[
+            { position: { lat: location.lat, lng: location.lng }, title: 'This dorm', type: 'dorm' },
+            // The campus pin only when we know which university to show
+            ...(university ? [{ position: { lat: university.lat, lng: university.lng }, title: university.name, type: 'campus' }] : []),
+          ]} />
+          {university && (
+            <p className="mt-2 flex gap-4 text-xs text-neutral-500">
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-black" aria-hidden="true" />This dorm</span>
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border border-black bg-white" aria-hidden="true" />{university.shortName || university.name}</span>
+            </p>
+          )}
+        </>
+      )}
     </section>
   )
 }

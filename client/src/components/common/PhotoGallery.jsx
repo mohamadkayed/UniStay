@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import dormPlaceholder from '../../assets/images/placeholders/dorm-placeholder.jpg'
+import { photoUrl } from '../../utils/photoUrl'
 
 const arrowClasses =
   'absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow hover:bg-white sm:hidden'
@@ -9,7 +10,7 @@ const arrowClasses =
 // photos: [{ url }] (listings.photos in the ERD)
 function PhotoGallery({ photos, title }) {
   const [currentIndex, setCurrentIndex] = useState(0)
-  const photoUrls = photos?.length ? photos.map((photo) => photo.url) : [dormPlaceholder]
+  const photoUrls = photos?.length ? photos.map((photo) => photoUrl(photo.url)) : [dormPlaceholder]
   const lastIndex = photoUrls.length - 1
 
   // Arrows go round: after the last photo comes the first one again.
@@ -33,7 +34,18 @@ function PhotoGallery({ photos, title }) {
             <button type="button" onClick={showNext} aria-label="Next photo" className={`${arrowClasses} right-3`}>
               <ChevronRight size={20} aria-hidden="true" />
             </button>
-            <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
+            <span className={[
+              'absolute',       // Place it freely inside its parent
+              'bottom-3',       // Distance from the bottom: 0.75rem
+              'right-3',        // Distance from the right: 0.75rem
+              'rounded-full',   // Fully round, like a circle or pill
+              'bg-black/70',    // Black, 70% visible background
+              'px-2.5',         // Space inside, left and right: 0.625rem
+              'py-1',           // Space inside, top and bottom: 0.25rem
+              'text-xs',        // Extra small text
+              'font-semibold',  // Semi-bold text
+              'text-white',     // White text
+            ].join(' ')}>
               {currentIndex + 1} / {photoUrls.length}
             </span>
           </>

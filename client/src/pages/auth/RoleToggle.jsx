@@ -6,6 +6,7 @@ const roleOptions = [
   { value: ROLES.OWNER, label: 'Property owner', description: 'List and manage rooms', Icon: House },
 ]
 
+// Choose "Student" or "Property owner". The parent (Register) owns the value; we only report the choice.
 function RoleToggle({ role, onChange }) {
   return (
     <fieldset>

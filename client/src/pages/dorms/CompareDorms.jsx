@@ -21,6 +21,7 @@ function readIds(idsText) {
   return [...new Set(idsText.split(',').filter(Boolean))].slice(0, MAX_DORMS)
 }
 
+// Loads the profile, the universities and every chosen dorm at the same time
 async function loadComparison(ids) {
   const [profile, universities, dorms] = await Promise.all([getProfile(), getUniversities(), Promise.all(ids.map(getDorm))])
   return { university: universities.find((item) => item._id === profile.university), dorms }
@@ -32,6 +33,7 @@ function CompareDorms() {
   const ids = readIds(searchParams.get('ids') || '')
   const hasEnoughDorms = ids.length >= MIN_DORMS
 
+  // With fewer than 2 dorms we skip the request and return null
   const { data, isLoading, error, refetch } = useFetch(
     () => (hasEnoughDorms ? loadComparison(ids) : Promise.resolve(null)),
     [ids.join(',')],
@@ -76,7 +78,21 @@ function CompareDorms() {
             <p className="mt-2 text-neutral-600">{dorms.length} of {MAX_DORMS} homes · the best value in each row is highlighted.</p>
           </div>
           {ids.length < MAX_DORMS && (
-            <Link to={WISHLIST_PATH} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100">
+            <Link to={WISHLIST_PATH} className={[
+              'inline-flex',           // Flexbox, but sized to its content
+              'shrink-0',              // Never shrink
+              'items-center',          // Center the children vertically
+              'justify-center',        // Center the children horizontally
+              'gap-2',                 // Space between the children: 0.5rem
+              'rounded-lg',            // Rounded corners
+              'border',                // 1px border on all sides
+              'border-neutral-300',    // Light gray border
+              'px-4',                  // Space inside, left and right: 1rem
+              'py-2.5',                // Space inside, top and bottom: 0.625rem
+              'text-sm',               // Small text
+              'font-semibold',         // Semi-bold text
+              'hover:bg-neutral-100',  // On hover: light gray background
+            ].join(' ')}>
               <Plus size={16} aria-hidden="true" />
               Add a dorm
             </Link>

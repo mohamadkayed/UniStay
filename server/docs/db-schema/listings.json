@@ -52,8 +52,7 @@
       "genderPolicy": {
         "enum": [
           "boys",
-          "girls",
-          "mixed"
+          "girls"
         ]
       },
       "location": {
@@ -192,6 +191,16 @@
         "bsonType": "date"
       },
       "updatedAt": {
+        "bsonType": "date"
+      },
+      "isHidden": {
+        "bsonType": "bool"
+      },
+      "hiddenReason": {
+        "bsonType": "string",
+        "maxLength": 500
+      },
+      "hiddenAt": {
         "bsonType": "date"
       }
     }

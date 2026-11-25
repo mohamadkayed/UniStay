@@ -1,5 +1,5 @@
 import { Heart, MessageSquare } from 'lucide-react'
-import heroImage from '../../assets/images/storyboard/room-single-main.jpg'
+import heroImage from '../../assets/images/room-single-window.jpg'
 import markWhite from '../../assets/logo/unistay-mark-white.svg'
 
 const highlights = [
@@ -10,7 +10,19 @@ const highlights = [
 // Dark panel next to the login form on large screens
 function LoginSidePanel() {
   return (
-    <aside className="relative hidden flex-col justify-center gap-9 overflow-hidden rounded-2xl bg-black p-12 text-white lg:flex">
+    <aside className={[
+      'relative',         // Position relative to itself, so children can be placed inside
+      'hidden',           // Hide it
+      'flex-col',         // Stack the children from top to bottom
+      'justify-center',   // Center the children horizontally
+      'gap-9',            // Space between the children: 2.25rem
+      'overflow-hidden',  // Hide whatever sticks out
+      'rounded-2xl',      // Very rounded corners
+      'bg-black',         // Black background
+      'p-12',             // Space inside, all sides: 3rem
+      'text-white',       // White text
+      'lg:flex',          // Flexbox layout
+    ].join(' ')}>
       <img src={markWhite} alt="" className="absolute -right-24 -top-24 w-96 opacity-[0.07]" />
 
       <div className="relative">

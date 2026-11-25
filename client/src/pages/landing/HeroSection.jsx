@@ -6,7 +6,7 @@ import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import useFetch from '../../hooks/useFetch'
 import { getUniversities } from '../../services/universityService'
-import heroImage from '../../assets/images/storyboard/hero-living-room.jpg'
+import heroImage from '../../assets/images/hero-living-room.jpg'
 
 const trustPoints = ['Verified listings', 'Transparent costs', 'Student reviews']
 
@@ -34,9 +34,34 @@ function HeroSection() {
   }
 
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-[1.2fr_1fr]">
+    <section className={[
+      'mx-auto',                   // Center it horizontally
+      'grid',                      // Grid layout
+      'max-w-6xl',                 // Never wider than 72rem
+      'items-center',              // Center the children vertically
+      'gap-10',                    // Space between the children: 2.5rem
+      'px-4',                      // Space inside, left and right: 1rem
+      'pb-16',                     // Space inside, bottom: 4rem
+      'pt-12',                     // Space inside, top: 3rem
+      'sm:px-6',                   // From 640px wide: space inside, left and right: 1.5rem
+      'sm:pt-20',                  // From 640px wide: space inside, top: 5rem
+      'lg:grid-cols-[1.2fr_1fr]',  // Two columns, the first a little wider
+    ].join(' ')}>
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-sm font-medium text-neutral-600">
+        <span className={[
+          'inline-flex',         // Flexbox, but sized to its content
+          'items-center',        // Center the children vertically
+          'gap-2',               // Space between the children: 0.5rem
+          'rounded-full',        // Fully round, like a circle or pill
+          'border',              // 1px border on all sides
+          'border-neutral-200',  // Very light gray border
+          'bg-white',            // White background
+          'px-4',                // Space inside, left and right: 1rem
+          'py-1.5',              // Space inside, top and bottom: 0.375rem
+          'text-sm',             // Small text
+          'font-medium',         // Medium-weight text
+          'text-neutral-600',    // Medium-dark gray text
+        ].join(' ')}>
           <span className="h-2 w-2 rounded-full bg-neutral-300" />
           Smart student housing for Lebanon
         </span>
@@ -54,7 +79,20 @@ function HeroSection() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-8 grid max-w-3xl gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:grid-cols-[1.4fr_1fr_auto] sm:items-start"
+          className={[
+            'mt-8',                           // Space outside, top: 2rem
+            'grid',                           // Grid layout
+            'max-w-3xl',                      // Never wider than 48rem
+            'gap-4',                          // Space between the children: 1rem
+            'rounded-xl',                     // Larger rounded corners
+            'border',                         // 1px border on all sides
+            'border-neutral-200',             // Very light gray border
+            'bg-white',                       // White background
+            'p-4',                            // Space inside, all sides: 1rem
+            'shadow-sm',                      // Small shadow
+            'sm:grid-cols-[1.4fr_1fr_auto]',  // Three columns: wide, medium, content-sized
+            'sm:items-start',                 // From 640px wide: align the children to the top
+          ].join(' ')}
         >
           <Select
             id="university"

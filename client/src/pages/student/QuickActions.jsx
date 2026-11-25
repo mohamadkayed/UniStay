@@ -16,7 +16,19 @@ function QuickActions() {
           <Link
             key={action.to}
             to={action.to}
-            className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm font-semibold hover:bg-neutral-100"
+            className={[
+              'flex',                  // Flexbox layout
+              'items-center',          // Center the children vertically
+              'gap-3',                 // Space between the children: 0.75rem
+              'rounded-xl',            // Larger rounded corners
+              'border',                // 1px border on all sides
+              'border-neutral-200',    // Very light gray border
+              'bg-white',              // White background
+              'p-4',                   // Space inside, all sides: 1rem
+              'text-sm',               // Small text
+              'font-semibold',         // Semi-bold text
+              'hover:bg-neutral-100',  // On hover: light gray background
+            ].join(' ')}
           >
             <action.Icon size={18} aria-hidden="true" />
             {action.label}

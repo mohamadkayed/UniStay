@@ -3,6 +3,7 @@ import Select from '../../components/ui/Select'
 import { calculateTransportCost, ONE_WAY_TRIPS_PER_MONTH, toAmount } from '../../utils/calculateCost'
 import { COST_FIELDS, TRANSPORT_MODES } from '../../utils/constants'
 
+// Left side of the calculator: the inputs. The parent owns the values (props: form + onChange).
 function CostInputs({ form, onChange, isFromDorm }) {
   // Choosing a mode or a distance fills the Transport field. The student can still type over it.
   const handleTransportHelper = (changes) => {
@@ -16,6 +17,7 @@ function CostInputs({ form, onChange, isFromDorm }) {
       <h2 className="text-xl font-bold">Monthly costs</h2>
       <p className="mt-1 text-sm text-neutral-500">{isFromDorm ? 'Filled from the listing. Edit any value.' : 'Type your costs in dollars.'}</p>
 
+      {/* One input for each cost in COST_FIELDS (rent, generator, electricity...) */}
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         {COST_FIELDS.map((field) => (
           <Input key={field.name} id={`cost-${field.name}`} label={`${field.label} ($ / month)`} type="number" min="0" placeholder="0"

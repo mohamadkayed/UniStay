@@ -81,6 +81,13 @@
       },
       "updatedAt": {
         "bsonType": "date"
+      },
+      "hiddenReason": {
+        "bsonType": "string",
+        "maxLength": 500
+      },
+      "hiddenAt": {
+        "bsonType": "date"
       }
     }
   }

@@ -12,7 +12,17 @@ function PasswordRules({ password, confirmPassword }) {
   ]
 
   return (
-    <ul className="grid gap-3 rounded-lg bg-neutral-50 px-4 py-4 text-sm font-medium sm:grid-cols-2">
+    <ul className={[
+      'grid',            // Grid layout
+      'gap-3',           // Space between the children: 0.75rem
+      'rounded-lg',      // Rounded corners
+      'bg-neutral-50',   // Very light gray background
+      'px-4',            // Space inside, left and right: 1rem
+      'py-4',            // Space inside, top and bottom: 1rem
+      'text-sm',         // Small text
+      'font-medium',     // Medium-weight text
+      'sm:grid-cols-2',  // Two equal columns
+    ].join(' ')}>
       {rules.map((rule) => (
         <li key={rule.label} className={`flex items-center gap-2 ${rule.isMet ? 'text-black' : 'text-neutral-500'}`}>
           <span

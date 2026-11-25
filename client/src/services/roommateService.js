@@ -29,3 +29,9 @@ export async function respondToRoommateRequest(requestId, status) {
   const response = await api.patch(ROOMMATE_ENDPOINTS.RESPOND(requestId), { status })
   return response.data
 }
+
+// Only the student who sent the request can cancel it, and only while it is pending.
+export async function cancelRoommateRequest(requestId) {
+  const response = await api.patch(ROOMMATE_ENDPOINTS.CANCEL(requestId))
+  return response.data
+}

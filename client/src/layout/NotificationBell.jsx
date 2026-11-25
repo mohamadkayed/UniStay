@@ -1,24 +1,13 @@
-import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Bell } from 'lucide-react'
-import useAuth from '../hooks/useAuth'
-import { getNotifications } from '../services/notificationService'
+import useUnreadCount from '../hooks/useUnreadCount'
 
 // Bell with the number of unread notifications. Only shown to logged-in users.
 function NotificationBell() {
-  const { user, unreadCount, setUnreadCount } = useAuth()
-  // useLocation tells us the current page, so we can ask for the count again on every page change
-  const location = useLocation()
+  // The hook asks the server for the count on every page change and keeps it in AuthContext
+  const unreadCount = useUnreadCount()
 
-  // Ask the server for the count when the page loads and on every route change (no websockets, no polling)
-  useEffect(() => {
-    if (!user) return
-    getNotifications({ unreadOnly: true })
-      .then((result) => setUnreadCount(result.unreadCount))
-      // If it fails we keep the last count: a wrong badge is better than an error on every page
-      .catch(() => {})
-  }, [location.pathname, user, setUnreadCount])
-
+  // Show "9+" so the badge stays small
   const badgeText = unreadCount > 9 ? '9+' : unreadCount
   const label = unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'
 
@@ -26,7 +15,24 @@ function NotificationBell() {
     <Link to="/notifications" aria-label={label} className="relative rounded-lg p-2 text-neutral-900 hover:bg-neutral-100">
       <Bell size={22} aria-hidden="true" />
       {unreadCount > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-black px-1 text-[11px] font-bold text-white ring-2 ring-white" aria-hidden="true">
+        <span className={[
+          'absolute',        // Place it freely inside its parent
+          '-right-0.5',      // Move outwards from the right: 0.125rem
+          '-top-0.5',        // Move outwards from the top: 0.125rem
+          'flex',            // Flexbox layout
+          'h-5',             // Height: 1.25rem
+          'min-w-5',         // At least 1.25rem wide
+          'items-center',    // Center the children vertically
+          'justify-center',  // Center the children horizontally
+          'rounded-full',    // Fully round, like a circle or pill
+          'bg-black',        // Black background
+          'px-1',            // Space inside, left and right: 0.25rem
+          'text-[11px]',     // Tiny text, 11px
+          'font-bold',       // Bold text
+          'text-white',      // White text
+          'ring-2',          // 2px ring around it
+          'ring-white',      // White ring
+        ].join(' ')} aria-hidden="true">
           {badgeText}
         </span>
       )}

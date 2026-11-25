@@ -5,6 +5,7 @@ import * as reviewsController from '../controllers/reviews.controller.js'
 import { auth } from '../middleware/auth.js'
 import { requireRole } from '../middleware/requireRole.js'
 import { validate } from '../middleware/validate.js'
+import { pageRules } from '../utils/pagination.js'
 
 const router = Router()
 
@@ -17,11 +18,14 @@ const searchRules = [
   optionalQuery('minRent').isFloat({ min: 0 }).withMessage('Enter a rent of 0 or more'),
   optionalQuery('maxRent').isFloat({ min: 0 }).withMessage('Enter a rent of 0 or more'),
   optionalQuery('roomType').isString().withMessage('Invalid room type'),
-  optionalQuery('gender').isString().isIn(['boys', 'girls', 'mixed']).withMessage('Invalid gender'),
+  // No mixed dorms: boys only or girls only
+  optionalQuery('gender').isString().isIn(['boys', 'girls']).withMessage('Invalid gender'),
   optionalQuery('amenities').isString().withMessage('Invalid amenities'),
   optionalQuery('sort').isString().isIn(['price_asc', 'price_desc', 'newest', 'distance']).withMessage('Invalid sort'),
   optionalQuery('page').isInt({ min: 1 }).withMessage('Invalid page'),
   optionalQuery('limit').isInt({ min: 1 }).withMessage('Invalid limit'),
+  // Full dorms are hidden unless the search asks for them
+  optionalQuery('showFull').isIn(['true', 'false']).withMessage('Use true or false'),
 ]
 
 // A real whole number from 1 to 5, not text like "5"
@@ -41,7 +45,7 @@ const reviewRules = [
 
 router.get('/', searchRules, validate, listingsController.searchDorms)
 router.get('/:id', listingsController.getDorm)
-router.get('/:id/reviews', reviewsController.getReviews)
+router.get('/:id/reviews', pageRules, validate, reviewsController.getReviews)
 router.post('/:id/reviews', auth, requireRole('student'), reviewRules, validate, reviewsController.createReview)
 
 export default router

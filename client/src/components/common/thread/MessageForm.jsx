@@ -6,6 +6,7 @@ import Input from '../../../components/ui/Input'
 import { sendMessage } from '../../../services/requestService'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 
+// The box at the bottom of a conversation. onSent gives the new message to the parent, which shows it.
 function MessageForm({ requestId, onSent }) {
   const [text, setText] = useState('')
   const [textError, setTextError] = useState('')
@@ -25,7 +26,7 @@ function MessageForm({ requestId, onSent }) {
     setIsSending(true)
     try {
       const message = await sendMessage(requestId, text.trim())
-      setText('')
+      setText('') // clear the box only after the message was really sent
       onSent(message)
     } catch (error) {
       // The typed text stays in the box, so the student can try again

@@ -22,6 +22,7 @@ function ForgotPassword() {
     setSuccessMessage('')
     setErrorMessage('')
 
+    // Validate in the browser first: no request is sent for a bad email
     if (!isValidEmail(email.trim())) {
       setEmailError('Enter a valid email')
       return
@@ -46,6 +47,7 @@ function ForgotPassword() {
     }
   }
 
+  // Passed to the layout and shown at the top right of the page
   const loginLink = (
     <p className="text-sm text-neutral-600">
       Remembered it?{' '}
@@ -77,7 +79,17 @@ function ForgotPassword() {
         </Button>
       </form>
 
-      <p className="flex items-start gap-3 rounded-lg bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+      <p className={[
+        'flex',              // Flexbox layout
+        'items-start',       // Align the children to the top
+        'gap-3',             // Space between the children: 0.75rem
+        'rounded-lg',        // Rounded corners
+        'bg-neutral-50',     // Very light gray background
+        'px-4',              // Space inside, left and right: 1rem
+        'py-3',              // Space inside, top and bottom: 0.75rem
+        'text-sm',           // Small text
+        'text-neutral-700',  // Dark gray text
+      ].join(' ')}>
         <Info size={18} className="mt-0.5 shrink-0 text-neutral-500" aria-hidden="true" />
         The link is valid for 1 hour. For your security, we won&apos;t say whether this email has an account.
       </p>

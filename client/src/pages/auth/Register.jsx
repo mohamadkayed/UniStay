@@ -19,6 +19,7 @@ function Register() {
 
   // /register?role=owner opens the form with "Property owner" selected
   const [role, setRole] = useState(searchParams.get('role') === ROLES.OWNER ? ROLES.OWNER : ROLES.STUDENT)
+  // All the fields live in one object, so one handler can update any of them
   const [form, setForm] = useState({
     fullName: '',
     gender: '',
@@ -35,6 +36,7 @@ function Register() {
   // One handler for all fields: the input's "name" says which field to update
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target
+    // A checkbox gives "checked" (true/false), the other inputs give "value"
     setForm({ ...form, [name]: type === 'checkbox' ? checked : value })
   }
 
@@ -44,6 +46,7 @@ function Register() {
 
     // Allow "71 234 567" but send "71234567"
     const phone = form.phone.replace(/\s/g, '')
+    // validateRegister returns an object like { email: 'Enter a valid email' }; empty = all good
     const formErrors = validateRegister({ ...form, phone })
     setErrors(formErrors)
     if (Object.keys(formErrors).length > 0) return
@@ -59,6 +62,7 @@ function Register() {
         role,
         gender: form.gender,
       })
+      // The backend sent a verification email, so show the "Check your inbox" page
       navigate(`/verify-email/sent?email=${encodeURIComponent(email)}`)
     } catch (error) {
       setErrorMessage(getErrorMessage(error, 'Could not create your account. Please try again.'))
@@ -92,6 +96,7 @@ function Register() {
 
             <RoleToggle role={role} onChange={setRole} />
 
+            {/* Fields are grouped in pairs: 2 columns on tablet and up, 1 column on phones */}
             <div className="grid gap-5 sm:grid-cols-2">
               <Input id="fullName" name="fullName" label="Full name" autoComplete="name"
                 value={form.fullName} onChange={handleChange} error={errors.fullName} />

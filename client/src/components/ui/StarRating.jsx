@@ -2,6 +2,7 @@ import { Star } from 'lucide-react'
 
 const STARS = [1, 2, 3, 4, 5]
 
+// A star is filled if its number is not higher than the (rounded) value
 function getStarClasses(star, value) {
   return star <= Math.round(value) ? 'fill-black text-black' : 'text-neutral-300'
 }

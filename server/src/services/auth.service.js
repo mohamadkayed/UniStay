@@ -17,6 +17,7 @@ const BAD_LINK_MESSAGE = 'This link is invalid or has expired.'
 // Compared when the email doesn't exist, so a wrong email takes as long as a wrong password
 const FAKE_PASSWORD_HASH = bcrypt.hashSync('no-such-user', SALT_ROUNDS)
 
+// sha256 is one-way: the same token always gives the same hash, but the hash cannot give the token back
 function hashToken(token) {
   return createHash('sha256').update(token).digest('hex')
 }
@@ -27,7 +28,7 @@ async function createAuthToken(userId, type, lifetimeMs) {
   // A new link cancels the older ones of the same type
   await tokens.deleteMany({ user: userId, type })
 
-  const token = randomBytes(32).toString('hex')
+  const token = randomBytes(32).toString('hex') // 32 random bytes: impossible to guess
   const now = new Date()
   await tokens.insertOne({
     user: userId,
@@ -50,6 +51,7 @@ async function sendVerificationEmail(user) {
   })
 }
 
+// Creates the account as "unverified" and emails the link. The password is stored only as a bcrypt hash.
 export async function registerUser({ fullName, email, phone, password, role, gender }) {
   const now = new Date()
   const user = {
@@ -68,6 +70,7 @@ export async function registerUser({ fullName, email, phone, password, role, gen
   await sendVerificationEmail({ ...user, _id: insertedId })
 }
 
+// useToken finds the token by its hash and marks it as used, so a link works only once
 export async function verifyEmail(token) {
   const authToken = await useToken(hashToken(token), VERIFY_EMAIL)
   if (!authToken) throw new AppError(BAD_LINK_MESSAGE, 400)
@@ -85,6 +88,7 @@ export async function resendVerification(email) {
   if (user?.status === 'unverified') await sendVerificationEmail(user)
 }
 
+// Same error for a wrong email and a wrong password, so an attacker learns nothing
 export async function loginUser({ email, password }) {
   const user = await findUserByEmail(email)
   const isPasswordCorrect = await bcrypt.compare(password, user?.passwordHash || FAKE_PASSWORD_HASH)
@@ -96,9 +100,11 @@ export async function loginUser({ email, password }) {
   }
   if (user.status === 'suspended') throw new AppError('Your account is suspended.', 403)
 
+  // The token is a signed JWT with the user id inside. Only a few safe fields go to the client.
   return {
     token: generateToken(user),
-    user: { _id: user._id, fullName: user.fullName, email: user.email, role: user.role },
+    // gender lets the client hide the request form on dorms of the other gender
+    user: { _id: user._id, fullName: user.fullName, email: user.email, role: user.role, gender: user.gender },
   }
 }
 
@@ -121,6 +127,7 @@ export async function resetPassword(token, password) {
 
   await getUsersCollection().updateOne(
     { _id: authToken.user },
-    { $set: { passwordHash: await bcrypt.hash(password, SALT_ROUNDS), updatedAt: new Date() } },
+    // passwordChangedAt logs out every device that was logged in with the old password
+    { $set: { passwordHash: await bcrypt.hash(password, SALT_ROUNDS), passwordChangedAt: new Date(), updatedAt: new Date() } },
   )
 }

@@ -12,6 +12,7 @@ const sizeClasses = {
   lg: 'px-5 py-3.5 text-base',
 }
 
+// The one button used everywhere. ...rest passes any other prop (onClick, id...) to the real <button>.
 function Button({
   children,
   variant = 'primary',
@@ -25,7 +26,7 @@ function Button({
   return (
     <button
       type={type}
-      disabled={disabled || isLoading}
+      disabled={disabled || isLoading} // while sending, the button cannot be clicked again
       className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
       {...rest}
     >

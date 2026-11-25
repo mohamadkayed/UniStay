@@ -1,5 +1,6 @@
 import { Search, Calculator, MessageCircle } from 'lucide-react'
 
+// The 3 steps shown on the page. Adding a step here adds a card automatically.
 const steps = [
   {
     Icon: Search,
@@ -30,7 +31,18 @@ function HowItWorks() {
         {steps.map((step, index) => (
           <li key={step.title} className="rounded-xl border border-neutral-200 bg-neutral-50 p-6">
             <div className="flex items-center justify-between">
-              <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-neutral-700 ring-1 ring-neutral-200">
+              <span className={[
+                'flex',              // Flexbox layout
+                'h-12',              // Height: 3rem
+                'w-12',              // Width: 3rem
+                'items-center',      // Center the children vertically
+                'justify-center',    // Center the children horizontally
+                'rounded-lg',        // Rounded corners
+                'bg-white',          // White background
+                'text-neutral-700',  // Dark gray text
+                'ring-1',            // 1px ring around it
+                'ring-neutral-200',  // Very light gray ring
+              ].join(' ')}>
                 <step.Icon size={22} aria-hidden="true" />
               </span>
               <span className="text-sm font-bold text-neutral-400">0{index + 1}</span>

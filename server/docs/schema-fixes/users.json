@@ -148,6 +148,14 @@
           },
           "isVerified": {
             "bsonType": "bool"
+          },
+          "bio": {
+            "bsonType": "string",
+            "maxLength": 300
+          },
+          "contactHours": {
+            "bsonType": "string",
+            "maxLength": 100
           }
         }
       },
@@ -163,9 +171,19 @@
       "updatedAt": {
         "bsonType": "date"
       },
+      "passwordChangedAt": {
+        "bsonType": "date"
+      },
       "phone": {
         "bsonType": "string",
         "pattern": "^[0-9]{8}$"
+      },
+      "suspendedReason": {
+        "bsonType": "string",
+        "maxLength": 500
+      },
+      "suspendedAt": {
+        "bsonType": "date"
       }
     }
   }

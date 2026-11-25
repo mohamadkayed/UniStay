@@ -11,14 +11,14 @@ import { getPasswordError } from '../../utils/validators'
 import CenteredAuthLayout from './CenteredAuthLayout'
 
 function ResetPassword() {
-  const { token } = useParams()
+  const { token } = useParams() // the secret token from the link in the email
   const navigate = useNavigate()
 
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState({})
   const [errorMessage, setErrorMessage] = useState('')
-  const [isLinkError, setIsLinkError] = useState(false)
+  const [isLinkError, setIsLinkError] = useState(false) // true = the link is bad, offer a new one
   const [isSuccess, setIsSuccess] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -26,6 +26,7 @@ function ResetPassword() {
   useEffect(() => {
     if (!isSuccess) return
     const timerId = setTimeout(() => navigate('/login'), 2000)
+    // Cleanup: cancel the timer if the user leaves the page before it ends
     return () => clearTimeout(timerId)
   }, [isSuccess, navigate])
 
@@ -34,6 +35,7 @@ function ResetPassword() {
     setErrorMessage('')
     setIsLinkError(false)
 
+    // getPasswordError checks the password rules (length, letter, number...)
     const formErrors = {}
     const passwordError = getPasswordError(password)
     if (passwordError) formErrors.password = passwordError

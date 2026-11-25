@@ -1,5 +1,25 @@
 import { getUsersCollection } from '../models/users.model.js'
-import { toRoommateProfile } from './users.service.js'
+
+// A date → the "YYYY-MM-DD" text a date input needs
+function toDateText(date) {
+  return date ? date.toISOString().slice(0, 10) : ''
+}
+
+// studentProfile → the "roommateProfile" the client expects
+export function toRoommateProfile(studentProfile) {
+  const habits = studentProfile.habits || {}
+  return {
+    lookingForRoommate: studentProfile.lookingForRoommate || false,
+    budget: studentProfile.roommateBudget,
+    moveInDate: toDateText(studentProfile.moveInDate),
+    sleepSchedule: habits.sleepSchedule,
+    cleanliness: habits.cleanliness,
+    smoking: habits.smoking || false,
+    guests: habits.guests || false,
+    studyHabits: habits.studyHabits,
+    bio: studentProfile.bio || '',
+  }
+}
 
 const getFirstName = (fullName) => (fullName || '').split(' ')[0]
 

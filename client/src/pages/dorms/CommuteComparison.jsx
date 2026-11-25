@@ -23,6 +23,7 @@ function readIds(idsText) {
   return [...new Set(idsText.split(',').filter(Boolean))].slice(0, MAX_DORMS_TO_COMPARE)
 }
 
+// Gets everything the page needs in one go. Promise.all runs the 3 requests at the same time.
 async function loadCommuteData(linkedIds) {
   const [profile, universities, savedDorms] = await Promise.all([getProfile(), getUniversities(), getSavedDorms()])
   const missingIds = linkedIds.filter((id) => !savedDorms.some((dorm) => dorm._id === id))
@@ -34,6 +35,7 @@ async function loadCommuteData(linkedIds) {
 // The university and dorms live in the URL (/commute?university=uni-1&ids=2,7), so a link can open this comparison
 function CommuteComparison() {
   const [searchParams, setSearchParams] = useSearchParams()
+  // Kept as text because it is the value of an input
   const [tripsPerWeek, setTripsPerWeek] = useState(String(DEFAULT_TRIPS_PER_WEEK))
   const linkedIds = readIds(searchParams.get('ids') || '')
 
@@ -52,6 +54,7 @@ function CommuteComparison() {
     )
   }
 
+  // Changes one value in the URL and keeps the others (copy the old params first)
   const updateParam = (name, value) => {
     const newParams = new URLSearchParams(searchParams)
     newParams.set(name, value)
@@ -64,6 +67,7 @@ function CommuteComparison() {
   const chosenIds = searchParams.has('ids') ? linkedIds : data.dorms.slice(0, MAX_DORMS_TO_COMPARE).map((dorm) => dorm._id)
   const chosenDorms = data.dorms.filter((dorm) => chosenIds.includes(dorm._id))
 
+  // One row for each dorm, with time and cost for every transport mode (see utils/commute.js)
   const rows = university ? buildCommuteRows(university, chosenDorms, toAmount(tripsPerWeek)) : []
   const allOptions = rows.flatMap((row) => row.options)
   const fastest = rows.length > 0 ? findFastestOption(allOptions) : null

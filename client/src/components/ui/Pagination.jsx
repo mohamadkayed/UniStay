@@ -15,7 +15,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
       <button
         type="button"
         onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
+        disabled={currentPage === 1} // nothing before page 1
         className={`${buttonClasses} border-neutral-200 bg-white hover:bg-neutral-100`}
       >
         <ChevronLeft size={16} aria-hidden="true" />
@@ -23,6 +23,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
         <span className="sr-only sm:hidden">Previous page</span>
       </button>
 
+      {/* One button for each page. The current one is black. */}
       {pageNumbers.map((pageNumber) => {
         const isCurrent = pageNumber === currentPage
         return (

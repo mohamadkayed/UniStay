@@ -1,0 +1,43 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "actorType",
+      "action"
+    ],
+    "properties": {
+      "actor": {
+        "bsonType": [
+          "objectId",
+          "null"
+        ]
+      },
+      "actorType": {
+        "enum": [
+          "student",
+          "owner",
+          "admin",
+          "system"
+        ]
+      },
+      "action": {
+        "bsonType": "string"
+      },
+      "targetType": {
+        "bsonType": "string"
+      },
+      "targetId": {
+        "bsonType": "objectId"
+      },
+      "createdAt": {
+        "bsonType": "date"
+      },
+      "updatedAt": {
+        "bsonType": "date"
+      },
+      "details": {
+        "bsonType": "object"
+      }
+    }
+  }
+}

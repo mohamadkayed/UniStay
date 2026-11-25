@@ -6,6 +6,7 @@ function Modal({ isOpen, title, onClose, children }) {
   // showModal() and close() must be called on the real element, so we need a ref to it
   const dialogRef = useRef(null)
 
+  // Opens or closes the dialog whenever isOpen changes
   useEffect(() => {
     const dialog = dialogRef.current
     if (isOpen && !dialog.open) dialog.showModal()
@@ -23,7 +24,17 @@ function Modal({ isOpen, title, onClose, children }) {
       aria-label={title}
       onClose={onClose}
       onClick={handleDialogClick}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-white p-0 text-neutral-900 shadow-xl backdrop:bg-black/50"
+      className={[
+        'm-auto',                // Center it with equal space around
+        'w-[calc(100%-2rem)]',   // Full width minus 2rem
+        'max-w-lg',              // Never wider than 32rem
+        'rounded-xl',            // Larger rounded corners
+        'bg-white',              // White background
+        'p-0',                   // Space inside, all sides: 0rem
+        'text-neutral-900',      // Almost black text
+        'shadow-xl',             // Very large shadow
+        'backdrop:bg-black/50',  // Behind the popup: black, 50% visible background
+      ].join(' ')}
     >
       {isOpen && (
         <div className="p-5 sm:p-6">

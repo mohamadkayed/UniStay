@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
-import dormPlaceholder from '../../../assets/images/placeholders/dorm-placeholder.jpg'
+import { photoUrl } from '../../../utils/photoUrl'
 
 // The first column is the same in the header and the body. bg-white hides the cells that scroll under it.
 const FIRST_COLUMN_CLASSES = 'sticky left-0 z-10 w-32 bg-white px-3 sm:w-48 sm:px-4'
@@ -18,9 +18,21 @@ function CompareTable({ dorms, rows, onRemove }) {
             {dorms.map((dorm) => (
               <th key={dorm._id} scope="col" className="p-3 align-top">
                 <div className="relative">
-                  <img src={dorm.photos?.[0]?.url || dormPlaceholder} alt="" className="h-28 w-full rounded-lg object-cover" />
+                  <img src={photoUrl(dorm.photos?.[0]?.url)} alt="" className="h-28 w-full rounded-lg object-cover" />
                   <button type="button" onClick={() => onRemove(dorm._id)} aria-label={`Remove ${dorm.title} from comparison`}
-                    className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white hover:bg-neutral-100">
+                    className={[
+                      'absolute',              // Place it freely inside its parent
+                      'right-2',               // Distance from the right: 0.5rem
+                      'top-2',                 // Distance from the top: 0.5rem
+                      'flex',                  // Flexbox layout
+                      'h-9',                   // Height: 2.25rem
+                      'w-9',                   // Width: 2.25rem
+                      'items-center',          // Center the children vertically
+                      'justify-center',        // Center the children horizontally
+                      'rounded-full',          // Fully round, like a circle or pill
+                      'bg-white',              // White background
+                      'hover:bg-neutral-100',  // On hover: light gray background
+                    ].join(' ')}>
                     <X size={16} aria-hidden="true" />
                   </button>
                 </div>

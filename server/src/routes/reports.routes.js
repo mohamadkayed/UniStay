@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { body } from 'express-validator'
 import { createReport } from '../controllers/reports.controller.js'
 import { auth } from '../middleware/auth.js'
+import { reportLimiter } from '../middleware/rateLimiters.js'
 import { validate } from '../middleware/validate.js'
 
 const router = Router()
@@ -27,6 +28,6 @@ const reportRules = [
   }).withMessage('Tell us what is wrong'),
 ]
 
-router.post('/', auth, reportRules, validate, createReport)
+router.post('/', auth, reportLimiter, reportRules, validate, createReport)
 
 export default router

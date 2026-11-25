@@ -22,7 +22,8 @@
         "enum": [
           "pending",
           "accepted",
-          "declined"
+          "declined",
+          "cancelled"
         ]
       },
       "createdAt": {

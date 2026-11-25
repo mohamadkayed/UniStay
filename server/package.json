@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "lint": "eslint .",
+    "test": "node tests/run.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -18,9 +20,13 @@
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.8.0",
     "morgan": "^1.12.1",
+    "multer": "^2.5.0",
     "nodemailer": "^10.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
     "nodemon": "^3.1.14"
   },
   "type": "module",

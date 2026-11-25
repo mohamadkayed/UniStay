@@ -3,7 +3,18 @@ import { Check, Minus } from 'lucide-react'
 // The two lists come from calculateMatchScore in utils/matchScore.js
 function MatchLists({ matches, differences }) {
   return (
-    <section className="grid gap-6 rounded-xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 sm:p-6">
+    <section className={[
+      'grid',                // Grid layout
+      'gap-6',               // Space between the children: 1.5rem
+      'rounded-xl',          // Larger rounded corners
+      'border',              // 1px border on all sides
+      'border-neutral-200',  // Very light gray border
+      'bg-white',            // White background
+      'p-5',                 // Space inside, all sides: 1.25rem
+      'sm:grid-cols-2',      // Two equal columns
+      'sm:p-6',              // Space inside, all sides: 1.5rem
+    ].join(' ')}>
+      {/* Left: what we share. Right: where we differ. Each shows a message if its list is empty. */}
       <div>
         <h2 className="text-xl font-bold">You both…</h2>
         {matches.length === 0 ? (

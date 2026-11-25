@@ -80,7 +80,8 @@ The server's start log lists the collections it found and warns about any that a
 | `npm run dev` | Starts the server, and restarts it when a file changes |
 | `npm start` | Starts the server once |
 | `npm run seed` | Replaces the demo data, which is marked `isSeed: true`. Your own data stays |
-| `node scripts/acceptRequest.js <requestId>` | Temporary: accepts a request, until the owner screens exist |
+| `node scripts/reviewListing.js <listingId> approve|reject "message"` | Temporary: the admin's decision on a listing, until the admin screens exist |
+| `node scripts/sendAvailabilityReminders.js` | Reminds owners about listings not confirmed in 30 days (a daily cron job in production) |
 
 ## Seed accounts
 

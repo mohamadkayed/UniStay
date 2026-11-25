@@ -24,11 +24,12 @@ function VerifyEmail() {
   const [searchParams] = useSearchParams()
   const email = searchParams.get('email')
 
-  const [status, setStatus] = useState('loading')
+  const [status, setStatus] = useState('loading') // 'loading' | 'success' | 'error'
   // React runs effects twice in development. A link can only be used once,
   // so this flag makes sure we send the verify request only one time.
   const hasRequested = useRef(false)
 
+  // Runs when the page opens (and if the token changes). No token = nothing to verify.
   useEffect(() => {
     if (!token || hasRequested.current) return
     hasRequested.current = true
@@ -90,7 +91,21 @@ function VerifyEmail() {
           <VerifySteps currentStep={3} />
           <Link
             to="/login"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-black px-5 py-3.5 text-base font-semibold text-white hover:bg-neutral-800"
+            className={[
+              'flex',                  // Flexbox layout
+              'w-full',                // Full width
+              'items-center',          // Center the children vertically
+              'justify-center',        // Center the children horizontally
+              'gap-2',                 // Space between the children: 0.5rem
+              'rounded-lg',            // Rounded corners
+              'bg-black',              // Black background
+              'px-5',                  // Space inside, left and right: 1.25rem
+              'py-3.5',                // Space inside, top and bottom: 0.875rem
+              'text-base',             // Normal text size
+              'font-semibold',         // Semi-bold text
+              'text-white',            // White text
+              'hover:bg-neutral-800',  // On hover: dark gray background
+            ].join(' ')}
           >
             Go to login
             <ArrowRight size={18} aria-hidden="true" />

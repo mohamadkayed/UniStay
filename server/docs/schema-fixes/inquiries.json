@@ -39,6 +39,10 @@
       },
       "moveInDate": {
         "bsonType": "date"
+      },
+      "ownerNote": {
+        "bsonType": "string",
+        "maxLength": 500
       }
     }
   }

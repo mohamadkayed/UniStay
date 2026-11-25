@@ -28,7 +28,18 @@ function NotificationItem({ notification, isRead, onOpen }) {
           isRead ? 'border-neutral-200 bg-white hover:bg-neutral-50' : 'border-neutral-300 bg-neutral-100 hover:bg-neutral-200/70'
         }`}
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-neutral-200">
+        <span className={[
+          'flex',              // Flexbox layout
+          'h-11',              // Height: 2.75rem
+          'w-11',              // Width: 2.75rem
+          'shrink-0',          // Never shrink
+          'items-center',      // Center the children vertically
+          'justify-center',    // Center the children horizontally
+          'rounded-lg',        // Rounded corners
+          'bg-white',          // White background
+          'ring-1',            // 1px ring around it
+          'ring-neutral-200',  // Very light gray ring
+        ].join(' ')}>
           <Icon size={20} aria-hidden="true" />
         </span>
 

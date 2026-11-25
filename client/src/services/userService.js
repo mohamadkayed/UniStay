@@ -13,6 +13,12 @@ export async function updateProfile({ fullName, phone, university, major, year, 
   return response.data
 }
 
+// The same endpoint as a student, with the owner's fields. The server refuses student fields from an owner.
+export async function updateOwnerProfile({ fullName, phone, bio, contactHours }) {
+  const response = await api.put(USER_ENDPOINTS.PROFILE, { fullName, phone, bio, contactHours })
+  return response.data
+}
+
 export async function updatePreferences({ maxBudget, roomTypes, cities, amenities, transportMode }) {
   const preferences = { maxBudget, roomTypes, cities, amenities, transportMode }
   const response = await api.put(USER_ENDPOINTS.PREFERENCES, preferences)

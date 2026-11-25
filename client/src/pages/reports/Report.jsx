@@ -14,7 +14,7 @@ import { getErrorMessage } from '../../utils/getErrorMessage'
 import ReportSent from './ReportSent'
 
 const MAX_DETAILS_LENGTH = 500
-const OTHER_REASON = 'other'
+const OTHER_REASON = 'other' // with this reason the details text is required
 
 // Resolves to the name shown on the page, so the student can see what they are reporting
 async function loadTargetName(type, id) {
@@ -36,6 +36,7 @@ function validate(form) {
 // type comes from the URL: /report/dorm/2 or /report/user/rm-1
 function Report() {
   const { type, id } = useParams()
+  // The list of reasons depends on what is reported. An unknown type gives undefined.
   const reasons = REPORT_REASONS[type]
   const { data: targetName, isLoading, error, errorStatus, refetch } = useFetch(
     () => (reasons ? loadTargetName(type, id) : Promise.resolve(null)),
@@ -45,8 +46,9 @@ function Report() {
   const [errors, setErrors] = useState({})
   const [errorMessage, setErrorMessage] = useState('')
   const [isSending, setIsSending] = useState(false)
-  const [isSent, setIsSent] = useState(false)
+  const [isSent, setIsSent] = useState(false) // true = show the "report sent" page
 
+  // Where the "back" link goes: the dorm page or the roommate page
   const backPath = type === 'dorm' ? `/dorms/${id}` : `/roommates/${id}`
 
   if (!reasons || errorStatus === 404 || errorStatus === 400) {

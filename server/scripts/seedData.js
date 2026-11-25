@@ -65,19 +65,42 @@ const row = (owner, title, address, city, lat, lng, roomType, genderPolicy, prop
 })
 
 export const LISTINGS = [
-  row('ownerRana', 'Sunny Hamra Studio', 'Hamra Main Street, Hamra', 'Beirut', 33.8965, 35.4818, 'single', 'mixed', 'studio', 520, [60, 25, 10, 20], ['wifi', 'generator', 'ac', 'furnished', 'kitchen'], 2),
+  row('ownerRana', 'Sunny Hamra Studio', 'Hamra Main Street, Hamra', 'Beirut', 33.8965, 35.4818, 'single', 'girls', 'studio', 520, [60, 25, 10, 20], ['wifi', 'generator', 'ac', 'furnished', 'kitchen'], 2),
   row('ownerRana', 'Bliss Street Single Room', 'Bliss Street, Hamra', 'Beirut', 33.8992, 35.4832, 'single', 'girls', 'dorm', 390, [50, 20, 8, 15], ['wifi', 'generator', 'furnished', 'laundry', 'security'], 5),
   row('ownerKarim', 'Makdessi Shared Loft', 'Makdessi Street, Hamra', 'Beirut', 33.8962, 35.485, 'shared', 'boys', 'apartment', 260, [45, 20, 5, 10], ['wifi', 'generator', 'kitchen', 'laundry'], 9),
-  row('ownerRana', 'Clemenceau Double Room', 'Clemenceau Street', 'Beirut', 33.897, 35.49, 'double', 'girls', 'apartment', 340, [55, 20, 8, 15], ['wifi', 'ac', 'furnished', 'security', 'parking'], 40),
-  row('ownerKarim', 'Ras Beirut Garden Studio', 'Ras Beirut', 'Beirut', 33.9005, 35.476, 'single', 'mixed', 'studio', 600, [70, 30, 10, 25], ['wifi', 'generator', 'ac', 'furnished', 'kitchen', 'laundry', 'security'], 1, 'full'),
+  row('ownerRana', 'Clemenceau Double Room', 'Clemenceau Street', 'Beirut', 33.897, 35.49, 'double', 'girls', 'apartment', 340, [55, 20, 8, 15], ['wifi', 'ac', 'furnished', 'security', 'parking'], 20),
+  row('ownerKarim', 'Ras Beirut Garden Studio', 'Ras Beirut', 'Beirut', 33.9005, 35.476, 'single', 'boys', 'studio', 600, [70, 30, 10, 25], ['wifi', 'generator', 'ac', 'furnished', 'kitchen', 'laundry', 'security'], 1, 'full'),
   row('ownerKarim', 'Verdun Budget Shared Room', 'Verdun Street', 'Beirut', 33.8845, 35.4835, 'shared', 'boys', 'dorm', 210, [40, 15, 5, 10], ['wifi', 'generator', 'kitchen'], 14),
   row('ownerRana', 'Byblos Old Souk Room', 'Old Souk', 'Jbeil', 34.1215, 35.6475, 'single', 'girls', 'apartment', 330, [50, 20, 8, 15], ['wifi', 'generator', 'furnished', 'laundry'], 3),
-  row('ownerKarim', 'Jbeil Seaside Double', 'Seaside Road', 'Jbeil', 34.112, 35.662, 'double', 'mixed', 'apartment', 280, [45, 20, 5, 15], ['wifi', 'ac', 'kitchen', 'parking'], 60),
-  row('ownerRana', 'Blat Campus Studio', 'Blat Road', 'Jbeil', 34.1165, 35.6705, 'single', 'mixed', 'studio', 410, [55, 20, 5, 15], ['wifi', 'generator', 'ac', 'furnished'], 7),
+  row('ownerKarim', 'Jbeil Seaside Double', 'Seaside Road', 'Jbeil', 34.112, 35.662, 'double', 'boys', 'apartment', 280, [45, 20, 5, 15], ['wifi', 'ac', 'kitchen', 'parking'], 70),
+  row('ownerRana', 'Blat Campus Studio', 'Blat Road', 'Jbeil', 34.1165, 35.6705, 'single', 'girls', 'studio', 410, [55, 20, 5, 15], ['wifi', 'generator', 'ac', 'furnished'], 7),
   row('ownerKarim', 'El Mina Shared Flat', 'El Mina', 'Tripoli', 34.444, 35.817, 'shared', 'boys', 'apartment', 150, [35, 15, 5, 10], ['wifi', 'generator', 'kitchen'], 11),
   row('ownerRana', 'Dam w Farez Studio', 'Dam w Farez', 'Tripoli', 34.43, 35.836, 'single', 'girls', 'studio', 300, [50, 20, 8, 15], ['wifi', 'generator', 'ac', 'furnished', 'security'], 6),
   row('ownerKarim', 'Saida Corniche Double', 'Corniche', 'Saida', 33.561, 35.37, 'double', 'boys', 'apartment', 220, [40, 20, 5, 10], ['wifi', 'generator', 'kitchen', 'laundry', 'parking'], 16),
-  row('ownerRana', 'Saida Old City Single', 'Old City', 'Saida', 33.563, 35.374, 'single', 'mixed', 'apartment', 250, [45, 20, 5, 10], ['wifi', 'furnished', 'kitchen'], 22),
+  row('ownerRana', 'Saida Old City Single', 'Old City', 'Saida', 33.563, 35.374, 'single', 'girls', 'apartment', 250, [45, 20, 5, 10], ['wifi', 'furnished', 'kitchen'], 22),
   row('ownerKarim', 'Zahle Berdawni Room', 'Berdawni Street', 'Zahle', 33.8497, 35.9042, 'single', 'girls', 'apartment', 200, [35, 15, 5, 10], ['wifi', 'generator', 'furnished'], 4),
-  row('ownerRana', 'Zahle Shared Apartment', 'Maalaka', 'Zahle', 33.8354, 35.9012, 'shared', 'mixed', 'apartment', 140, [30, 15, 5, 10], ['wifi', 'kitchen', 'parking'], 12),
+  row('ownerRana', 'Zahle Shared Apartment', 'Maalaka', 'Zahle', 33.8354, 35.9012, 'shared', 'boys', 'apartment', 140, [30, 15, 5, 10], ['wifi', 'kitchen', 'parking'], 12),
+]
+
+// Owner demo: listings in every status, so each owner screen has something to show. Students never see these
+// in search, except the approved one, which was last confirmed 35 days ago ("ask the owner if it is still free").
+// The admin's stale list shows it, and Jbeil Seaside Double (70 days, already hidden from search).
+// photoCount: how many photos (a draft is half done). submitted: days ago. feedback: [status, message, days ago].
+export const STATUS_LISTINGS = [
+  { ...row('ownerRana', 'Achrafieh Sunny Studio', 'Sassine Square, Achrafieh', 'Beirut', 33.8869, 35.5211, 'single', 'girls', 'studio', 450, [55, 20, 8, 15], ['wifi', 'ac'], 0),
+    status: 'draft', photoCount: 1 },
+  { ...row('ownerKarim', 'Hadath Student Room', 'Main Road, Hadath', 'Hadath', 33.8275, 35.535, 'single', 'boys', 'dorm', 230, [40, 15, 5, 10], ['wifi', 'generator'], 0),
+    status: 'draft', photoCount: 0 },
+  { ...row('ownerRana', 'Gemmayzeh Single Room', 'Gouraud Street, Gemmayzeh', 'Beirut', 33.8945, 35.5155, 'single', 'girls', 'apartment', 380, [50, 20, 8, 15], ['wifi', 'generator', 'furnished'], 0),
+    status: 'pending', submitted: 1 },
+  { ...row('ownerKarim', 'Tripoli Azmi Double', 'Azmi Street', 'Tripoli', 34.4335, 35.8385, 'double', 'boys', 'apartment', 200, [40, 15, 5, 10], ['wifi', 'generator', 'kitchen'], 0),
+    status: 'pending', submitted: 2, feedback: [['rejected', 'Please add a photo of the bathroom and say if the rent is per bed or per room.', 6]] },
+  { ...row('ownerRana', 'Mar Mikhael Loft Room', 'Armenia Street, Mar Mikhael', 'Beirut', 33.8985, 35.5265, 'single', 'girls', 'apartment', 400, [50, 20, 8, 15], ['wifi', 'generator', 'ac', 'furnished'], 0),
+    status: 'pending', submitted: 4 },
+  { ...row('ownerRana', 'Hamra Rooftop Room', 'Sidani Street, Hamra', 'Beirut', 33.8958, 35.4795, 'single', 'girls', 'apartment', 420, [55, 25, 8, 15], ['wifi', 'ac', 'furnished'], 0),
+    status: 'rejected', submitted: 5, feedback: [['rejected', 'The photos are too dark and the address is missing the building name. Please fix both and submit again.', 3]] },
+  { ...row('ownerKarim', 'Zahle Hoch Room', 'Hoch Al Oumara', 'Zahle', 33.851, 35.898, 'shared', 'boys', 'apartment', 160, [30, 15, 5, 10], ['wifi', 'kitchen'], 0),
+    status: 'rejected', submitted: 8, feedback: [['rejected', 'Please add the floor number and a photo of the shared bathroom.', 6]] },
+  { ...row('ownerKarim', 'Hadath Campus Double', 'Near the Lebanese University', 'Hadath', 33.826, 35.54, 'double', 'boys', 'apartment', 260, [45, 20, 5, 10], ['wifi', 'generator', 'parking'], 35),
+    status: 'approved', submitted: 47, feedback: [['approved', 'Everything looks good. Welcome to UniStay!', 46]] },
 ]

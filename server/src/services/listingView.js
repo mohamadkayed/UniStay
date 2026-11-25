@@ -1,5 +1,6 @@
 import { findActiveAmenities } from '../models/amenities.model.js'
 import { findActiveRoomTypes } from '../models/roomTypes.model.js'
+import { AppError } from '../utils/AppError.js'
 import { calculateCostSummary } from './cost.service.js'
 
 // The database stores ids for room types and amenities, but the client uses short keys like 'single' and 'wifi'.
@@ -11,6 +12,15 @@ export async function loadKeyMaps() {
     keyToId: new Map(items.map((item) => [item.key, item._id])),
   })
   return { roomTypes: toMaps(roomTypes), amenities: toMaps(amenities) }
+}
+
+// Turns keys like 'wifi' into ids. A key that doesn't exist is an error, not something to skip silently.
+export function keysToIds(keys, keyToId, field) {
+  return keys.map((key) => {
+    const id = keyToId.get(key)
+    if (!id) throw new AppError('Please check the highlighted fields.', 400, { [field]: `Unknown value: ${key}` })
+    return id
+  })
 }
 
 // Only monthly costs: the client adds up everything in extraCosts, so a one-time cost would look like a monthly one

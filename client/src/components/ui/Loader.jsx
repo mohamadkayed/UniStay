@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 
+// A spinning icon. The label is hidden on screen but read by screen readers.
 function Loader({ size = 24, label = 'Loading...' }) {
   return (
     <div role="status" className="flex items-center justify-center gap-2 text-neutral-500">

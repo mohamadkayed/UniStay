@@ -7,7 +7,19 @@ import logo from '../../assets/logo/unistay-logo-black.svg'
 function CenteredAuthLayout({ children, headerAction, isCentered = true }) {
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
+      <header className={[
+        'mx-auto',          // Center it horizontally
+        'flex',             // Flexbox layout
+        'w-full',           // Full width
+        'max-w-6xl',        // Never wider than 72rem
+        'flex-wrap',        // Let children wrap to the next line
+        'items-center',     // Center the children vertically
+        'justify-between',  // Push the children to the edges
+        'gap-4',            // Space between the children: 1rem
+        'px-4',             // Space inside, left and right: 1rem
+        'py-6',             // Space inside, top and bottom: 1.5rem
+        'sm:px-6',          // From 640px wide: space inside, left and right: 1.5rem
+      ].join(' ')}>
         <Link to="/" className="inline-block rounded-lg">
           <img src={logo} alt="UniStay home" className="h-8 w-auto" />
         </Link>

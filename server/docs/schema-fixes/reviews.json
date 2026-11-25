@@ -55,11 +55,20 @@
       },
       "ownerReply": {
         "bsonType": "object",
+        "required": [
+          "text",
+          "createdAt"
+        ],
         "properties": {
           "text": {
-            "bsonType": "string"
+            "bsonType": "string",
+            "minLength": 10,
+            "maxLength": 500
           },
-          "repliedAt": {
+          "createdAt": {
+            "bsonType": "date"
+          },
+          "updatedAt": {
             "bsonType": "date"
           }
         }
@@ -74,6 +83,13 @@
         "bsonType": "date"
       },
       "updatedAt": {
+        "bsonType": "date"
+      },
+      "hiddenReason": {
+        "bsonType": "string",
+        "maxLength": 500
+      },
+      "hiddenAt": {
         "bsonType": "date"
       }
     }

@@ -1,27 +1,12 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Bell, Bus, Calculator, Heart, LayoutDashboard, LogOut, Menu, MessageSquare, Scale, Search, Sparkles, UserRound, Users, X } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
+import useAdminBadges from '../hooks/useAdminBadges'
 import useAuth from '../hooks/useAuth'
-import { DASHBOARD_PATHS, ROLES } from '../utils/constants'
+import useUnreadCount from '../hooks/useUnreadCount'
+import { DASHBOARD_PATHS } from '../utils/constants'
+import { SIDEBAR_LINKS } from './sidebarLinks'
 import logo from '../assets/logo/unistay-logo-black.svg'
-
-// Extra links per role. More are added as each screen gets built.
-const extraLinks = {
-  [ROLES.STUDENT]: [
-    { label: 'Search dorms', to: '/search', Icon: Search },
-    { label: 'Recommendations', to: '/student/recommendations', Icon: Sparkles },
-    { label: 'Wishlist', to: '/student/wishlist', Icon: Heart },
-    { label: 'Compare', to: '/compare', Icon: Scale },
-    { label: 'Requests', to: '/student/requests', Icon: MessageSquare },
-    { label: 'Roommates', to: '/roommates', Icon: Users },
-    { label: 'Calculator', to: '/calculator', Icon: Calculator },
-    { label: 'Commute', to: '/commute', Icon: Bus },
-    { label: 'Notifications', to: '/notifications', Icon: Bell },
-    { label: 'Profile', to: '/student/profile', Icon: UserRound },
-  ],
-  [ROLES.OWNER]: [],
-  [ROLES.ADMIN]: [],
-}
 
 const linkClasses = ({ isActive }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
@@ -33,24 +18,41 @@ const linkClasses = ({ isActive }) =>
 function Sidebar() {
   const { user, logout } = useAuth()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  // The same unread number as the bell on public pages, so dashboards show new notifications too
+  const unreadCount = useUnreadCount()
+  const adminBadges = useAdminBadges()
+  // A number next to a link, by the link's path: unread notifications, and the admin's queues
+  const badges = { '/notifications': unreadCount, ...adminBadges }
 
   const closeDrawer = () => setIsDrawerOpen(false)
-  const links = [{ label: 'Dashboard', to: DASHBOARD_PATHS[user.role], Icon: LayoutDashboard }, ...extraLinks[user.role]]
+  const links = [{ label: 'Dashboard', to: DASHBOARD_PATHS[user.role], Icon: LayoutDashboard }, ...SIDEBAR_LINKS[user.role]]
 
   return (
     <>
-      <div className="flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-4 md:hidden">
+      <div className={[
+        'flex',                // Flexbox layout
+        'h-16',                // Height: 4rem
+        'items-center',        // Center the children vertically
+        'justify-between',     // Push the children to the edges
+        'border-b',            // 1px border at the bottom
+        'border-neutral-200',  // Very light gray border
+        'bg-white',            // White background
+        'px-4',                // Space inside, left and right: 1rem
+        'md:hidden',           // Hide it
+      ].join(' ')}>
         <Link to="/" className="rounded-lg">
           <img src={logo} alt="UniStay home" className="h-8 w-auto" />
         </Link>
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
-          aria-label="Open menu"
+          aria-label={unreadCount > 0 ? `Open menu, ${unreadCount} unread notifications` : 'Open menu'}
           aria-expanded={isDrawerOpen}
-          className="rounded-lg p-2 text-neutral-900 hover:bg-neutral-100"
+          className="relative rounded-lg p-2 text-neutral-900 hover:bg-neutral-100"
         >
           <Menu size={22} aria-hidden="true" />
+          {/* Phones: a dot on the menu button says "something new is inside" */}
+          {unreadCount > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-black ring-2 ring-white" aria-hidden="true" />}
         </button>
       </div>
 
@@ -76,9 +78,15 @@ function Sidebar() {
 
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
           {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end onClick={closeDrawer} className={linkClasses}>
+            <NavLink key={link.to} to={link.to} end={!link.matchChildren} onClick={closeDrawer} className={linkClasses}>
               <link.Icon size={18} aria-hidden="true" />
               {link.label}
+              {/* The badge number. ml-auto pushes it to the right edge. */}
+              {badges[link.to] > 0 && (
+                <span className="ml-auto rounded-full bg-black px-2 text-xs font-bold text-white ring-1 ring-white">
+                  {badges[link.to] > 9 ? '9+' : badges[link.to]}<span className="sr-only"> {link.badgeLabel}</span>
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -91,7 +99,22 @@ function Sidebar() {
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            className={[
+              'flex',                      // Flexbox layout
+              'items-center',              // Center the children vertically
+              'gap-2',                     // Space between the children: 0.5rem
+              'rounded-lg',                // Rounded corners
+              'px-3',                      // Space inside, left and right: 0.75rem
+              'py-2',                      // Space inside, top and bottom: 0.5rem
+              'text-sm',                   // Small text
+              'font-medium',               // Medium-weight text
+              'text-neutral-600',          // Medium-dark gray text
+              'hover:bg-neutral-100',      // On hover: light gray background
+              'hover:text-black',          // On hover: black text
+              'focus:outline-none',        // Remove the default outline
+              'focus-visible:ring-2',      // When focused by keyboard: 2px ring around it
+              'focus-visible:ring-black',  // When focused by keyboard: black ring
+            ].join(' ')}
           >
             <LogOut size={16} aria-hidden="true" />
             Log out

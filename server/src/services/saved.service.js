@@ -25,7 +25,7 @@ export async function toggleSavedDorm(studentId, dormId) {
 export async function getSavedDorms(studentId) {
   const items = await getWishlistsCollection().find({ student: studentId }).sort({ createdAt: 1, _id: 1 }).toArray()
   const listings = await getListingsCollection()
-    .find({ _id: { $in: items.map((item) => item.listing) }, status: APPROVED_STATUS })
+    .find({ _id: { $in: items.map((item) => item.listing) }, status: APPROVED_STATUS, isHidden: { $ne: true } })
     .toArray()
 
   const keyMaps = await loadKeyMaps()

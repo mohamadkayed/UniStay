@@ -3,13 +3,14 @@
 // Your own documents are kept. The only change to them: amenities and room types get their "key".
 import { connectDB } from '../src/config/db.js'
 import { calculateMonthlyTotal } from '../src/services/cost.service.js'
-import { getDistanceKm } from '../src/utils/distance.js'
-import { AMENITY_KEYS, CAMPUSES, LISTINGS, makePhotos, ROOM_TYPE_KEYS, UNIVERSITIES, USERS } from './seedData.js'
+import { findNearbyCampuses } from '../src/utils/nearbyCampuses.js'
+import { AMENITY_KEYS, CAMPUSES, LISTINGS, makePhotos, ROOM_TYPE_KEYS, STATUS_LISTINGS, UNIVERSITIES, USERS } from './seedData.js'
+import { seedAdmin } from './seedAdmin.js'
 import { seedNotifications } from './seedNotifications.js'
 import { seedRoommates } from './seedRoommates.js'
 import { seedUsers } from './seedUsers.js'
 
-const NEARBY_KM = 15
+const ALL_LISTINGS = [...LISTINGS, ...STATUS_LISTINGS]
 const COST_NAMES = ['Generator', 'Electricity', 'Water', 'Internet']
 const DAY_MS = 24 * 60 * 60 * 1000
 const now = new Date()
@@ -43,7 +44,6 @@ async function clearSeededData(db) {
   }
 }
 
-// Keeps a university you created, and adds it only if it's missing
 async function seedUniversities(db) {
   for (const { shortName, name } of UNIVERSITIES) {
     await db.collection('universities').updateOne(
@@ -81,17 +81,19 @@ async function seedKeys(db, collectionName, items) {
   return ids
 }
 
-// Every campus within 15 km, closest first. A dorm far from all of them gets the closest one.
-function findNearbyCampuses(location, campuses) {
-  const byDistance = campuses
-    .map((campus) => ({ campus: campus._id, distanceKm: getDistanceKm(campus.location, location) }))
-    .sort((first, second) => first.distanceKm - second.distanceKm)
-  const nearby = byDistance.filter((item) => item.distanceKm <= NEARBY_KM)
-  return nearby.length > 0 ? nearby : byDistance.slice(0, 1)
+const daysAgo = (days) => new Date(now.getTime() - days * DAY_MS)
+// The fields that depend on the status. Rows without a status are approved, like before.
+function getStatusFields(row) {
+  const status = row.status || 'approved'
+  const fields = { status }
+  if (status === 'approved') fields.lastConfirmedAt = daysAgo(row.confirmed)
+  if (row.submitted) fields.submittedAt = daysAgo(row.submitted)
+  fields.adminFeedback = (row.feedback || []).map(([feedbackStatus, message, days]) => ({ status: feedbackStatus, message, createdAt: daysAgo(days) }))
+  return fields
 }
 
 async function seedListings(db, { campuses, userIds, roomTypeIds, amenityIds }) {
-  const documents = LISTINGS.map((row, index) => {
+  const documents = ALL_LISTINGS.map((row, index) => {
     const location = { address: row.address, city: row.city, lat: row.lat, lng: row.lng }
     const extraCosts = row.costs.map((amount, costIndex) => ({ name: COST_NAMES[costIndex], amount, frequency: 'monthly' }))
     return {
@@ -111,10 +113,9 @@ async function seedListings(db, { campuses, userIds, roomTypeIds, amenityIds }) 
       capacity: row.roomType === 'single' ? 1 : row.roomType === 'double' ? 2 : 4,
       minLeaseMonths: 4,
       rules: ['No smoking inside', 'Quiet hours after 11 PM'],
-      photos: makePhotos(index),
-      status: 'approved',
+      photos: makePhotos(index).slice(0, row.photoCount ?? 3),
       availability: row.availability,
-      lastConfirmedAt: new Date(now.getTime() - row.confirmed * DAY_MS),
+      ...getStatusFields(row),
       viewsCount: 0,
       ...stamp,
     }
@@ -135,8 +136,9 @@ async function seed() {
   await seedListings(db, { campuses, userIds, roomTypeIds, amenityIds })
   const notificationCount = await seedNotifications(db, userIds.student, stamp)
   const roommateCount = await seedRoommates(db, { password, stamp, campuses, universityIds })
+  const admin = await seedAdmin(db, { password, stamp, userIds })
 
-  console.log(`Seeded: ${universityIds.size} universities, ${campuses.length} campuses, ${4 + roommateCount} users, ${LISTINGS.length} listings, ${notificationCount} notifications.`)
+  console.log(`Seeded: ${universityIds.size} universities, ${campuses.length} campuses, ${4 + roommateCount + admin.users} users, ${ALL_LISTINGS.length} listings, ${notificationCount} notifications, ${admin.reports} reports, ${admin.reviews} reviews.`)
   console.log(`Log in with: ${Object.values(USERS).map((user) => user.email).join(', ')} (password: SEED_PASSWORD in .env)`)
 }
 

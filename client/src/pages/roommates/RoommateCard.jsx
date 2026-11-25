@@ -12,9 +12,32 @@ function RoommateCard({ roommate, universityName, score, matches }) {
   const year = STUDY_YEARS.find((item) => item.value === String(roommate.year))
 
   return (
-    <article className="relative flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-5 transition-shadow hover:shadow-md">
+    <article className={[
+      'relative',            // Position relative to itself, so children can be placed inside
+      'flex',                // Flexbox layout
+      'flex-col',            // Stack the children from top to bottom
+      'gap-4',               // Space between the children: 1rem
+      'rounded-xl',          // Larger rounded corners
+      'border',              // 1px border on all sides
+      'border-neutral-200',  // Very light gray border
+      'bg-white',            // White background
+      'p-5',                 // Space inside, all sides: 1.25rem
+      'transition-shadow',   // Animate shadow changes
+      'hover:shadow-md',     // On hover: medium shadow
+    ].join(' ')}>
       <div className="flex items-center gap-3">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-lg font-bold" aria-hidden="true">
+        <span className={[
+          'flex',            // Flexbox layout
+          'h-14',            // Height: 3.5rem
+          'w-14',            // Width: 3.5rem
+          'shrink-0',        // Never shrink
+          'items-center',    // Center the children vertically
+          'justify-center',  // Center the children horizontally
+          'rounded-xl',      // Larger rounded corners
+          'bg-neutral-100',  // Light gray background
+          'text-lg',         // Large text
+          'font-bold',       // Bold text
+        ].join(' ')} aria-hidden="true">
           {getInitials(roommate.fullName)}
         </span>
         <div className="min-w-0 flex-1">

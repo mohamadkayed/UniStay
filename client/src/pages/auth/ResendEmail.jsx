@@ -13,7 +13,7 @@ const COOLDOWN_SECONDS = 60
 function ResendEmail({ email }) {
   const [typedEmail, setTypedEmail] = useState('')
   const [emailError, setEmailError] = useState('')
-  const [secondsLeft, setSecondsLeft] = useState(0)
+  const [secondsLeft, setSecondsLeft] = useState(0) // 0 = the button is ready to use
   const [isLoading, setIsLoading] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
@@ -26,6 +26,7 @@ function ResendEmail({ email }) {
   }, [secondsLeft])
 
   const handleResend = async () => {
+    // Use the email from the URL if we have it, otherwise the one the user typed
     const emailToSend = email || typedEmail.trim()
     if (!isValidEmail(emailToSend)) {
       setEmailError('Enter a valid email')

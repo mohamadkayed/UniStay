@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import useAuth from '../../../hooks/useAuth'
 import { timeAgo } from '../../../utils/timeAgo'
 
-// Simple bubbles: my messages on the right, the owner's on the left
+// Simple bubbles: my messages on the right, the other person's on the left (works for students and owners)
 function ThreadMessages({ messages }) {
   const { user } = useAuth()
   // Scrolling must be done on the real element, so we need a ref to it

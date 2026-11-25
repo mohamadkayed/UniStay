@@ -12,8 +12,10 @@ function getSavedUser() {
   }
 }
 
+// Holds who is logged in. The token and user are also saved in localStorage, so a refresh keeps the login.
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(localStorage.getItem('token'))
+  // Passing the function (not its result) means it runs only once, on the first render
   const [user, setUser] = useState(getSavedUser)
   // Unread notifications of this user. Kept here because the Navbar bell and the
   // Notifications page both need it, and it belongs to the logged-in user (reset on logout).
@@ -41,6 +43,7 @@ export function AuthProvider({ children }) {
     setUnreadCount(0)
   }
 
+  // Everything inside "value" can be read by any component with useAuth()
   return (
     <AuthContext.Provider value={{ user, token, login, logout, updateUser, unreadCount, setUnreadCount }}>
       {children}

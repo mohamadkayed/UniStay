@@ -114,6 +114,16 @@
       },
       "updatedAt": {
         "bsonType": "date"
+      },
+      "passwordChangedAt": {
+        "bsonType": "date"
+      },
+      "suspendedReason": {
+        "bsonType": "string",
+        "maxLength": 500
+      },
+      "suspendedAt": {
+        "bsonType": "date"
       }
     }
   }

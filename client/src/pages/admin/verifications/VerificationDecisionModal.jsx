@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import Alert from '../../../components/ui/Alert'
+import Button from '../../../components/ui/Button'
+import Modal from '../../../components/ui/Modal'
+import { reviewVerification } from '../../../services/adminService'
+import { getErrorMessage } from '../../../utils/getErrorMessage'
+
+const NOTE_MIN = 5 // the same limits as the server (admin.rules.js)
+const NOTE_MAX = 500
+
+// Verify or reject one owner. decision: 'approved' or 'rejected'.
+// A rejection needs a note, because the owner reads it to know what to send next time.
+function VerificationDecisionModal({ request, decision, onClose, onDone }) {
+  const isRejecting = decision === 'rejected'
+  const [note, setNote] = useState('')
+  const [noteError, setNoteError] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const ownerName = request.owner.fullName
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setErrorMessage('')
+    const trimmed = note.trim()
+    if (isRejecting && trimmed.length < NOTE_MIN) {
+      setNoteError(`Tell the owner why (at least ${NOTE_MIN} characters)`)
+      return
+    }
+    setNoteError('')
+
+    setIsLoading(true)
+    try {
+      await reviewVerification(request.owner._id, decision, trimmed)
+      onDone(isRejecting ? `${ownerName}'s document was rejected. They were told why.` : `${ownerName} is now a verified owner.`)
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Could not save the decision. Please try again.'))
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <Modal isOpen onClose={onClose} title={isRejecting ? `Reject ${ownerName}?` : `Verify ${ownerName}?`}>
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {errorMessage && <Alert type="error">{errorMessage}</Alert>}
+        <p className="text-sm text-neutral-600">
+          {isRejecting
+            ? 'The owner is told your note and can upload a new document.'
+            : 'The owner gets the "Verified owner" badge on all their listings and a notification.'}
+        </p>
+
+        <div>
+          <label htmlFor="verificationNote" className="mb-1.5 block text-sm font-medium">
+            {isRejecting ? 'Note for the owner' : 'Note (optional, only admins see it)'}
+          </label>
+          <textarea
+            id="verificationNote"
+            rows={3}
+            maxLength={NOTE_MAX}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder={isRejecting ? 'e.g. The name on the deed is not yours. Please send a lease in your name.' : ''}
+            aria-invalid={noteError ? 'true' : 'false'}
+            className={`w-full rounded-lg border px-3 py-2.5 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black ${noteError ? 'border-red-500' : 'border-neutral-300'}`}
+          />
+          {noteError && <p className="mt-1.5 text-sm text-red-600">{noteError}</p>}
+        </div>
+
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="secondary" onClick={onClose} disabled={isLoading}>Cancel</Button>
+          <Button type="submit" isLoading={isLoading}>
+            {isLoading ? 'Saving...' : isRejecting ? 'Reject document' : 'Verify owner'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+export default VerificationDecisionModal

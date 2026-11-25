@@ -3,7 +3,7 @@ import { Phone } from 'lucide-react'
 import Alert from '../../../components/ui/Alert'
 import Badge from '../../../components/ui/Badge'
 import Button from '../../../components/ui/Button'
-import { respondToRoommateRequest } from '../../../services/roommateService'
+import { cancelRoommateRequest, respondToRoommateRequest } from '../../../services/roommateService'
 import { ROOMMATE_REQUEST_STATUSES } from '../../../utils/constants'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { formatShortDate } from '../../../utils/formatDate'
@@ -12,6 +12,7 @@ function RoommateRequestCard({ request, isReceived }) {
   // The answer from the server replaces the request, because an accepted one also has the phone numbers
   const [currentRequest, setCurrentRequest] = useState(request)
   const [answeringWith, setAnsweringWith] = useState('')
+  const [isCancelling, setIsCancelling] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
   const me = isReceived ? currentRequest.receiver : currentRequest.sender
@@ -27,6 +28,19 @@ function RoommateRequestCard({ request, isReceived }) {
       setErrorMessage(getErrorMessage(error, 'Could not send your answer. Please try again.'))
     } finally {
       setAnsweringWith('')
+    }
+  }
+
+  // The sender takes a pending request back
+  const handleCancel = async () => {
+    setErrorMessage('')
+    setIsCancelling(true)
+    try {
+      setCurrentRequest(await cancelRoommateRequest(currentRequest._id))
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Could not cancel the request. Please try again.'))
+    } finally {
+      setIsCancelling(false)
     }
   }
 
@@ -49,6 +63,10 @@ function RoommateRequestCard({ request, isReceived }) {
           <Button isLoading={answeringWith === 'accepted'} disabled={Boolean(answeringWith)} onClick={() => handleAnswer('accepted')}>Accept</Button>
           <Button variant="secondary" isLoading={answeringWith === 'declined'} disabled={Boolean(answeringWith)} onClick={() => handleAnswer('declined')}>Decline</Button>
         </div>
+      )}
+
+      {!isReceived && currentRequest.status === 'pending' && (
+        <Button variant="secondary" isLoading={isCancelling} disabled={isCancelling} onClick={handleCancel}>Cancel request</Button>
       )}
 
       {currentRequest.status === 'accepted' && (

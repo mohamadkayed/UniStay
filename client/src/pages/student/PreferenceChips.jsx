@@ -13,7 +13,18 @@ function PreferenceChips({ preferences, university }) {
   ]
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3">
+    <div className={[
+      'flex',                // Flexbox layout
+      'flex-wrap',           // Let children wrap to the next line
+      'items-center',        // Center the children vertically
+      'gap-2',               // Space between the children: 0.5rem
+      'rounded-xl',          // Larger rounded corners
+      'border',              // 1px border on all sides
+      'border-neutral-200',  // Very light gray border
+      'bg-white',            // White background
+      'px-4',                // Space inside, left and right: 1rem
+      'py-3',                // Space inside, top and bottom: 0.75rem
+    ].join(' ')}>
       <span className="mr-1 text-sm font-medium text-neutral-600">Based on:</span>
       {chips.map((chip) => (
         <span key={chip} className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-800">{chip}</span>

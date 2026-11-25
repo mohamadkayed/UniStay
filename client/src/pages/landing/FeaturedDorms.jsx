@@ -6,6 +6,7 @@ import useFetch from '../../hooks/useFetch'
 import useSavedDorms from '../../hooks/useSavedDorms'
 import { getDorms } from '../../services/dormService'
 
+// The 3 newest dorms shown on the home page
 function FeaturedDorms() {
   const { data: result, isLoading, error } = useFetch(() => getDorms({ sort: 'newest', limit: 3 }), [])
   const { canSave, isSaved, toggleSave } = useSavedDorms()
@@ -24,7 +25,21 @@ function FeaturedDorms() {
           </div>
           <Link
             to="/search"
-            className="inline-flex items-center gap-2 self-start rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100 sm:self-auto"
+            className={[
+              'inline-flex',           // Flexbox, but sized to its content
+              'items-center',          // Center the children vertically
+              'gap-2',                 // Space between the children: 0.5rem
+              'self-start',            // Align itself to the start
+              'rounded-lg',            // Rounded corners
+              'border',                // 1px border on all sides
+              'border-neutral-300',    // Light gray border
+              'px-4',                  // Space inside, left and right: 1rem
+              'py-2.5',                // Space inside, top and bottom: 0.625rem
+              'text-sm',               // Small text
+              'font-semibold',         // Semi-bold text
+              'hover:bg-neutral-100',  // On hover: light gray background
+              'sm:self-auto',          // From 640px wide: align itself like its siblings
+            ].join(' ')}
           >
             View all homes
             <ArrowRight size={16} aria-hidden="true" />

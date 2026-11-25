@@ -25,10 +25,12 @@ export async function findRoommates(me, { university, maxBudget }) {
   return students.map(toPublicRoommate)
 }
 
+// Can I see this student at all? Not myself, only active students of my gender.
 function isVisibleStudent(me, user) {
   return user && !user._id.equals(me._id) && user.role === 'student' && user.status === 'active' && user.gender === me.gender
 }
 
+// none | sent (I sent it) | received (they sent it) | accepted
 function getRequestStatus(request, myId) {
   if (!request) return 'none'
   if (request.status === 'accepted') return 'accepted'
@@ -44,6 +46,7 @@ export async function getRoommate(me, userId) {
   if (!user.studentProfile?.lookingForRoommate && !request) throw new AppError(NOT_FOUND, 404)
 
   const requestStatus = getRequestStatus(request, me._id)
+  // Privacy: the phone and email are shown only after the request is accepted
   const contact = requestStatus === 'accepted' ? { fullName: user.fullName, phone: user.phone, email: user.email } : {}
   return { ...toPublicRoommate(user), ...contact, requestStatus }
 }
@@ -84,6 +87,7 @@ export async function getRequests(myId) {
 export async function respondToRequest(me, requestId, status) {
   const requests = getRoommateRequestsCollection()
   const request = await requests.findOne({ _id: toObjectId(requestId) })
+  // 404 for a stranger (same as "not found"), 403 for the sender who tries to answer their own request
   if (!request || !(request.sender.equals(me._id) || request.receiver.equals(me._id))) throw new AppError('This roommate request does not exist.', 404)
   if (!request.receiver.equals(me._id)) throw new AppError('Only the student who received this request can answer it.', 403)
   if (request.status !== 'pending') throw new AppError('This request was already answered.', 400)
@@ -93,5 +97,22 @@ export async function respondToRequest(me, requestId, status) {
   await notifySafely(request.sender, 'roommate_request', `Your roommate request was ${status}`, `${me.fullName.split(' ')[0]} ${status} your request.`, REQUESTS_LINK)
 
   const [clientRequest] = await toClientRequests([{ ...request, status, updatedAt }])
+  return clientRequest
+}
+
+// Only the sender can take a request back, and only while nobody has answered it.
+// A cancelled request is not "active" any more, so the sender can send a new one later.
+export async function cancelRequest(me, requestId) {
+  const requests = getRoommateRequestsCollection()
+  const request = await requests.findOne({ _id: toObjectId(requestId) })
+  // 404 for a stranger (same as "not found"), 403 for the receiver who tries to cancel
+  if (!request || !(request.sender.equals(me._id) || request.receiver.equals(me._id))) throw new AppError('This roommate request does not exist.', 404)
+  if (!request.sender.equals(me._id)) throw new AppError('Only the student who sent this request can cancel it.', 403)
+  if (request.status !== 'pending') throw new AppError('Only pending requests can be cancelled.', 400)
+
+  const updatedAt = new Date()
+  await requests.updateOne({ _id: request._id }, { $set: { status: 'cancelled', updatedAt } })
+
+  const [clientRequest] = await toClientRequests([{ ...request, status: 'cancelled', updatedAt }])
   return clientRequest
 }

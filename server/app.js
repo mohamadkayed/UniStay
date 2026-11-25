@@ -9,10 +9,16 @@ import apiRoutes from './src/routes/index.js'
 
 const app = express()
 
-app.use(helmet())
+// cross-origin: the client (port 5173) must be allowed to show photos from this server (port 5000)
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
 app.use(cors({ origin: env.CLIENT_URL }))
 app.use(express.json())
 if (env.NODE_ENV === 'development') app.use(morgan('dev'))
+
+// Uploaded listing photos: /uploads/listings/<file name>
+// Only the listings folder is public. uploads/verification (owners' private documents) is never served here:
+// only the admin download route can send those files.
+app.use('/uploads/listings', express.static('uploads/listings'))
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' })
