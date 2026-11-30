@@ -4,6 +4,7 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Select from '../ui/Select'
 import { AMENITIES, CITIES, GENDER_POLICIES, ROOM_TYPES } from '../../utils/constants'
+import { t } from '../../utils/i18n'
 
 // Search filters. Changes stay in a "draft" until the user presses Apply.
 // filters: the filters now in the URL. onClose: only given on mobile (closes the full-screen panel).
@@ -27,7 +28,7 @@ function Filters({ filters, universities, onApply, onClear, onClose }) {
     event.preventDefault()
     // Min rent cannot be higher than max rent
     if (draft.minRent && draft.maxRent && Number(draft.minRent) > Number(draft.maxRent)) {
-      setRentError('Min rent must be lower than max rent')
+      setRentError(t('Min rent must be lower than max rent'))
       return
     }
     setRentError('')
@@ -37,38 +38,38 @@ function Filters({ filters, universities, onApply, onClear, onClose }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold">Filters</h2>
+        <h2 className="text-lg font-bold">{t('Filters')}</h2>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="Close filters" className="rounded-lg p-2 hover:bg-neutral-100 lg:hidden">
+          <button type="button" onClick={onClose} aria-label={t('Close filters')} className="rounded-lg p-2 hover:bg-neutral-100 lg:hidden">
             <X size={20} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <Select id="university" name="university" label="University" placeholder="Any university"
+      <Select id="university" name="university" label={t('University')} placeholder={t('Any university')}
         options={(universities || []).map((item) => ({ value: item._id, label: item.name }))}
         value={draft.university} onChange={handleChange} />
-      <Select id="city" name="city" label="City" placeholder="Any city" options={CITIES}
+      <Select id="city" name="city" label={t('City')} placeholder={t('Any city')} options={CITIES}
         value={draft.city} onChange={handleChange} />
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium text-neutral-900">Monthly rent ($)</legend>
+        <legend className="mb-1.5 text-sm font-medium text-neutral-900">{t('Monthly rent ($)')}</legend>
         <div className="grid grid-cols-2 gap-3">
-          <Input id="minRent" name="minRent" label="Min" type="number" min="0" placeholder="150"
+          <Input id="minRent" name="minRent" label={t('Min')} type="number" min="0" placeholder="150"
             value={draft.minRent} onChange={handleChange} />
-          <Input id="maxRent" name="maxRent" label="Max" type="number" min="0" placeholder="600"
+          <Input id="maxRent" name="maxRent" label={t('Max')} type="number" min="0" placeholder="600"
             value={draft.maxRent} onChange={handleChange} />
         </div>
         {rentError && <p className="mt-1.5 text-sm text-red-600">{rentError}</p>}
       </fieldset>
 
-      <Select id="roomType" name="roomType" label="Room type" placeholder="Any room type" options={ROOM_TYPES}
+      <Select id="roomType" name="roomType" label={t('Room type')} placeholder={t('Any room type')} options={ROOM_TYPES}
         value={draft.roomType} onChange={handleChange} />
-      <Select id="gender" name="gender" label="Gender" placeholder="Any" options={GENDER_POLICIES}
+      <Select id="gender" name="gender" label={t('Gender')} placeholder={t('Any')} options={GENDER_POLICIES}
         value={draft.gender} onChange={handleChange} />
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-neutral-900">Amenities</legend>
+        <legend className="mb-2 text-sm font-medium text-neutral-900">{t('Amenities')}</legend>
         <div className="grid grid-cols-2 gap-2">
           {AMENITIES.map((amenity) => (
             <label key={amenity.value} className="flex cursor-pointer items-center gap-2 text-sm text-neutral-700">
@@ -81,8 +82,8 @@ function Filters({ filters, universities, onApply, onClear, onClose }) {
       </fieldset>
 
       <div className="flex gap-3 pt-2">
-        <Button type="submit" className="flex-1">Apply</Button>
-        <Button variant="secondary" onClick={onClear} className="flex-1">Clear</Button>
+        <Button type="submit" className="flex-1">{t('Apply')}</Button>
+        <Button variant="secondary" onClick={onClear} className="flex-1">{t('Clear')}</Button>
       </div>
     </form>
   )

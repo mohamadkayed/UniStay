@@ -4,6 +4,7 @@ import Button from '../../../components/ui/Button'
 import Modal from '../../../components/ui/Modal'
 import { reviewVerification } from '../../../services/adminService'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
+import { t } from '../../../utils/i18n'
 
 const NOTE_MIN = 5 // the same limits as the server (admin.rules.js)
 const NOTE_MAX = 500
@@ -23,7 +24,7 @@ function VerificationDecisionModal({ request, decision, onClose, onDone }) {
     setErrorMessage('')
     const trimmed = note.trim()
     if (isRejecting && trimmed.length < NOTE_MIN) {
-      setNoteError(`Tell the owner why (at least ${NOTE_MIN} characters)`)
+      setNoteError(t('Tell the owner why (at least {0} characters)', [NOTE_MIN]))
       return
     }
     setNoteError('')
@@ -31,27 +32,27 @@ function VerificationDecisionModal({ request, decision, onClose, onDone }) {
     setIsLoading(true)
     try {
       await reviewVerification(request.owner._id, decision, trimmed)
-      onDone(isRejecting ? `${ownerName}'s document was rejected. They were told why.` : `${ownerName} is now a verified owner.`)
+      onDone(isRejecting ? t('{0}\'s document was rejected. They were told why.', [ownerName]) : t('{0} is now a verified owner.', [ownerName]))
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not save the decision. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not save the decision. Please try again.')))
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <Modal isOpen onClose={onClose} title={isRejecting ? `Reject ${ownerName}?` : `Verify ${ownerName}?`}>
+    <Modal isOpen onClose={onClose} title={isRejecting ? t('Reject {0}?', [ownerName]) : t('Verify {0}?', [ownerName])}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {errorMessage && <Alert type="error">{errorMessage}</Alert>}
         <p className="text-sm text-neutral-600">
           {isRejecting
-            ? 'The owner is told your note and can upload a new document.'
-            : 'The owner gets the "Verified owner" badge on all their listings and a notification.'}
+            ? t('The owner is told your note and can upload a new document.')
+            : t('The owner gets the "Verified owner" badge on all their listings and a notification.')}
         </p>
 
         <div>
           <label htmlFor="verificationNote" className="mb-1.5 block text-sm font-medium">
-            {isRejecting ? 'Note for the owner' : 'Note (optional, only admins see it)'}
+            {isRejecting ? t('Note for the owner') : t('Note (optional, only admins see it)')}
           </label>
           <textarea
             id="verificationNote"
@@ -59,7 +60,7 @@ function VerificationDecisionModal({ request, decision, onClose, onDone }) {
             maxLength={NOTE_MAX}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder={isRejecting ? 'e.g. The name on the deed is not yours. Please send a lease in your name.' : ''}
+            placeholder={isRejecting ? t('e.g. The name on the deed is not yours. Please send a lease in your name.') : ''}
             aria-invalid={noteError ? 'true' : 'false'}
             className={`w-full rounded-lg border px-3 py-2.5 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black ${noteError ? 'border-red-500' : 'border-neutral-300'}`}
           />
@@ -67,9 +68,9 @@ function VerificationDecisionModal({ request, decision, onClose, onDone }) {
         </div>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onClose} disabled={isLoading}>Cancel</Button>
+          <Button variant="secondary" onClick={onClose} disabled={isLoading}>{t('Cancel')}</Button>
           <Button type="submit" isLoading={isLoading}>
-            {isLoading ? 'Saving...' : isRejecting ? 'Reject document' : 'Verify owner'}
+            {isLoading ? t('Saving...') : isRejecting ? t('Reject document') : t('Verify owner')}
           </Button>
         </div>
       </form>

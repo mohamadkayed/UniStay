@@ -71,6 +71,12 @@ export function getAdminListing(listingId) {
   return getData(ADMIN_ENDPOINTS.LISTING(listingId))
 }
 
+// The owner's deed or lease of this listing. It is private, so it comes through the API (with the admin's token) as a file (blob).
+export async function getListingProof(listingId) {
+  const response = await api.get(ADMIN_ENDPOINTS.LISTING_PROOF(listingId), { responseType: 'blob' })
+  return response.data
+}
+
 // decision: 'approved' or 'rejected'. The message is required when rejecting.
 export async function reviewListing(listingId, decision, message) {
   const response = await api.patch(ADMIN_ENDPOINTS.LISTING_REVIEW(listingId), { decision, message })

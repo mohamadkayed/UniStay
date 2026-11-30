@@ -1,16 +1,17 @@
 import { GraduationCap, House } from 'lucide-react'
 import { ROLES } from '../../utils/constants'
+import { t } from '../../utils/i18n'
 
 const roleOptions = [
-  { value: ROLES.STUDENT, label: 'Student', description: 'Find and compare homes', Icon: GraduationCap },
-  { value: ROLES.OWNER, label: 'Property owner', description: 'List and manage rooms', Icon: House },
+  { value: ROLES.STUDENT, label: t('Student'), description: t('Find and compare homes'), Icon: GraduationCap },
+  { value: ROLES.OWNER, label: t('Property owner'), description: t('List and manage rooms'), Icon: House },
 ]
 
 // Choose "Student" or "Property owner". The parent (Register) owns the value; we only report the choice.
 function RoleToggle({ role, onChange }) {
   return (
     <fieldset>
-      <legend className="mb-3 text-sm font-medium text-neutral-900">I am a</legend>
+      <legend className="mb-3 text-sm font-medium text-neutral-900">{t('I am a')}</legend>
       <div className="grid grid-cols-2 gap-3">
         {roleOptions.map((option) => {
           const isSelected = role === option.value
@@ -27,7 +28,7 @@ function RoleToggle({ role, onChange }) {
                 value={option.value}
                 checked={isSelected}
                 onChange={() => onChange(option.value)}
-                className="absolute right-4 top-4 h-4 w-4 accent-black"
+                className="absolute end-4 top-4 h-4 w-4 accent-black"
               />
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-neutral-100">
                 <option.Icon size={22} aria-hidden="true" />

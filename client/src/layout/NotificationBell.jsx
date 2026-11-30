@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import useUnreadCount from '../hooks/useUnreadCount'
+import { t } from '../utils/i18n'
 
 // Bell with the number of unread notifications. Only shown to logged-in users.
 function NotificationBell() {
@@ -9,7 +10,7 @@ function NotificationBell() {
 
   // Show "9+" so the badge stays small
   const badgeText = unreadCount > 9 ? '9+' : unreadCount
-  const label = unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'
+  const label = unreadCount > 0 ? t('Notifications, {0} unread', [unreadCount]) : t('Notifications')
 
   return (
     <Link to="/notifications" aria-label={label} className="relative rounded-lg p-2 text-neutral-900 hover:bg-neutral-100">
@@ -17,7 +18,7 @@ function NotificationBell() {
       {unreadCount > 0 && (
         <span className={[
           'absolute',        // Place it freely inside its parent
-          '-right-0.5',      // Move outwards from the right: 0.125rem
+          '-end-0.5',      // Move outwards from the right: 0.125rem
           '-top-0.5',        // Move outwards from the top: 0.125rem
           'flex',            // Flexbox layout
           'h-5',             // Height: 1.25rem

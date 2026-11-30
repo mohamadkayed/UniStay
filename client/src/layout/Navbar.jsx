@@ -4,16 +4,18 @@ import { Menu, X } from 'lucide-react'
 import useAuth from '../hooks/useAuth'
 import { DASHBOARD_PATHS } from '../utils/constants'
 import logo from '../assets/logo/unistay-logo-black.svg'
+import LanguageSwitch from '../components/common/LanguageSwitch'
 import NotificationBell from './NotificationBell'
+import { t } from '../utils/i18n'
 
 const navLinks = [
-  { label: 'Find dorms', to: '/search' },
-  { label: 'Cost calculator', to: '/calculator' },
+  { label: t('Find dorms'), to: '/search' },
+  { label: t('Cost calculator'), to: '/calculator' },
   // Opens the sign-up form, so only visitors see it: a logged-in user already has an account
-  { label: 'For owners', to: '/register?role=owner', guestOnly: true },
+  { label: t('For owners'), to: '/register?role=owner', guestOnly: true },
 ]
 
-const linkClasses = 'rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-600 hover:text-black'
+const linkClasses = 'rounded-lg px-3 py-2 text-start text-sm font-medium text-neutral-600 hover:text-black'
 const blackButtonClasses = 'rounded-lg bg-black px-4 py-2 text-center text-sm font-semibold text-white hover:bg-neutral-800'
 
 function Navbar() {
@@ -34,19 +36,19 @@ function Navbar() {
   const accountLinks = user ? (
     <>
       <button type="button" onClick={handleLogout} className={linkClasses}>
-        Log out
+       {t('Log out')}
       </button>
-      <Link to={DASHBOARD_PATHS[user.role]} onClick={closeMenu} className={`md:ml-2 ${blackButtonClasses}`}>
-        Dashboard
+      <Link to={DASHBOARD_PATHS[user.role]} onClick={closeMenu} className={`md:ms-2 ${blackButtonClasses}`}>
+       {t('Dashboard')}
       </Link>
     </>
   ) : (
     <>
       <NavLink to="/login" onClick={closeMenu} className={linkClasses}>
-        Log in
+       {t('Log in')}
       </NavLink>
-      <Link to="/register" onClick={closeMenu} className={`md:ml-2 ${blackButtonClasses}`}>
-        Sign up
+      <Link to="/register" onClick={closeMenu} className={`md:ms-2 ${blackButtonClasses}`}>
+       {t('Sign up')}
       </Link>
     </>
   )
@@ -67,7 +69,7 @@ function Navbar() {
         'md:grid-cols-[1fr_auto_1fr]',  // Three columns: equal sides, content-sized middle
       ].join(' ')}>
         <Link to="/" className="justify-self-start rounded-lg">
-          <img src={logo} alt="UniStay" className="h-8 w-auto" />
+          <img src={logo} alt={t('UniStay')} className="h-8 w-auto" />
         </Link>
 
         {/* Desktop links */}
@@ -83,6 +85,8 @@ function Navbar() {
           {/* Desktop account links */}
           <div className="hidden items-center gap-1 md:flex">{accountLinks}</div>
 
+          <LanguageSwitch />
+
           {/* The bell stays visible on phones too, next to the menu button */}
           {user && <NotificationBell />}
 
@@ -90,7 +94,7 @@ function Navbar() {
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={isMenuOpen ? t('Close menu') : t('Open menu')}
             aria-expanded={isMenuOpen}
             className="rounded-lg p-2 text-neutral-900 hover:bg-neutral-100 md:hidden"
           >

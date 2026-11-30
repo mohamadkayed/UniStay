@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import { POLICY_FOR_GENDER, ROLES } from '../../utils/constants'
 import { formatPrice } from '../../utils/formatPrice'
+import { t } from '../../utils/i18n'
 
 const buttonClasses = 'shrink-0 rounded-lg bg-black px-4 py-3 text-sm font-semibold text-white hover:bg-neutral-800'
 
@@ -31,14 +32,14 @@ function MobileRequestBar({ rent, monthlyTotal, genderPolicy }) {
       'lg:hidden',           // Hide it
     ].join(' ')}>
       <div>
-        <p className="font-extrabold">{formatPrice(rent)}<span className="text-sm font-normal text-neutral-500"> / month</span></p>
-        <p className="text-xs text-neutral-500">≈ {formatPrice(monthlyTotal)} all-in</p>
+        <p className="font-extrabold">{formatPrice(rent)}<span className="text-sm font-normal text-neutral-500"> {t('/ month')}</span></p>
+        <p className="text-xs text-neutral-500">{t('≈ {0} all-in', [formatPrice(monthlyTotal)])}</p>
       </div>
       {/* The link jumps down to the request form on this page */}
-      {!user && <Link to="/login" state={{ from: location.pathname }} className={buttonClasses}>Log in to contact</Link>}
+      {!user && <Link to="/login" state={{ from: location.pathname }} className={buttonClasses}>{t('Log in to contact')}</Link>}
       {/* A dorm of the other gender jumps to the explanation instead */}
       {user?.role === ROLES.STUDENT && (
-        <a href="#request-form" className={buttonClasses}>{isOtherGender ? 'Why can\'t I ask?' : 'Send request'}</a>
+        <a href="#request-form" className={buttonClasses}>{isOtherGender ? t('Why can\'t I ask?') : t('Send request')}</a>
       )}
     </div>
   )

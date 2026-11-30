@@ -12,6 +12,7 @@ import { getMyListings, getOwnerRequests, getOwnerReviews, getOwnerStats } from 
 import NeedsAttention from './NeedsAttention'
 import RecentInquiries from './RecentInquiries'
 import RecentReviews from './RecentReviews'
+import { t } from '../../utils/i18n'
 
 const ADD_LISTING_PATH = '/owner/listings/new'
 const addButtonClasses = 'inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2'
@@ -35,14 +36,14 @@ function OwnerDashboard() {
   const { data, isLoading, error, refetch } = useFetch(loadDashboard, [])
   const firstName = user.fullName.split(' ')[0]
 
-  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your dashboard" /></div></DashboardLayout>
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading your dashboard')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -55,11 +56,11 @@ function OwnerDashboard() {
 
   const statCards = [
     // "Active" = approved: the listings students can see in search
-    { label: 'Active listings', value: listingsByStatus.approved, Icon: Building2 },
-    { label: 'Pending approval', value: listingsByStatus.pending, Icon: Clock },
-    { label: 'New inquiries', value: newRequests, Icon: MessageSquare },
+    { label: t('Active listings'), value: listingsByStatus.approved, Icon: Building2 },
+    { label: t('Pending approval'), value: listingsByStatus.pending, Icon: Clock },
+    { label: t('New inquiries'), value: newRequests, Icon: MessageSquare },
     // No reviews yet: a dash, not 0, because 0 would look like a terrible rating
-    { label: `Average rating (${reviewCount})`, value: avgRating ?? '–', Icon: Star },
+    { label: t('Average rating ({0})', [reviewCount]), value: avgRating ?? '–', Icon: Star },
   ]
 
   return (
@@ -67,18 +68,18 @@ function OwnerDashboard() {
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome, {firstName}</h1>
-            <p className="mt-2 text-neutral-600">Here is what is happening with your listings.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Welcome, {0}', [firstName])}</h1>
+            <p className="mt-2 text-neutral-600">{t('Here is what is happening with your listings.')}</p>
           </div>
           {listingCount > 0 && (
-            <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />Add new listing</Link>
+            <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />{t('Add new listing')}</Link>
           )}
         </div>
 
         {/* A brand new owner has nothing to count yet, so they only see how to start */}
         {listingCount === 0 ? (
-          <EmptyState title="List your first place" message="Add your dorm or apartment so students near your area can find it. You can save it as a draft and finish later.">
-            <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />Add new listing</Link>
+          <EmptyState title={t('List your first place')} message={t('Add your dorm or apartment so students near your area can find it. You can save it as a draft and finish later.')}>
+            <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />{t('Add new listing')}</Link>
           </EmptyState>
         ) : (
           <>

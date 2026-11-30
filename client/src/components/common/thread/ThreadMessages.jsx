@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import useAuth from '../../../hooks/useAuth'
 import { timeAgo } from '../../../utils/timeAgo'
+import { t } from '../../../utils/i18n'
 
 // Simple bubbles: my messages on the right, the other person's on the left (works for students and owners)
 function ThreadMessages({ messages }) {
@@ -22,7 +23,7 @@ function ThreadMessages({ messages }) {
             <p className={`max-w-[85%] break-words rounded-xl px-4 py-2.5 text-sm sm:max-w-[70%] ${isMine ? 'bg-black text-white' : 'border border-neutral-200 bg-white'}`}>
               {message.text}
             </p>
-            <p className="mt-1 text-xs text-neutral-500">{isMine ? 'You' : message.sender.fullName} · {timeAgo(message.createdAt)}</p>
+            <p className="mt-1 text-xs text-neutral-500">{isMine ? t('You') : message.sender.fullName} · {timeAgo(message.createdAt)}</p>
           </div>
         )
       })}

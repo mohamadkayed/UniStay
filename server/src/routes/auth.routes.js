@@ -28,6 +28,8 @@ const registerRules = [
   // Never 'admin': nobody can make themselves an admin by changing the request
   body('role').isString().isIn(['student', 'owner']).withMessage('Choose student or owner'),
   body('gender').isString().isIn(['male', 'female']).withMessage('Please choose your gender'),
+  // Optional: the mobile app asks students for their campus at sign-up
+  body('university').optional({ values: 'falsy' }).isMongoId().withMessage('Choose your university'),
 ]
 
 const loginRules = [

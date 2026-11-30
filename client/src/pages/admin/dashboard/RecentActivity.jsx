@@ -2,19 +2,20 @@ import { Link } from 'react-router-dom'
 import EmptyState from '../../../components/ui/EmptyState'
 import { timeAgo } from '../../../utils/timeAgo'
 import { describeLog } from '../activity-log/describeLog'
+import { t } from '../../../utils/i18n'
 
 // The latest admin actions (GET /api/admin/logs?limit=8), newest first
 function RecentActivity({ logs }) {
   return (
     <section>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Recent activity</h2>
-        <Link to="/admin/logs" className="text-sm font-semibold text-neutral-600 hover:text-black">View all</Link>
+        <h2 className="text-xl font-bold">{t('Recent activity')}</h2>
+        <Link to="/admin/logs" className="text-sm font-semibold text-neutral-600 hover:text-black">{t('View all')}</Link>
       </div>
 
       {logs.length === 0 ? (
         <div className="mt-4">
-          <EmptyState title="No activity yet" message="When an admin approves, hides or suspends something, it will show up here." />
+          <EmptyState title={t('No activity yet')} message={t('When an admin approves, hides or suspends something, it will show up here.')} />
         </div>
       ) : (
         <ul className="mt-4 divide-y divide-neutral-100 rounded-xl border border-neutral-200 bg-white">

@@ -9,7 +9,8 @@ export async function loadKeyMaps() {
   const [roomTypes, amenities] = await Promise.all([findActiveRoomTypes(), findActiveAmenities()])
   const toMaps = (items) => ({
     idToKey: new Map(items.map((item) => [item._id.toString(), item.key || item.name])),
-    keyToId: new Map(items.map((item) => [item.key, item._id])),
+    // Some rows have no key: their name is the key (the same rule as idToKey above)
+    keyToId: new Map(items.map((item) => [item.key || item.name, item._id])),
   })
   return { roomTypes: toMaps(roomTypes), amenities: toMaps(amenities) }
 }
@@ -29,8 +30,10 @@ export function getMonthlyCosts(listing) {
 }
 
 // A listing from the database → the "dorm" the client expects. adminFeedback and isSeed are internal, so they're left out.
+// proofDocument is the owner's private deed or lease: students (this function feeds the public pages) must never get
+// its file name. The owner and the admin get a safe { name, uploadedAt } version from toOwnerListing instead.
 export function toDorm(listing, keyMaps) {
-  const { adminFeedback, isSeed, nearbyCampuses = [], ...fields } = listing // eslint-disable-line no-unused-vars
+  const { adminFeedback, isSeed, proofDocument, nearbyCampuses = [], ...fields } = listing // eslint-disable-line no-unused-vars
   const extraCosts = getMonthlyCosts(listing)
 
   return {

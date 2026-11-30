@@ -1,5 +1,6 @@
 import { TRANSPORT_MODES } from './constants'
 import { getDistanceKm } from './distance'
+import { t } from './i18n'
 
 export const MAX_DORMS_TO_COMPARE = 3
 export const DEFAULT_TRIPS_PER_WEEK = 10 // 5 days × 2 ways
@@ -23,7 +24,7 @@ export function estimateMonthlyCost(km, mode, tripsPerWeek) {
 export function formatMinutes(minutes) {
   if (minutes < 60) return `${minutes} min`
   const hours = Math.floor(minutes / 60)
-  return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`
+  return minutes % 60 === 0 ? `${hours} h` : t('{0} h {1} min', [hours, minutes % 60])
 }
 
 // The fewest minutes wins. If two are equal, the cheaper one wins.

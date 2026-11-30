@@ -3,6 +3,7 @@ import { STUDY_YEARS } from '../../utils/constants'
 import { formatShortDate } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getInitials } from '../../utils/getInitials'
+import { t } from '../../utils/i18n'
 
 const TOP_TRAITS = 2
 
@@ -47,10 +48,10 @@ function RoommateCard({ roommate, universityName, score, matches }) {
           </h2>
           <p className="text-sm text-neutral-500">{universityName}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">{score}% match</span>
+        <span className="shrink-0 rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">{t('{0}% match', [score])}</span>
       </div>
 
-      <p className="text-sm text-neutral-700">{roommate.major} · {year?.label || `Year ${roommate.year}`}</p>
+      <p className="text-sm text-neutral-700">{roommate.major} · {year?.label || t('Year {0}', [roommate.year])}</p>
 
       {matches.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
@@ -62,11 +63,11 @@ function RoommateCard({ roommate, universityName, score, matches }) {
 
       <dl className="mt-auto grid grid-cols-2 gap-3 border-t border-neutral-100 pt-4 text-sm">
         <div>
-          <dt className="text-xs font-medium text-neutral-500">Budget</dt>
-          <dd className="font-semibold">{formatPrice(budget)} / month</dd>
+          <dt className="text-xs font-medium text-neutral-500">{t('Budget')}</dt>
+          <dd className="font-semibold">{t('{0} / month', [formatPrice(budget)])}</dd>
         </div>
         <div>
-          <dt className="text-xs font-medium text-neutral-500">Move-in date</dt>
+          <dt className="text-xs font-medium text-neutral-500">{t('Move-in date')}</dt>
           <dd className="font-semibold">{formatShortDate(moveInDate)}</dd>
         </div>
       </dl>

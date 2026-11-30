@@ -6,6 +6,7 @@ import Loader from '../../components/ui/Loader'
 import Pagination from '../../components/ui/Pagination'
 import DormCard from '../../components/common/DormCard'
 import useSavedDorms from '../../hooks/useSavedDorms'
+import { t } from '../../utils/i18n'
 
 // The results area: loading, error, empty or the grid of dorms + pagination
 function SearchResults({ result, isLoading, error, onRetry, onClearFilters, onPageChange, universityName }) {
@@ -17,19 +18,19 @@ function SearchResults({ result, isLoading, error, onRetry, onClearFilters, onPa
         <p>{error}</p>
         <Button variant="secondary" onClick={onRetry} className="mt-3">
           <RotateCw size={16} aria-hidden="true" />
-          Try again
+          {t('Try again')}
         </Button>
       </Alert>
     )
   }
 
   // First load: nothing to show yet
-  if (!result) return <div className="py-32"><Loader size={36} label="Loading dorms" /></div>
+  if (!result) return <div className="py-32"><Loader size={36} label={t('Loading dorms')} /></div>
 
   if (result.total === 0 && !isLoading) {
     return (
-      <EmptyState title="No dorms match your filters" message="Try a higher budget, another city or fewer amenities.">
-        <Button variant="secondary" onClick={onClearFilters}>Clear filters</Button>
+      <EmptyState title={t('No dorms match your filters')} message={t('Try a higher budget, another city or fewer amenities.')}>
+        <Button variant="secondary" onClick={onClearFilters}>{t('Clear filters')}</Button>
       </EmptyState>
     )
   }

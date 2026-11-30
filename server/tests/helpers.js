@@ -32,3 +32,11 @@ export async function isInSearch(listingId) {
   }
   return false
 }
+
+// Uploads one file the way the browser does (multipart form, field name "document"). Resolves to { status, body }.
+export async function apiUpload(path, token, bytes, fileName, type, field = 'document') {
+  const form = new FormData()
+  form.append(field, new Blob([bytes], { type }), fileName)
+  const res = await fetch(API_URL + path, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form })
+  return { status: res.status, body: await res.json().catch(() => null) }
+}

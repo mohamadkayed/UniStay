@@ -17,7 +17,8 @@ export function toClientMessage(message, sender) {
 
 // The database calls it an inquiry and keeps messages separately. The client expects one "request"
 // with its dorm and messages. This loads everything at once, instead of one query per request.
-export async function toClientRequests(inquiries) {
+// viewerId is optional: with it every request also gets unreadCount (messages from the other person not read yet)
+export async function toClientRequests(inquiries, viewerId = null) {
   const [listings, messages, keyMaps] = await Promise.all([
     getListingsCollection().find({ _id: { $in: inquiries.map((item) => item.listing) } }).toArray(),
     getMessagesCollection()
@@ -45,8 +46,13 @@ export async function toClientRequests(inquiries) {
       .filter((message) => message.conversation.equals(inquiry._id))
       .map((message) => toClientMessage(message, findUser(message.sender)))
 
+    const unreadCount = viewerId
+      ? messages.filter((message) => message.conversation.equals(inquiry._id) && !message.readAt && !message.sender.equals(viewerId)).length
+      : undefined
+
     requests.push({
       _id: inquiry._id,
+      unreadCount,
       dormId: listing._id,
       status: inquiry.status,
       moveInDate: toDateText(inquiry.moveInDate),
@@ -64,7 +70,7 @@ export async function toClientRequests(inquiries) {
       dorm: {
         ...toDorm(listing, keyMaps),
         // The server decides what leaves it: the phone is never sent before the request is accepted
-        owner: { fullName: owner?.fullName, phone: isAccepted ? owner?.phone || owner?.ownerProfile?.phone : undefined },
+        owner: { _id: inquiry.owner, fullName: owner?.fullName, isVerified: owner?.ownerProfile?.isVerified === true, phone: isAccepted ? owner?.phone || owner?.ownerProfile?.phone : undefined },
       },
       messages: requestMessages,
       lastMessage: requestMessages[requestMessages.length - 1] || null,

@@ -10,6 +10,7 @@ import DashboardLayout from '../../layout/DashboardLayout'
 import { getActivityLog } from '../../services/adminService'
 import LogEntry from './activity-log/LogEntry'
 import LogFilters from './activity-log/LogFilters'
+import { plural, t } from '../../utils/i18n'
 
 // Screen 38: every change an admin made, newest first, 25 per page. Read-only: nothing here can be edited
 // or deleted, so the log stays a true record. The filters live in the URL (?action=&admin=&from=&to=).
@@ -34,20 +35,20 @@ function ActivityLog() {
   }
 
   let content
-  if (isLoading && !data) content = <div className="py-24"><Loader size={32} label="Loading the activity log" /></div>
+  if (isLoading && !data) content = <div className="py-24"><Loader size={32} label={t('Loading the activity log')} /></div>
   else if (error) {
     content = (
       <Alert type="error">
         <p>{error}</p>
-        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
       </Alert>
     )
   } else if (data.logs.length === 0) {
-    content = <EmptyState title="Nothing found" message="No admin action matches these filters." />
+    content = <EmptyState title={t('Nothing found')} message={t('No admin action matches these filters.')} />
   } else {
     content = (
       <>
-        <p className="text-sm text-neutral-500">{data.total} {data.total === 1 ? 'action' : 'actions'} · newest first</p>
+        <p className="text-sm text-neutral-500">{plural(data.total, '1 action', '{0} actions')} {t('· newest first')}</p>
         <ol>{data.logs.map((entry, index) => <LogEntry key={entry._id} entry={entry} isLast={index === data.logs.length - 1} />)}</ol>
         <Pagination currentPage={page} totalPages={data.pages} onPageChange={(newPage) => changeFilters({ page: String(newPage) })} />
       </>
@@ -58,13 +59,13 @@ function ActivityLog() {
     <DashboardLayout>
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Activity log</h1>
-          <p className="mt-2 text-neutral-600">Every change made by an admin: who, what and when. Entries can&apos;t be edited or deleted.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t('Activity log')}</h1>
+          <p className="mt-2 text-neutral-600">{t('Every change made by an admin: who, what and when. Entries can\'t be edited or deleted.')}</p>
         </div>
         {/* key: the date boxes start again from the URL when "Clear" or the URL changes them */}
         <LogFilters key={`${from}-${to}`} action={action} adminId={adminId} from={from} to={to}
           admins={data?.admins || []} onChange={changeFilters} />
-        <section aria-label="Admin actions" className="space-y-4">{content}</section>
+        <section aria-label={t('Admin actions')} className="space-y-4">{content}</section>
       </div>
     </DashboardLayout>
   )

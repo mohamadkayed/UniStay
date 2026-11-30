@@ -12,6 +12,7 @@ import { getRoommate } from '../../services/roommateService'
 import { REPORT_REASONS } from '../../utils/constants'
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import ReportSent from './ReportSent'
+import { t } from '../../utils/i18n'
 
 const MAX_DETAILS_LENGTH = 500
 const OTHER_REASON = 'other' // with this reason the details text is required
@@ -28,8 +29,8 @@ async function loadTargetName(type, id) {
 
 function validate(form) {
   const errors = {}
-  if (!form.reason) errors.reason = 'Choose a reason'
-  if (form.reason === OTHER_REASON && !form.details.trim()) errors.details = 'Tell us what is wrong'
+  if (!form.reason) errors.reason = t('Choose a reason')
+  if (form.reason === OTHER_REASON && !form.details.trim()) errors.details = t('Tell us what is wrong')
   return errors
 }
 
@@ -54,21 +55,21 @@ function Report() {
   if (!reasons || errorStatus === 404 || errorStatus === 400) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <EmptyState title="Nothing to report here" message="This page or person does not exist anymore.">
-          <Link to="/" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Go home</Link>
+        <EmptyState title={t('Nothing to report here')} message={t('This page or person does not exist anymore.')}>
+          <Link to="/" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Go home')}</Link>
         </EmptyState>
       </div>
     )
   }
 
-  if (isLoading) return <div className="py-32"><Loader size={36} label="Loading" /></div>
+  if (isLoading) return <div className="py-32"><Loader size={36} label={t('Loading')} /></div>
 
   if (error) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </div>
     )
@@ -89,7 +90,7 @@ function Report() {
       await createReport({ targetType: type, targetId: id, reason: form.reason, details: form.details.trim() })
       setIsSent(true)
     } catch (requestError) {
-      setErrorMessage(getErrorMessage(requestError, 'Could not send your report. Please try again.'))
+      setErrorMessage(getErrorMessage(requestError, t('Could not send your report. Please try again.')))
     } finally {
       setIsSending(false)
     }
@@ -99,17 +100,17 @@ function Report() {
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="space-y-6 rounded-xl border border-neutral-200 bg-white p-5 sm:p-8">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">What&apos;s wrong?</h1>
-          <p className="mt-2 text-neutral-600">Reports are private. An admin reviews every report.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t('What\'s wrong?')}</h1>
+          <p className="mt-2 text-neutral-600">{t('Reports are private. An admin reviews every report.')}</p>
         </div>
 
         <p className="rounded-lg bg-neutral-50 p-3 text-sm">
-          {type === 'dorm' ? 'Reporting the listing' : 'Reporting the user'} <strong>{targetName}</strong>
+          {type === 'dorm' ? t('Reporting the listing') : t('Reporting the user')} <strong>{targetName}</strong>
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">Reason</legend>
+            <legend className="mb-2 text-sm font-medium">{t('Reason')}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {reasons.map((reason) => (
                 <label key={reason.value} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${form.reason === reason.value ? 'border-black bg-neutral-50 font-semibold' : 'border-neutral-200'}`}>
@@ -124,7 +125,7 @@ function Report() {
 
           <div>
             <label htmlFor="details" className="mb-1.5 block text-sm font-medium">
-              Details {form.reason === OTHER_REASON ? '(required)' : '(optional)'}
+             {t('Details')} {form.reason === OTHER_REASON ? '(required)' : '(optional)'}
             </label>
             <textarea id="details" rows={4} maxLength={MAX_DETAILS_LENGTH} value={form.details} aria-invalid={errors.details ? 'true' : 'false'}
               onChange={(event) => setForm({ ...form, details: event.target.value })}
@@ -138,8 +139,8 @@ function Report() {
           {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
           <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-200 pt-5">
-            <Link to={backPath} className="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100">Cancel</Link>
-            <Button type="submit" isLoading={isSending}>{isSending ? 'Sending...' : 'Submit report'}</Button>
+            <Link to={backPath} className="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100">{t('Cancel')}</Link>
+            <Button type="submit" isLoading={isSending}>{isSending ? t('Sending...') : t('Submit report')}</Button>
           </div>
         </form>
       </div>

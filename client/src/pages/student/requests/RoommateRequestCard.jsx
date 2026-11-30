@@ -7,6 +7,7 @@ import { cancelRoommateRequest, respondToRoommateRequest } from '../../../servic
 import { ROOMMATE_REQUEST_STATUSES } from '../../../utils/constants'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { formatShortDate } from '../../../utils/formatDate'
+import { t } from '../../../utils/i18n'
 
 function RoommateRequestCard({ request, isReceived }) {
   // The answer from the server replaces the request, because an accepted one also has the phone numbers
@@ -25,7 +26,7 @@ function RoommateRequestCard({ request, isReceived }) {
     try {
       setCurrentRequest(await respondToRoommateRequest(currentRequest._id, answer))
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not send your answer. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not send your answer. Please try again.')))
     } finally {
       setAnsweringWith('')
     }
@@ -38,7 +39,7 @@ function RoommateRequestCard({ request, isReceived }) {
     try {
       setCurrentRequest(await cancelRoommateRequest(currentRequest._id))
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not cancel the request. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not cancel the request. Please try again.')))
     } finally {
       setIsCancelling(false)
     }
@@ -60,13 +61,13 @@ function RoommateRequestCard({ request, isReceived }) {
 
       {isReceived && currentRequest.status === 'pending' && (
         <div className="flex gap-2">
-          <Button isLoading={answeringWith === 'accepted'} disabled={Boolean(answeringWith)} onClick={() => handleAnswer('accepted')}>Accept</Button>
-          <Button variant="secondary" isLoading={answeringWith === 'declined'} disabled={Boolean(answeringWith)} onClick={() => handleAnswer('declined')}>Decline</Button>
+          <Button isLoading={answeringWith === 'accepted'} disabled={Boolean(answeringWith)} onClick={() => handleAnswer('accepted')}>{t('Accept')}</Button>
+          <Button variant="secondary" isLoading={answeringWith === 'declined'} disabled={Boolean(answeringWith)} onClick={() => handleAnswer('declined')}>{t('Decline')}</Button>
         </div>
       )}
 
       {!isReceived && currentRequest.status === 'pending' && (
-        <Button variant="secondary" isLoading={isCancelling} disabled={isCancelling} onClick={handleCancel}>Cancel request</Button>
+        <Button variant="secondary" isLoading={isCancelling} disabled={isCancelling} onClick={handleCancel}>{t('Cancel request')}</Button>
       )}
 
       {currentRequest.status === 'accepted' && (
@@ -77,7 +78,7 @@ function RoommateRequestCard({ request, isReceived }) {
           </li>
           <li className="flex items-center gap-2">
             <Phone size={15} aria-hidden="true" />
-            <span>You: <span className="font-semibold">{me.phone}</span></span>
+            <span>{t('You:')} <span className="font-semibold">{me.phone}</span></span>
           </li>
         </ul>
       )}

@@ -11,6 +11,7 @@ import { getNotifications, markAllAsRead, markAsRead } from '../../services/noti
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import { isToday } from '../../utils/timeAgo'
 import NotificationItem from './NotificationItem'
+import { t } from '../../utils/i18n'
 
 function Notifications() {
   const navigate = useNavigate()
@@ -24,14 +25,14 @@ function Notifications() {
   const [isMarkingAll, setIsMarkingAll] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
-  if (isLoading) return <div className="py-32"><Loader size={36} label="Loading notifications" /></div>
+  if (isLoading) return <div className="py-32"><Loader size={36} label={t('Loading notifications')} /></div>
 
   if (error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </div>
     )
@@ -43,8 +44,8 @@ function Notifications() {
   const visible = data.notifications.filter((notification) => activeTab === 'all' || !isRead(notification))
   // The list is shown in two groups
   const groups = [
-    { title: 'Today', items: visible.filter((notification) => isToday(notification.createdAt)) },
-    { title: 'Earlier', items: visible.filter((notification) => !isToday(notification.createdAt)) },
+    { title: t('Today'), items: visible.filter((notification) => isToday(notification.createdAt)) },
+    { title: t('Earlier'), items: visible.filter((notification) => !isToday(notification.createdAt)) },
   ]
 
   // Click on a notification: mark it as read, then go to the page it points to
@@ -69,29 +70,29 @@ function Notifications() {
       setIsAllRead(true)
       setUnreadCount(0)
     } catch (markError) {
-      setErrorMessage(getErrorMessage(markError, 'Could not mark all as read. Please try again.'))
+      setErrorMessage(getErrorMessage(markError, t('Could not mark all as read. Please try again.')))
     } finally {
       setIsMarkingAll(false)
     }
   }
 
   const tabs = [
-    { value: 'all', label: 'All', count: data.notifications.length },
-    { value: 'unread', label: 'Unread', count: unreadTotal },
+    { value: 'all', label: t('All'), count: data.notifications.length },
+    { value: 'unread', label: t('Unread'), count: unreadTotal },
   ]
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Notifications</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Notifications')}</h1>
           <p className="mt-2 text-neutral-600">
-            {unreadTotal > 0 ? <>You have <strong className="text-black">{unreadTotal} unread</strong> updates</> : 'No unread updates'}
+            {unreadTotal > 0 ? <>{t('You have')} <strong className="text-black">{t('{0} unread', [unreadTotal])}</strong> {t('updates')}</> : t('No unread updates')}
           </p>
         </div>
         <Button variant="secondary" onClick={handleMarkAll} isLoading={isMarkingAll} disabled={unreadTotal === 0} className="self-start sm:self-auto">
           {!isMarkingAll && <CheckCheck size={18} aria-hidden="true" />}
-          Mark all as read
+         {t('Mark all as read')}
         </Button>
       </div>
 
@@ -116,7 +117,7 @@ function Notifications() {
 
       {visible.length === 0 ? (
         <div className="mt-8">
-          <EmptyState title="You're all caught up" message="New replies and updates about your homes will show up here." />
+          <EmptyState title={t('You\'re all caught up')} message={t('New replies and updates about your homes will show up here.')} />
         </div>
       ) : (
         groups.filter((group) => group.items.length > 0).map((group) => (

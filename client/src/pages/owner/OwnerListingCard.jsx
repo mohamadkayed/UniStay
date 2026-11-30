@@ -5,20 +5,21 @@ import { LISTING_STATUSES, STALE_AFTER_DAYS } from '../../utils/constants'
 import { formatDaysAgo, getDaysAgo } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { photoUrl } from '../../utils/photoUrl'
+import { plural, t } from '../../utils/i18n'
 
 const linkClasses = 'inline-flex items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-900 hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-black'
 
 // What the owner can do depends on the status. "delete" is a button (it opens a confirm window); the rest are links.
 function getActions(listing) {
   const base = `/owner/listings/${listing._id}`
-  const edit = { label: 'Edit', to: `${base}/edit` }
-  const preview = { label: 'Preview', to: `${base}/preview` }
-  const remove = { label: 'Delete', isDelete: true }
+  const edit = { label: t('Edit'), to: `${base}/edit` }
+  const preview = { label: t('Preview'), to: `${base}/preview` }
+  const remove = { label: t('Delete'), isDelete: true }
 
   if (listing.status === 'draft') return [edit, preview, remove]
   if (listing.status === 'pending') return [preview]
-  if (listing.status === 'approved') return [edit, { label: 'Confirm availability', to: `/owner/availability?listing=${listing._id}` }, { label: 'View public page', to: `/dorms/${listing._id}` }]
-  if (listing.status === 'rejected') return [{ label: 'View feedback', to: `${base}/feedback` }, edit, remove]
+  if (listing.status === 'approved') return [edit, { label: t('Confirm availability'), to: `/owner/availability?listing=${listing._id}` }, { label: t('View public page'), to: `/dorms/${listing._id}` }]
+  if (listing.status === 'rejected') return [{ label: t('View feedback'), to: `${base}/feedback` }, edit, remove]
   return []
 }
 
@@ -42,31 +43,31 @@ function OwnerListingCard({ listing, onDelete }) {
           <div className="flex flex-wrap gap-2">
             <Badge variant={status?.badge}>{status?.label || listing.status}</Badge>
             {/* Available or full only matters for a listing students can see */}
-            {isApproved && <Badge variant={listing.isAvailable ? 'success' : 'neutral'}>{listing.isAvailable ? 'Available' : 'Full'}</Badge>}
-            {listing.isHidden && <Badge variant="danger">Hidden by admin</Badge>}
+            {isApproved && <Badge variant={listing.isAvailable ? 'success' : 'neutral'}>{listing.isAvailable ? t('Available') : t('Full')}</Badge>}
+            {listing.isHidden && <Badge variant="danger">{t('Hidden by admin')}</Badge>}
           </div>
         </div>
 
         {/* Students can't find it until an admin shows it again, so the owner must know why */}
         {listing.isHidden && listing.hiddenReason && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Hidden from search: {listing.hiddenReason}</p>
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{t('Hidden from search: {0}', [listing.hiddenReason])}</p>
         )}
 
         <p className="text-sm">
-          {listing.rent !== undefined ? <><span className="text-lg font-extrabold">{formatPrice(listing.rent)}</span> / month</> : <span className="text-neutral-500">No rent yet</span>}
+          {listing.rent !== undefined ? <><span className="text-lg font-extrabold">{formatPrice(listing.rent)}</span> {t('/ month')}</> : <span className="text-neutral-500">{t('No rent yet')}</span>}
         </p>
 
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-neutral-600">
-          <li className="flex items-center gap-1.5"><MessageSquare size={15} aria-hidden="true" />{listing.requestCount} {listing.requestCount === 1 ? 'inquiry' : 'inquiries'}</li>
+          <li className="flex items-center gap-1.5"><MessageSquare size={15} aria-hidden="true" />{plural(listing.requestCount, '1 inquiry', '{0} inquiries')}</li>
           <li className="flex items-center gap-1.5">
             <Star size={15} aria-hidden="true" />
-            {listing.avgRating ? `${listing.avgRating} (${listing.reviewCount})` : 'No reviews yet'}
+            {listing.avgRating ? `${listing.avgRating} (${listing.reviewCount})` : t('No reviews yet')}
           </li>
           {isApproved && (
             // Out of date: bold, so the owner notices it
             <li className={`flex items-center gap-1.5 ${isStale ? 'font-semibold text-black' : ''}`}>
               <CalendarCheck size={15} aria-hidden="true" />
-              {listing.lastConfirmedAt ? `Confirmed ${formatDaysAgo(listing.lastConfirmedAt)}` : 'Never confirmed'}
+              {listing.lastConfirmedAt ? t('Confirmed {0}', [formatDaysAgo(listing.lastConfirmedAt)]) : t('Never confirmed')}
             </li>
           )}
         </ul>

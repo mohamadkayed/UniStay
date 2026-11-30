@@ -1,10 +1,11 @@
 import { GENDERS } from '../../utils/constants'
+import { t } from '../../utils/i18n'
 
 // Two big radio buttons (male / female). The real radio input is hidden; the label looks like a button.
 function GenderPicker({ gender, onChange, error }) {
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-medium text-neutral-900">Gender</legend>
+      <legend className="mb-1.5 text-sm font-medium text-neutral-900">{t('Gender')}</legend>
       <div className="grid grid-cols-2 gap-2">
         {GENDERS.map((option) => {
           const isSelected = gender === option.value

@@ -6,6 +6,7 @@ import { verifyEmail } from '../../services/authService'
 import CenteredAuthLayout from './CenteredAuthLayout'
 import ResendEmail from './ResendEmail'
 import VerifySteps from './VerifySteps'
+import { t } from '../../utils/i18n'
 
 // Big round icon at the top of the card
 function StatusIcon({ Icon }) {
@@ -45,27 +46,27 @@ function VerifyEmail() {
       <CenteredAuthLayout>
         <StatusIcon Icon={Mail} />
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Check your inbox</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Check your inbox')}</h1>
           <p className="mt-3 text-neutral-600">
-            We sent a verification link to
+           {t('We sent a verification link to')}
             <br />
-            <strong className="font-semibold text-black">{email || 'your email address'}</strong>
+            <strong className="font-semibold text-black">{email || t('your email address')}</strong>
           </p>
         </div>
 
         <VerifySteps currentStep={2} />
 
-        <p className="w-full rounded-lg bg-neutral-50 px-4 py-3 text-left text-sm text-neutral-700">
-          <strong className="text-black">Waiting for verification.</strong> Click the link in the email, then log in.
+        <p className="w-full rounded-lg bg-neutral-50 px-4 py-3 text-start text-sm text-neutral-700">
+          <strong className="text-black">{t('Waiting for verification.')}</strong> {t('Click the link in the email, then log in.')}
         </p>
 
         <ResendEmail email={email} />
         <Link to="/register" className="text-sm font-medium hover:underline">
-          Use a different email
+         {t('Use a different email')}
         </Link>
 
         <p className="w-full border-t border-neutral-100 pt-5 text-sm text-neutral-500">
-          Didn&apos;t get it? Check your spam or promotions folder. You can resend once every 60 seconds.
+         {t('Didn\'t get it? Check your spam or promotions folder. You can resend once every 60 seconds.')}
         </p>
       </CenteredAuthLayout>
     )
@@ -76,8 +77,8 @@ function VerifyEmail() {
     <CenteredAuthLayout>
       {status === 'loading' && (
         <div className="py-10">
-          <Loader size={36} label="Verifying your email" />
-          <p className="mt-4 text-neutral-600">Verifying your email...</p>
+          <Loader size={36} label={t('Verifying your email')} />
+          <p className="mt-4 text-neutral-600">{t('Verifying your email...')}</p>
         </div>
       )}
 
@@ -85,8 +86,8 @@ function VerifyEmail() {
         <>
           <StatusIcon Icon={CircleCheck} />
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Email verified</h1>
-            <p className="mt-3 text-neutral-600">Your account is ready. You can log in now.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Email verified')}</h1>
+            <p className="mt-3 text-neutral-600">{t('Your account is ready. You can log in now.')}</p>
           </div>
           <VerifySteps currentStep={3} />
           <Link
@@ -107,8 +108,8 @@ function VerifyEmail() {
               'hover:bg-neutral-800',  // On hover: dark gray background
             ].join(' ')}
           >
-            Go to login
-            <ArrowRight size={18} aria-hidden="true" />
+           {t('Go to login')}
+            <ArrowRight size={18} aria-hidden="true" className="rtl:-scale-x-100" />
           </Link>
         </>
       )}
@@ -117,8 +118,8 @@ function VerifyEmail() {
         <>
           <StatusIcon Icon={TriangleAlert} />
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Link invalid or expired</h1>
-            <p className="mt-3 text-neutral-600">This link doesn&apos;t work anymore. Enter your email and we&apos;ll send you a new one.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Link invalid or expired')}</h1>
+            <p className="mt-3 text-neutral-600">{t('This link doesn\'t work anymore. Enter your email and we\'ll send you a new one.')}</p>
           </div>
           <ResendEmail />
         </>

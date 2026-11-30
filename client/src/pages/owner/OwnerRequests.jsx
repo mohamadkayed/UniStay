@@ -18,6 +18,7 @@ import { REQUEST_STATUSES } from '../../utils/constants'
 import AnswerRequest from './requests/AnswerRequest'
 import OwnerRequestListItem from './requests/OwnerRequestListItem'
 import StudentSummary from './requests/StudentSummary'
+import { t } from '../../utils/i18n'
 
 const ALL = 'all'
 
@@ -35,18 +36,18 @@ function OwnerRequests() {
     [statusFilter, listingFilter, page],
   )
 
-  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your inquiries" /></div></DashboardLayout>
+  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading your inquiries')} /></div></DashboardLayout>
   if (error) {
     return (
       <DashboardLayout>
-        <Alert type="error"><p>{error}</p><Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button></Alert>
+        <Alert type="error"><p>{error}</p><Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button></Alert>
       </DashboardLayout>
     )
   }
 
   const { requests, counts, listings, pages } = data
   const tabs = [
-    { value: ALL, label: 'All', count: counts.all },
+    { value: ALL, label: t('All'), count: counts.all },
     ...REQUEST_STATUSES.map((status) => ({ value: status.value, label: status.label, count: counts[status.value] })),
   ]
   // A new filter starts at page 1
@@ -58,22 +59,22 @@ function OwnerRequests() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className={`space-y-4 ${requestId ? 'hidden lg:block' : ''}`}>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Inquiries</h1>
-            <p className="mt-2 text-neutral-600">{counts.pending > 0 ? `${counts.pending} waiting for your answer.` : 'Questions from students about your listings.'}</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Inquiries')}</h1>
+            <p className="mt-2 text-neutral-600">{counts.pending > 0 ? t('{0} waiting for your answer.', [counts.pending]) : t('Questions from students about your listings.')}</p>
           </div>
-          <Tabs label="Request status" tabs={tabs} activeTab={statusFilter} onChange={changeStatus} />
+          <Tabs label={t('Request status')} tabs={tabs} activeTab={statusFilter} onChange={changeStatus} />
         </div>
 
         {counts.all === 0 && listingFilter === ALL ? (
-          <EmptyState title="No inquiries yet" message="When a student asks about one of your listings, it will show up here." />
+          <EmptyState title={t('No inquiries yet')} message={t('When a student asks about one of your listings, it will show up here.')} />
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-            <section aria-label="Inquiries" className={`min-w-0 space-y-3 ${requestId ? 'hidden lg:block' : ''}`}>
-              <Select id="listingFilter" label="Listing" placeholder={null}
-                options={[{ value: ALL, label: 'All listings' }, ...listings.map((listing) => ({ value: listing._id, label: listing.title }))]}
+            <section aria-label={t('Inquiries')} className={`min-w-0 space-y-3 ${requestId ? 'hidden lg:block' : ''}`}>
+              <Select id="listingFilter" label={t('Listing')} placeholder={null}
+                options={[{ value: ALL, label: t('All listings') }, ...listings.map((listing) => ({ value: listing._id, label: listing.title }))]}
                 value={listingFilter} onChange={changeListing} />
               {requests.length === 0 ? (
-                <EmptyState title="Nothing here" message="No inquiries match these filters." />
+                <EmptyState title={t('Nothing here')} message={t('No inquiries match these filters.')} />
               ) : (
                 <ul className="space-y-3">
                   {requests.map((request) => <OwnerRequestListItem key={request._id} request={request} ownerId={user._id} isOpen={request._id === requestId} />)}
@@ -90,12 +91,12 @@ function OwnerRequests() {
                 listPath="/owner/requests"
                 onChange={refetch}
                 renderDetails={(request) => <StudentSummary student={request.student} moveInDate={request.moveInDate} />}
-                renderAccepted={(request) => <PhoneBar label={`${request.student.fullName}'s phone`} phone={request.student.phone} />}
+                renderAccepted={(request) => <PhoneBar label={t('{0}\'s phone', [request.student.fullName])} phone={request.student.phone} />}
                 renderActions={(request, onUpdate) => request.status === 'pending' && <AnswerRequest request={request} onAnswered={onUpdate} />}
               />
             ) : (
               <div className="hidden lg:block">
-                <EmptyState title="Choose a conversation" message="Select an inquiry on the left to read it and answer." />
+                <EmptyState title={t('Choose a conversation')} message={t('Select an inquiry on the left to read it and answer.')} />
               </div>
             )}
           </div>

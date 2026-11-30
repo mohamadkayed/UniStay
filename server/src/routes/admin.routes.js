@@ -28,6 +28,7 @@ router.get('/listings/pending', pageRules, validate, adminController.getPendingL
 router.get('/listings/stale', pageRules, validate, adminController.getStaleListings)
 router.post('/listings/remind', remindRules, validate, adminController.remindOwners)
 router.get('/listings/:id', idRule, validate, adminController.getListing)
+router.get('/listings/:id/proof', idRule, validate, adminController.getListingProof)
 router.patch('/listings/:id/review', listingReviewRules, validate, adminController.reviewListing)
 router.patch('/listings/:id/visibility', visibilityRules, validate, adminController.changeListingVisibility)
 

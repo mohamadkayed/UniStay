@@ -1,3 +1,5 @@
+import { LANGUAGE } from './i18n'
+
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
 export const MAP_ID = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID' // pins need a Map ID
 
@@ -15,8 +17,9 @@ export function loadGoogleMaps() {
       window.initUniStayMaps = () => resolve(window.google.maps)
 
       const script = document.createElement('script')
-      // libraries=marker gives the pins (AdvancedMarkerElement); loading=async is what Google recommends
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=marker&loading=async&callback=initUniStayMaps`
+      // libraries=marker gives the pins (AdvancedMarkerElement); loading=async is what Google recommends.
+      // language: the map buttons and place names in the language the user chose
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=marker&loading=async&language=${LANGUAGE}&callback=initUniStayMaps`
       script.async = true
       script.onerror = () => {
         loadingPromise = null // let the next map try again (e.g. the internet came back)

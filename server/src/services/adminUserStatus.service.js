@@ -33,7 +33,7 @@ async function tellUser(user, isSuspended, reason) {
     ? `An admin suspended your UniStay account. Reason: ${reason}`
     : 'An admin reactivated your UniStay account. You can log in and use it again.'
   await notifySafely(user._id, 'system', title, message, '/')
-  await sendEmail({ to: user.email, subject: `UniStay: ${title.toLowerCase()}`, text: `Hi ${user.fullName},\n\n${message}` })
+  await sendEmail({ to: user.email, subject: `UniStay: ${title}`, text: `Hi ${user.fullName},\n\n${message}` })
 }
 
 // status: 'suspended' (reason required, checked in the route rules) or 'active'.

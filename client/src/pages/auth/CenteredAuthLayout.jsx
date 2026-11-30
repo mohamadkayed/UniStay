@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
+import LanguageSwitch from '../../components/common/LanguageSwitch'
 import logo from '../../assets/logo/unistay-logo-black.svg'
+import { t } from '../../utils/i18n'
 
 // Logo at the top, one white card in the middle, small footer.
 // headerAction: optional content on the right of the header (e.g. a "Log in" link)
@@ -21,9 +23,12 @@ function CenteredAuthLayout({ children, headerAction, isCentered = true }) {
         'sm:px-6',          // From 640px wide: space inside, left and right: 1.5rem
       ].join(' ')}>
         <Link to="/" className="inline-block rounded-lg">
-          <img src={logo} alt="UniStay home" className="h-8 w-auto" />
+          <img src={logo} alt={t('UniStay home')} className="h-8 w-auto" />
         </Link>
-        {headerAction}
+        <div className="flex flex-wrap items-center gap-3">
+          <LanguageSwitch />
+          {headerAction}
+        </div>
       </header>
 
       <main className="flex flex-1 justify-center px-4 pb-16 pt-4">
@@ -36,7 +41,7 @@ function CenteredAuthLayout({ children, headerAction, isCentered = true }) {
         </div>
       </main>
 
-      <footer className="pb-8 text-center text-sm text-neutral-500">© {new Date().getFullYear()} UniStay · Lebanon</footer>
+      <footer className="pb-8 text-center text-sm text-neutral-500">{t('© {0} UniStay · Lebanon', [new Date().getFullYear()])}</footer>
     </div>
   )
 }

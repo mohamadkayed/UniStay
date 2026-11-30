@@ -1,4 +1,5 @@
 import { Check, Minus } from 'lucide-react'
+import { t } from '../../utils/i18n'
 
 // The two lists come from calculateMatchScore in utils/matchScore.js
 function MatchLists({ matches, differences }) {
@@ -16,9 +17,9 @@ function MatchLists({ matches, differences }) {
     ].join(' ')}>
       {/* Left: what we share. Right: where we differ. Each shows a message if its list is empty. */}
       <div>
-        <h2 className="text-xl font-bold">You both…</h2>
+        <h2 className="text-xl font-bold">{t('You both…')}</h2>
         {matches.length === 0 ? (
-          <p className="mt-3 text-sm text-neutral-500">Nothing in common yet.</p>
+          <p className="mt-3 text-sm text-neutral-500">{t('Nothing in common yet.')}</p>
         ) : (
           <ul className="mt-3 space-y-2 text-sm">
             {matches.map((match) => (
@@ -29,9 +30,9 @@ function MatchLists({ matches, differences }) {
       </div>
 
       <div>
-        <h2 className="text-xl font-bold">Differences</h2>
+        <h2 className="text-xl font-bold">{t('Differences')}</h2>
         {differences.length === 0 ? (
-          <p className="mt-3 text-sm text-neutral-500">No differences found.</p>
+          <p className="mt-3 text-sm text-neutral-500">{t('No differences found.')}</p>
         ) : (
           <ul className="mt-3 space-y-2 text-sm text-neutral-700">
             {differences.map((difference) => (

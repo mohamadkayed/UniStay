@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '../utils/getErrorMessage'
+import { t } from '../utils/i18n'
 
 // Runs a GET function from services/ and gives back { data, isLoading, error, errorStatus, refetch }.
 // It runs again whenever something in `dependencies` changes (e.g. the search filters).
@@ -23,7 +24,7 @@ function useFetch(fetchData, dependencies = []) {
           setResult({
             requestKey,
             data: null,
-            error: getErrorMessage(error, 'Something went wrong. Please try again.'),
+            error: getErrorMessage(error, t('Something went wrong. Please try again.')),
             // e.g. 404, so a page can show "not found" instead of a general error
             errorStatus: error.response?.status || null,
           })

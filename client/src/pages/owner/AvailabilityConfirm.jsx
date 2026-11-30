@@ -11,6 +11,7 @@ import DashboardLayout from '../../layout/DashboardLayout'
 import { confirmAvailability, getMyListings } from '../../services/ownerService'
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import AvailabilityRow from './availability/AvailabilityRow'
+import { t } from '../../utils/i18n'
 
 // What the server has now, in the shape the row edits. Older listings may not have availableRooms yet.
 function getSavedChoice(listing) {
@@ -20,8 +21,8 @@ function getSavedChoice(listing) {
 // Text from the input → a whole number, or an error message
 function checkRooms(choice, listing) {
   const rooms = Number(choice.availableRooms)
-  if (choice.availableRooms.trim() === '' || !Number.isInteger(rooms) || rooms < 0) return 'Enter 0 or more'
-  if (listing.capacity && rooms > listing.capacity) return `At most ${listing.capacity}`
+  if (choice.availableRooms.trim() === '' || !Number.isInteger(rooms) || rooms < 0) return t('Enter 0 or more')
+  if (listing.capacity && rooms > listing.capacity) return t('At most {0}', [listing.capacity])
   return ''
 }
 
@@ -38,11 +39,11 @@ function AvailabilityConfirm() {
   const [savingIds, setSavingIds] = useState([])
   const [message, setMessage] = useState(null) // { type, text }
 
-  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your listings" /></div></DashboardLayout>
+  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading your listings')} /></div></DashboardLayout>
   if (error) {
     return (
       <DashboardLayout>
-        <Alert type="error"><p>{error}</p><Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button></Alert>
+        <Alert type="error"><p>{error}</p><Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button></Alert>
       </DashboardLayout>
     )
   }
@@ -73,7 +74,7 @@ function AvailabilityConfirm() {
       try {
         return { id: listing._id, saved: await confirmAvailability(listing._id, choice.isAvailable, Number(choice.availableRooms)) }
       } catch (confirmError) {
-        return { id: listing._id, error: getErrorMessage(confirmError, 'Could not confirm') }
+        return { id: listing._id, error: getErrorMessage(confirmError, t('Could not confirm')) }
       }
     }))
     setSavingIds([])
@@ -92,13 +93,13 @@ function AvailabilityConfirm() {
   }
 
   const handleConfirmOne = async (listing) => {
-    if (await confirmListings([listing])) setMessage({ type: 'success', text: `"${listing.title}" is confirmed. Students see it was checked today.` })
+    if (await confirmListings([listing])) setMessage({ type: 'success', text: t('"{0}" is confirmed. Students see it was checked today.', [listing.title]) })
   }
 
   const handleConfirmAll = async () => {
     const count = await confirmListings(unchangedListings)
-    if (count) setMessage({ type: 'success', text: `${count} ${count === 1 ? 'listing was' : 'listings were'} confirmed as they are.` })
-    if (count < unchangedListings.length) setMessage({ type: 'error', text: 'Some listings could not be confirmed. See the messages below.' })
+    if (count) setMessage({ type: 'success', text: count === 1 ? t('1 listing was confirmed as it is.') : t('{0} listings were confirmed as they are.', [count]) })
+    if (count < unchangedListings.length) setMessage({ type: 'error', text: t('Some listings could not be confirmed. See the messages below.') })
   }
 
   return (
@@ -106,12 +107,12 @@ function AvailabilityConfirm() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Confirm availability</h1>
-            <p className="mt-2 text-neutral-600">Students trust listings that were checked recently. Confirm yours at least once a month.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Confirm availability')}</h1>
+            <p className="mt-2 text-neutral-600">{t('Students trust listings that were checked recently. Confirm yours at least once a month.')}</p>
           </div>
           {listings.length > 0 && (
             <Button onClick={handleConfirmAll} disabled={unchangedListings.length === 0 || savingIds.length > 0}>
-              <CheckCheck size={16} aria-hidden="true" />Confirm all unchanged on this page ({unchangedListings.length})
+              <CheckCheck size={16} aria-hidden="true" />{t('Confirm all unchanged on this page ({0})', [unchangedListings.length])}
             </Button>
           )}
         </div>
@@ -119,8 +120,8 @@ function AvailabilityConfirm() {
         {message && <Alert type={message.type}>{message.text}</Alert>}
 
         {listings.length === 0 ? (
-          <EmptyState title="No live listings" message="Only approved listings need their availability confirmed.">
-            <Link to="/owner/listings" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Go to my listings</Link>
+          <EmptyState title={t('No live listings')} message={t('Only approved listings need their availability confirmed.')}>
+            <Link to="/owner/listings" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Go to my listings')}</Link>
           </EmptyState>
         ) : (
           <ul className="space-y-3">

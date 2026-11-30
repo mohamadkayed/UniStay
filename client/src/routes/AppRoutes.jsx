@@ -15,10 +15,7 @@ import DormDetails from '../pages/dorms/DormDetails'
 import SearchDorms from '../pages/dorms/SearchDorms'
 import NotFoundPage from '../pages/notFound/NotFoundPage'
 import { ROLES } from '../utils/constants'
-import { ADMIN_PAGES } from '../layout/sidebarLinks'
-
-// Admin pages that have their real screen (the others still show a placeholder)
-const BUILT_ADMIN_PAGES = ['/admin/users', '/admin/verifications', '/admin/moderation', '/admin/stale', '/admin/reports', '/admin/reviews', '/admin/platform-data', '/admin/logs']
+import { t } from '../utils/i18n'
 
 // Code splitting: the pages below are only downloaded the first time someone opens them.
 // So a visitor or a student never downloads the owner pages.
@@ -33,7 +30,6 @@ const Profile = lazy(() => import('../pages/student/Profile'))
 const Recommendations = lazy(() => import('../pages/student/Recommendations'))
 const SavedDorms = lazy(() => import('../pages/student/SavedDorms'))
 const StudentDashboard = lazy(() => import('../pages/student/StudentDashboard'))
-const DashboardPlaceholder = lazy(() => import('../pages/dashboard/DashboardPlaceholder'))
 const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
 const UsersTable = lazy(() => import('../pages/admin/UsersTable'))
 const OwnerVerification = lazy(() => import('../pages/admin/OwnerVerification'))
@@ -62,7 +58,7 @@ const CommuteComparison = lazy(() => import('../pages/dorms/CommuteComparison'))
 function AppRoutes() {
   return (
     // Suspense shows the spinner while a lazy page is being downloaded
-    <Suspense fallback={<div className="py-32"><Loader size={36} label="Loading page" /></div>}>
+    <Suspense fallback={<div className="py-32"><Loader size={36} label={t('Loading page')} /></div>}>
     <Routes>
       {/* Auth screens have their own full-page layout (no navbar) */}
       <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
@@ -113,11 +109,6 @@ function AppRoutes() {
       <Route path="/admin/reviews" element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]}><ReviewModeration /></ProtectedRoute>} />
       <Route path="/admin/platform-data" element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]}><PlatformData /></ProtectedRoute>} />
       <Route path="/admin/logs" element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]}><ActivityLog /></ProtectedRoute>} />
-      {/* The admin screens not built yet get a placeholder each (the list lives in layout/sidebarLinks.js) */}
-      {ADMIN_PAGES.filter((page) => !BUILT_ADMIN_PAGES.includes(page.path)).map((page) => (
-        <Route key={page.path} path={page.path}
-          element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]}><DashboardPlaceholder title={page.title} message="This screen is coming soon." /></ProtectedRoute>} />
-      ))}
 
       {/* Pages with the navbar and footer. They are drawn inside MainLayout's <Outlet />. */}
       <Route element={<MainLayout />}>

@@ -7,8 +7,9 @@ import Select from '../../components/ui/Select'
 import useFetch from '../../hooks/useFetch'
 import { getUniversities } from '../../services/universityService'
 import heroImage from '../../assets/images/hero-living-room.jpg'
+import { t } from '../../utils/i18n'
 
-const trustPoints = ['Verified listings', 'Transparent costs', 'Student reviews']
+const trustPoints = [t('Verified listings'), t('Transparent costs'), t('Student reviews')]
 
 function HeroSection() {
   const navigate = useNavigate()
@@ -21,7 +22,7 @@ function HeroSection() {
     event.preventDefault()
 
     if (maxRent !== '' && Number(maxRent) <= 0) {
-      setRentError('Rent must be more than 0')
+      setRentError(t('Rent must be more than 0'))
       return
     }
     setRentError('')
@@ -63,17 +64,17 @@ function HeroSection() {
           'text-neutral-600',    // Medium-dark gray text
         ].join(' ')}>
           <span className="h-2 w-2 rounded-full bg-neutral-300" />
-          Smart student housing for Lebanon
+         {t('Smart student housing for Lebanon')}
         </span>
   
         <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
-          Find your place.
+         {t('Find your place.')}
           <br />
-          <span className="text-neutral-500">Feel at home.</span>
+          <span className="text-neutral-500">{t('Feel at home.')}</span>
         </h1>
   
         <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg">
-          Verified student homes near your university, with every monthly cost shown upfront. No surprises.
+         {t('Verified student homes near your university, with every monthly cost shown upfront. No surprises.')}
         </p>
   
         <form
@@ -96,25 +97,25 @@ function HeroSection() {
         >
           <Select
             id="university"
-            label="University"
-            placeholder="Any university"
+            label={t('University')}
+            placeholder={t('Any university')}
             options={(universities || []).map((item) => ({ value: item._id, label: item.name }))}
             value={university}
             onChange={(event) => setUniversity(event.target.value)}
           />
           <Input
             id="maxRent"
-            label="Max rent ($ / month)"
+            label={t('Max rent ($ / month)')}
             type="number"
             min="1"
-            placeholder="e.g. 500"
+            placeholder={t('e.g. 500')}
             value={maxRent}
             onChange={(event) => setMaxRent(event.target.value)}
             error={rentError}
           />
           <Button type="submit" className="sm:mt-7">
             <Search size={18} aria-hidden="true" />
-            Search
+           {t('Search')}
           </Button>
         </form>
   
@@ -131,7 +132,7 @@ function HeroSection() {
       <div className="rounded-2xl border border-neutral-200 bg-white p-3">
         <img
           src={heroImage}
-          alt="Bright furnished student living room"
+          alt={t('Bright furnished student living room')}
           className="h-64 w-full rounded-xl object-cover sm:h-96 lg:h-[520px]"
         />
       </div>

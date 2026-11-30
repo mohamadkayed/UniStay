@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom'
 import { Calculator, Search, Users } from 'lucide-react'
+import { t } from '../../utils/i18n'
 
 const actions = [
-  { label: 'Search dorms', to: '/search', Icon: Search },
-  { label: 'Cost calculator', to: '/calculator', Icon: Calculator },
-  { label: 'Find a roommate', to: '/roommates', Icon: Users },
+  { label: t('Search dorms'), to: '/search', Icon: Search },
+  { label: t('Cost calculator'), to: '/calculator', Icon: Calculator },
+  { label: t('Find a roommate'), to: '/roommates', Icon: Users },
 ]
 
 function QuickActions() {
   return (
     <section>
-      <h2 className="text-xl font-bold">Quick actions</h2>
+      <h2 className="text-xl font-bold">{t('Quick actions')}</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {actions.map((action) => (
           <Link

@@ -1,6 +1,7 @@
 import { Bell, CalendarClock, CircleCheck, CircleX, House, Inbox, MessageSquare, Star, TrendingDown, Users } from 'lucide-react'
 import { NOTIFICATION_TYPES } from '../../utils/constants'
 import { timeAgo } from '../../utils/timeAgo'
+import { t } from '../../utils/i18n'
 
 const typeIcons = {
   [NOTIFICATION_TYPES.INQUIRY_REPLY]: MessageSquare,
@@ -24,7 +25,7 @@ function NotificationItem({ notification, isRead, onOpen }) {
       <button
         type="button"
         onClick={() => onOpen(notification)}
-        className={`flex w-full items-start gap-4 rounded-xl border p-4 text-left transition-colors sm:p-5 ${
+        className={`flex w-full items-start gap-4 rounded-xl border p-4 text-start transition-colors sm:p-5 ${
           isRead ? 'border-neutral-200 bg-white hover:bg-neutral-50' : 'border-neutral-300 bg-neutral-100 hover:bg-neutral-200/70'
         }`}
       >
@@ -52,7 +53,7 @@ function NotificationItem({ notification, isRead, onOpen }) {
             </span>
           </span>
           <span className="mt-1 block text-sm text-neutral-600">{notification.message}</span>
-          {!isRead && <span className="sr-only">(unread)</span>}
+          {!isRead && <span className="sr-only">{t('(unread)')}</span>}
         </span>
       </button>
     </li>

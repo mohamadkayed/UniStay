@@ -9,15 +9,16 @@ import { GENDERS, STUDY_YEARS } from '../../../utils/constants'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getInitials } from '../../../utils/getInitials'
 import { isValidLebanesePhone } from '../../../utils/validators'
+import { t } from '../../../utils/i18n'
 
 function validate(form) {
   const errors = {}
-  if (form.fullName.trim().length < 3) errors.fullName = 'Enter your full name'
-  if (!isValidLebanesePhone(form.phone)) errors.phone = 'Enter an 8-digit Lebanese number'
-  if (!form.university) errors.university = 'Choose your university'
-  if (!form.major.trim()) errors.major = 'Enter your major'
-  if (!form.year) errors.year = 'Choose your year'
-  if (!form.gender) errors.gender = 'Choose your gender'
+  if (form.fullName.trim().length < 3) errors.fullName = t('Enter your full name')
+  if (!isValidLebanesePhone(form.phone)) errors.phone = t('Enter an 8-digit Lebanese number')
+  if (!form.university) errors.university = t('Choose your university')
+  if (!form.major.trim()) errors.major = t('Enter your major')
+  if (!form.year) errors.year = t('Choose your year')
+  if (!form.gender) errors.gender = t('Choose your gender')
   return errors
 }
 
@@ -60,9 +61,9 @@ function PersonalInfo({ profile, universities }) {
       await updateProfile(changes)
       // The sidebar shows the name from AuthContext, so it must change there too
       updateUser(changes)
-      setSuccessMessage('Your personal info was saved.')
+      setSuccessMessage(t('Your personal info was saved.'))
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not save your personal info. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not save your personal info. Please try again.')))
     } finally {
       setIsLoading(false)
     }
@@ -92,23 +93,23 @@ function PersonalInfo({ profile, universities }) {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input id="fullName" name="fullName" label="Full name" autoComplete="name"
+        <Input id="fullName" name="fullName" label={t('Full name')} autoComplete="name"
           value={form.fullName} onChange={handleChange} error={errors.fullName} />
-        <Input id="email" label="Email" type="email" value={profile.email || ''} readOnly />
-        <Input id="phone" name="phone" label="Phone" type="tel" prefix="+961" autoComplete="tel-national"
+        <Input id="email" label={t('Email')} type="email" value={profile.email || ''} readOnly />
+        <Input id="phone" name="phone" label={t('Phone')} type="tel" prefix="+961" autoComplete="tel-national"
           value={form.phone} onChange={handleChange} error={errors.phone} />
-        <Select id="gender" name="gender" label="Gender" options={GENDERS}
+        <Select id="gender" name="gender" label={t('Gender')} options={GENDERS}
           value={form.gender} onChange={handleChange} error={errors.gender} />
-        <Select id="university" name="university" label="University" className="sm:col-span-2"
+        <Select id="university" name="university" label={t('University')} className="sm:col-span-2"
           options={universities.map((item) => ({ value: item._id, label: item.name }))}
           value={form.university} onChange={handleChange} error={errors.university} />
-        <Input id="major" name="major" label="Major"
+        <Input id="major" name="major" label={t('Major')}
           value={form.major} onChange={handleChange} error={errors.major} />
-        <Select id="year" name="year" label="Year of study" options={STUDY_YEARS}
+        <Select id="year" name="year" label={t('Year of study')} options={STUDY_YEARS}
           value={form.year} onChange={handleChange} error={errors.year} />
       </div>
 
-      <Button type="submit" isLoading={isLoading}>{isLoading ? 'Saving...' : 'Save personal info'}</Button>
+      <Button type="submit" isLoading={isLoading}>{isLoading ? t('Saving...') : t('Save personal info')}</Button>
     </form>
   )
 }

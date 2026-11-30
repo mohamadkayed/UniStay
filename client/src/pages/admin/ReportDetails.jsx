@@ -12,8 +12,9 @@ import { REPORT_ACTIONS, REPORT_REASON_LABELS, REPORT_STATUSES } from '../../uti
 import { formatDaysAgo, formatShortDate } from '../../utils/formatDate'
 import ReportDecisionForm from './reports/ReportDecisionForm'
 import ReportTarget from './reports/ReportTarget'
+import { t } from '../../utils/i18n'
 
-const backLink = <Link to="/admin/reports" className="text-sm font-semibold text-neutral-600 hover:text-black">← Reports</Link>
+const backLink = <Link to="/admin/reports" className="text-sm font-semibold text-neutral-600 hover:text-black">{t('← Reports')}</Link>
 
 // /admin/reports/:id: the report, what was reported, and the decision (or the decision already taken)
 function ReportDetails() {
@@ -23,20 +24,22 @@ function ReportDetails() {
 
   const handleDone = (result) => {
     refreshAdminBadges() // fewer open reports in the sidebar badge
-    const verb = result.status === 'resolved' ? 'resolved' : 'dismissed'
-    const count = result.reportsClosed === 1 ? 'The report was' : `${result.reportsClosed} reports were`
-    navigate('/admin/reports', { state: { successMessage: `${count} ${verb}, and the reporters were told.` } })
+    const count = result.reportsClosed
+    let successMessage
+    if (result.status === 'resolved') successMessage = count === 1 ? t('The report was resolved, and the reporters were told.') : t('{0} reports were resolved, and the reporters were told.', [count])
+    else successMessage = count === 1 ? t('The report was dismissed, and the reporters were told.') : t('{0} reports were dismissed, and the reporters were told.', [count])
+    navigate('/admin/reports', { state: { successMessage } })
   }
 
-  if (isLoading && !report) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading the report" /></div></DashboardLayout>
+  if (isLoading && !report) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading the report')} /></div></DashboardLayout>
   if (error) {
     return (
       <DashboardLayout>
         <div className="space-y-4">
           {backLink}
           <Alert type="error">
-            <p>{errorStatus === 404 ? 'This report does not exist.' : error}</p>
-            {errorStatus !== 404 && <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>}
+            <p>{errorStatus === 404 ? t('This report does not exist.') : error}</p>
+            {errorStatus !== 404 && <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>}
           </Alert>
         </div>
       </DashboardLayout>
@@ -54,18 +57,18 @@ function ReportDetails() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-extrabold tracking-tight">{REPORT_REASON_LABELS[report.reason] || report.reason}</h1>
           <Badge variant={status?.badge}>{status?.label || report.status}</Badge>
-          {report.priority === 'high' && <Badge variant="danger">High priority</Badge>}
+          {report.priority === 'high' && <Badge variant="danger">{t('High priority')}</Badge>}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
           <div className="min-w-0 space-y-6">
             <section className="rounded-xl border border-neutral-200 bg-white p-5">
               <p className="text-sm text-neutral-500">
-                Reported by <span className="font-semibold text-neutral-900">{report.reporter.fullName}</span> on {formatShortDate(report.createdAt)} ({formatDaysAgo(report.createdAt)})
+               {t('Reported by')} <span className="font-semibold text-neutral-900">{report.reporter.fullName}</span> {t('on {0} ({1})', [formatShortDate(report.createdAt), formatDaysAgo(report.createdAt)])}
               </p>
-              <p className="mt-3 whitespace-pre-line">{report.details || <span className="text-neutral-500">No details written.</span>}</p>
+              <p className="mt-3 whitespace-pre-line">{report.details || <span className="text-neutral-500">{t('No details written.')}</span>}</p>
               {report.otherReports > 0 && (
-                <p className="mt-4 text-sm font-semibold">This {report.targetType === 'listing' ? 'dorm' : report.targetType} was reported {report.otherReports + 1} times in total.</p>
+                <p className="mt-4 text-sm font-semibold">{t('This {0} was reported {1} times in total.', [t(report.targetType === 'listing' ? 'dorm' : report.targetType), report.otherReports + 1])}</p>
               )}
             </section>
             <ReportTarget report={report} />
@@ -76,8 +79,8 @@ function ReportDetails() {
               <ReportDecisionForm key={report._id} report={report} onDone={handleDone} />
             ) : (
               <section className="space-y-2 rounded-xl border border-neutral-200 bg-white p-5 text-sm">
-                <h2 className="font-bold">Decision</h2>
-                <p>Action: <span className="font-semibold">{REPORT_ACTIONS.find((item) => item.value === resolution?.action)?.label || 'No action'}</span></p>
+                <h2 className="font-bold">{t('Decision')}</h2>
+                <p>{t('Action:')} <span className="font-semibold">{REPORT_ACTIONS.find((item) => item.value === resolution?.action)?.label || t('No action')}</span></p>
                 {resolution?.note && <p className="whitespace-pre-line text-neutral-700">“{resolution.note}”</p>}
                 {resolution?.resolvedAt && <p className="text-neutral-500">{formatShortDate(resolution.resolvedAt)}</p>}
               </section>

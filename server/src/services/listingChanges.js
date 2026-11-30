@@ -33,6 +33,9 @@ export async function buildChanges(body, listing = {}) {
     if (body[field] !== undefined) changes[field] = body[field]
   })
 
+  if (body.availableFrom) changes.availableFrom = new Date(`${body.availableFrom}T00:00:00.000Z`)
+  if (body.bathroom !== undefined) changes.bathroom = body.bathroom
+
   // Rebuilt item by item, so extra keys inside a cost are not saved
   if (body.extraCosts !== undefined) changes.extraCosts = body.extraCosts.map(({ name, amount, frequency }) => ({ name, amount, frequency }))
 

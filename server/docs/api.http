@@ -490,7 +490,20 @@ Content-Type: application/json
   "description": "A quiet single room. The rent includes the generator, water and Wi-Fi; electricity is paid separately."
 }
 
-### Submit for review: 400 lists what is missing
+### Proof of ownership: the deed or lease of THIS listing (pdf/jpg/png, 5 MB). Only while draft or rejected.
+### In VS Code REST Client, "< ./file.pdf" sends a file from the docs folder.
+POST {{baseUrl}}/owner/listings/{{listingId}}/proof
+Authorization: Bearer {{ownerToken}}
+Content-Type: multipart/form-data; boundary=proofBoundary
+
+--proofBoundary
+Content-Disposition: form-data; name="document"; filename="deed.pdf"
+Content-Type: application/pdf
+
+< ./sample-deed.pdf
+--proofBoundary--
+
+### Submit for review: 400 lists what is missing (the proof is required)
 POST {{baseUrl}}/owner/listings/{{listingId}}/submit
 Authorization: Bearer {{ownerToken}}
 
@@ -599,6 +612,10 @@ Authorization: Bearer {{adminToken}}
 
 ### One listing with its feedback history
 GET {{baseUrl}}/admin/listings/{{listingId}}
+Authorization: Bearer {{adminToken}}
+
+### The owner's private proof of this listing (opens the file itself; 404 for an older listing without one)
+GET {{baseUrl}}/admin/listings/{{listingId}}/proof
 Authorization: Bearer {{adminToken}}
 
 ### Reject: message required. Answer: { status, nextListingId }

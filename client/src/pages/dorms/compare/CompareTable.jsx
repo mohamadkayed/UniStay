@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { photoUrl } from '../../../utils/photoUrl'
+import { t } from '../../../utils/i18n'
 
 // The first column is the same in the header and the body. bg-white hides the cells that scroll under it.
-const FIRST_COLUMN_CLASSES = 'sticky left-0 z-10 w-32 bg-white px-3 sm:w-48 sm:px-4'
+const FIRST_COLUMN_CLASSES = 'sticky start-0 z-10 w-32 bg-white px-3 sm:w-48 sm:px-4'
 
 // overflow-x-auto makes this box scroll sideways on phones, so the page itself never does.
 // border-separate is needed because a sticky cell loses its border with the default border-collapse.
 function CompareTable({ dorms, rows, onRemove }) {
   return (
     <section className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-      <table className="w-full min-w-[620px] table-fixed border-separate border-spacing-0 text-left text-sm">
-        <caption className="sr-only">Side-by-side comparison of the chosen dorms</caption>
+      <table className="w-full min-w-[620px] table-fixed border-separate border-spacing-0 text-start text-sm">
+        <caption className="sr-only">{t('Side-by-side comparison of the chosen dorms')}</caption>
         <thead>
           <tr>
             <td className={FIRST_COLUMN_CLASSES} />
@@ -19,10 +20,10 @@ function CompareTable({ dorms, rows, onRemove }) {
               <th key={dorm._id} scope="col" className="p-3 align-top">
                 <div className="relative">
                   <img src={photoUrl(dorm.photos?.[0]?.url)} alt="" className="h-28 w-full rounded-lg object-cover" />
-                  <button type="button" onClick={() => onRemove(dorm._id)} aria-label={`Remove ${dorm.title} from comparison`}
+                  <button type="button" onClick={() => onRemove(dorm._id)} aria-label={t('Remove {0} from comparison', [dorm.title])}
                     className={[
                       'absolute',              // Place it freely inside its parent
-                      'right-2',               // Distance from the right: 0.5rem
+                      'end-2',               // Distance from the right: 0.5rem
                       'top-2',                 // Distance from the top: 0.5rem
                       'flex',                  // Flexbox layout
                       'h-9',                   // Height: 2.25rem
@@ -37,7 +38,7 @@ function CompareTable({ dorms, rows, onRemove }) {
                   </button>
                 </div>
                 <Link to={`/dorms/${dorm._id}`} className="mt-2 block rounded font-bold hover:underline">{dorm.title}</Link>
-                <p className="font-normal text-neutral-500">{dorm.location.city}</p>
+                <p className="font-normal text-neutral-500">{t(dorm.location.city)}</p>
               </th>
             ))}
           </tr>
@@ -50,7 +51,7 @@ function CompareTable({ dorms, rows, onRemove }) {
                 <td key={dorms[index]._id} className="border-t border-neutral-200 p-1.5">
                   <div className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 ${cell.isBest ? 'bg-neutral-100 font-bold' : ''}`}>
                     <span>{cell.text}</span>
-                    {cell.isBest && <span className="rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white">Best</span>}
+                    {cell.isBest && <span className="rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white">{t('Best')}</span>}
                   </div>
                 </td>
               ))}

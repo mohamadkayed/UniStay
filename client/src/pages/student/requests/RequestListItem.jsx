@@ -4,6 +4,7 @@ import useAuth from '../../../hooks/useAuth'
 import { REQUEST_STATUSES } from '../../../utils/constants'
 import { timeAgo } from '../../../utils/timeAgo'
 import { photoUrl } from '../../../utils/photoUrl'
+import { t } from '../../../utils/i18n'
 
 function RequestListItem({ request, isOpen }) {
   const { user } = useAuth()
@@ -24,7 +25,7 @@ function RequestListItem({ request, isOpen }) {
             <p className="truncate text-sm font-bold">{request.dorm.title}</p>
             <p className="shrink-0 text-xs text-neutral-500">{timeAgo(request.lastMessageAt)}</p>
           </div>
-          {lastMessage && <p className="mt-0.5 truncate text-sm text-neutral-600">{isMine ? 'You: ' : ''}{lastMessage.text}</p>}
+          {lastMessage && <p className="mt-0.5 truncate text-sm text-neutral-600">{isMine ? t('You: ') : ''}{lastMessage.text}</p>}
           <div className="mt-1.5"><Badge variant={status?.badge}>{status?.label || request.status}</Badge></div>
         </div>
       </Link>

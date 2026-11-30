@@ -6,6 +6,7 @@ import Textarea from '../../../components/ui/Textarea'
 import { resolveReport } from '../../../services/adminService'
 import { REPORT_ACTIONS } from '../../../utils/constants'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
+import { t } from '../../../utils/i18n'
 
 const NOTE_MIN = 5 // the same limits as the server (admin.rules.js)
 const NOTE_MAX = 500
@@ -27,7 +28,7 @@ function ReportDecisionForm({ report, onDone }) {
     setErrorMessage('')
     const chosenAction = status === 'dismissed' ? 'none' : action
     if (chosenAction !== 'none' && note.trim().length < NOTE_MIN) {
-      setNoteError(`Write what they will read (at least ${NOTE_MIN} characters)`)
+      setNoteError(t('Write what they will read (at least {0} characters)', [NOTE_MIN]))
       return
     }
     setNoteError('')
@@ -35,23 +36,25 @@ function ReportDecisionForm({ report, onDone }) {
     try {
       onDone(await resolveReport(report._id, { status, action: chosenAction, note: note.trim() }))
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not save the decision. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not save the decision. Please try again.')))
       setSending('')
     }
   }
 
   return (
     <section className="space-y-4 rounded-xl border-2 border-black bg-white p-5">
-      <h2 className="font-bold">Your decision</h2>
+      <h2 className="font-bold">{t('Your decision')}</h2>
       {errorMessage && <Alert type="error">{errorMessage}</Alert>}
       {report.openOtherReports > 0 && (
         <Alert type="info">
-          {report.openOtherReports} other open {report.openOtherReports === 1 ? 'report' : 'reports'} on this {report.targetType === 'listing' ? 'dorm' : report.targetType} will get the same decision.
+          {report.openOtherReports === 1
+            ? t('1 other open report on this {0} will get the same decision.', [t(report.targetType === 'listing' ? 'dorm' : report.targetType)])
+            : t('{0} other open reports on this {1} will get the same decision.', [report.openOtherReports, t(report.targetType === 'listing' ? 'dorm' : report.targetType)])}
         </Alert>
       )}
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Action</legend>
+        <legend className="mb-2 text-sm font-medium">{t('Action')}</legend>
         <div className="space-y-2">
           {actions.map((item) => (
             <label key={item.value} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm ${action === item.value ? 'border-black bg-neutral-50' : 'border-neutral-200'}`}>
@@ -66,19 +69,19 @@ function ReportDecisionForm({ report, onDone }) {
         </div>
       </fieldset>
 
-      <Textarea id="reportNote" label={isNoteRequired ? 'Note (they will read it)' : 'Note (optional, only admins see it)'} rows={3}
+      <Textarea id="reportNote" label={isNoteRequired ? t('Note (they will read it)') : t('Note (optional, only admins see it)')} rows={3}
         maxLength={NOTE_MAX} value={note} onChange={(event) => setNote(event.target.value)} error={noteError}
-        hint={isNoteRequired ? 'Say clearly what was wrong.' : 'Why you closed it, for the activity log.'} />
+        hint={isNoteRequired ? t('Say clearly what was wrong.') : t('Why you closed it, for the activity log.')} />
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={() => sendDecision('dismissed')} isLoading={sending === 'dismissed'} disabled={Boolean(sending)}>
-          {sending !== 'dismissed' && <X size={16} aria-hidden="true" />}Dismiss
+          {sending !== 'dismissed' && <X size={16} aria-hidden="true" />}{t('Dismiss')}
         </Button>
         <Button onClick={() => sendDecision('resolved')} isLoading={sending === 'resolved'} disabled={Boolean(sending)}>
-          {sending !== 'resolved' && <Check size={16} aria-hidden="true" />}Resolve
+          {sending !== 'resolved' && <Check size={16} aria-hidden="true" />}{t('Resolve')}
         </Button>
       </div>
-      <p className="text-xs text-neutral-500">Dismiss = no problem found (no action runs). The reporters are told the report was reviewed.</p>
+      <p className="text-xs text-neutral-500">{t('Dismiss = no problem found (no action runs). The reporters are told the report was reviewed.')}</p>
     </section>
   )
 }

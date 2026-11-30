@@ -7,6 +7,7 @@ import Select from '../../../components/ui/Select'
 import { updatePreferences } from '../../../services/userService'
 import { AMENITIES, CITIES, ROOM_TYPES, TRANSPORT_MODES } from '../../../utils/constants'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
+import { t } from '../../../utils/i18n'
 
 // preferences can be missing for a new student
 function HousingPreferences({ preferences = {} }) {
@@ -28,17 +29,17 @@ function HousingPreferences({ preferences = {} }) {
     setErrorMessage('')
 
     const formErrors = {}
-    if (Number(form.maxBudget) <= 0) formErrors.maxBudget = 'Enter a budget above 0'
-    if (!form.transportMode) formErrors.transportMode = 'Choose how you get to campus'
+    if (Number(form.maxBudget) <= 0) formErrors.maxBudget = t('Enter a budget above 0')
+    if (!form.transportMode) formErrors.transportMode = t('Choose how you get to campus')
     setErrors(formErrors)
     if (Object.keys(formErrors).length > 0) return
 
     setIsLoading(true)
     try {
       await updatePreferences({ ...form, maxBudget: Number(form.maxBudget) })
-      setSuccessMessage('Your housing preferences were saved.')
+      setSuccessMessage(t('Your housing preferences were saved.'))
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not save your preferences. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not save your preferences. Please try again.')))
     } finally {
       setIsLoading(false)
     }
@@ -50,20 +51,20 @@ function HousingPreferences({ preferences = {} }) {
       {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input id="maxBudget" label="Max budget ($ / month)" type="number" min="1" placeholder="e.g. 500"
+        <Input id="maxBudget" label={t('Max budget ($ / month)')} type="number" min="1" placeholder={t('e.g. 500')}
           value={form.maxBudget} onChange={(event) => setForm({ ...form, maxBudget: event.target.value })} error={errors.maxBudget} />
-        <Select id="transportMode" label="Transport mode" options={TRANSPORT_MODES}
+        <Select id="transportMode" label={t('Transport mode')} options={TRANSPORT_MODES}
           value={form.transportMode} onChange={(event) => setForm({ ...form, transportMode: event.target.value })} error={errors.transportMode} />
       </div>
 
-      <CheckboxGroup label="Room types" options={ROOM_TYPES} selected={form.roomTypes}
+      <CheckboxGroup label={t('Room types')} options={ROOM_TYPES} selected={form.roomTypes}
         onChange={(roomTypes) => setForm({ ...form, roomTypes })} />
-      <CheckboxGroup label="Preferred cities" options={CITIES} selected={form.cities}
+      <CheckboxGroup label={t('Preferred cities')} options={CITIES} selected={form.cities}
         onChange={(cities) => setForm({ ...form, cities })} />
-      <CheckboxGroup label="Must-have amenities" options={AMENITIES} selected={form.amenities}
+      <CheckboxGroup label={t('Must-have amenities')} options={AMENITIES} selected={form.amenities}
         onChange={(amenities) => setForm({ ...form, amenities })} />
 
-      <Button type="submit" isLoading={isLoading}>{isLoading ? 'Saving...' : 'Save preferences'}</Button>
+      <Button type="submit" isLoading={isLoading}>{isLoading ? t('Saving...') : t('Save preferences')}</Button>
     </form>
   )
 }

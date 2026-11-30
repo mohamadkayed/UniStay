@@ -65,7 +65,7 @@ export async function saveReply(ownerId, reviewId, text, isEdit) {
   const now = new Date()
   const ownerReply = { text, createdAt: review.ownerReply?.createdAt || now, updatedAt: now }
   await reviews.updateOne({ _id: review._id }, { $set: { ownerReply, updatedAt: now } })
-  if (!isEdit) await notifySafely(review.student, 'review_reply', 'The owner replied to your review', text, `/dorms/${listing._id}`)
+  if (!isEdit) await notifySafely(review.student, 'review_reply', 'The owner replied to your review', text, `/dorms/${listing._id}`, listing._id)
 
   const student = await getUsersCollection().findOne({ _id: review.student }, { projection: { fullName: 1 } })
   return { ...toClientReview({ ...review, ownerReply }, student), listing: { _id: listing._id, title: listing.title } }

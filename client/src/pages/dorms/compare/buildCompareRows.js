@@ -3,6 +3,7 @@ import { AMENITIES, GENDER_POLICIES, ROOM_TYPES } from '../../../utils/constants
 import { getDistanceKm } from '../../../utils/distance'
 import { formatDaysAgo } from '../../../utils/formatDate'
 import { formatPrice } from '../../../utils/formatPrice'
+import { plural, t } from '../../../utils/i18n'
 
 const NO_VALUE = '–'
 const HAS_AMENITY = '✓'
@@ -47,22 +48,22 @@ function getExtraCostAmount(dorm, name) {
 }
 
 function getAvailabilityText(dorm) {
-  const confirmed = `Confirmed ${formatDaysAgo(dorm.lastConfirmedAt)}`
-  return dorm.availability === 'full' ? `Full · ${confirmed}` : confirmed
+  const confirmed = t('Confirmed {0}', [formatDaysAgo(dorm.lastConfirmedAt)])
+  return dorm.availability === 'full' ? t('Full · {0}', [confirmed]) : confirmed
 }
 
 // Returns the table rows: [{ label, cells: [{ text, isBest }] }], with one cell per dorm
 export function buildCompareRows(dorms, university) {
   const rows = [
-    makeCostRow('Rent', dorms.map((dorm) => dorm.rent)),
-    ...getExtraCostNames(dorms).map((name) => makeCostRow(name, dorms.map((dorm) => getExtraCostAmount(dorm, name)))),
-    makeCostRow('True monthly total', dorms.map((dorm) => calculateMonthlyTotal({ rent: dorm.rent, costs: dorm.extraCosts }))),
-    makeCostRow('Deposit', dorms.map((dorm) => dorm.deposit)),
+    makeCostRow(t('Rent'), dorms.map((dorm) => dorm.rent)),
+    ...getExtraCostNames(dorms).map((name) => makeCostRow(t(name), dorms.map((dorm) => getExtraCostAmount(dorm, name)))),
+    makeCostRow(t('True monthly total'), dorms.map((dorm) => calculateMonthlyTotal({ rent: dorm.rent, costs: dorm.extraCosts }))),
+    makeCostRow(t('Deposit'), dorms.map((dorm) => dorm.deposit)),
   ]
 
   if (university) {
     rows.push(makeNumberRow(
-      `Distance to ${university.shortName || university.name}`,
+      t('Distance to {0}', [university.shortName || university.name]),
       dorms.map((dorm) => getDistanceKm(university, dorm.location)),
       (km) => `${km} km`,
       Math.min,
@@ -70,12 +71,12 @@ export function buildCompareRows(dorms, university) {
   }
 
   rows.push(
-    makeTextRow('Room type', dorms.map((dorm) => getLabel(ROOM_TYPES, dorm.roomType))),
-    makeTextRow('Gender', dorms.map((dorm) => getLabel(GENDER_POLICIES, dorm.genderPolicy))),
-    makeTextRow('Capacity', dorms.map((dorm) => `${dorm.capacity} ${dorm.capacity === 1 ? 'student' : 'students'}`)),
+    makeTextRow(t('Room type'), dorms.map((dorm) => getLabel(ROOM_TYPES, dorm.roomType))),
+    makeTextRow(t('Gender'), dorms.map((dorm) => getLabel(GENDER_POLICIES, dorm.genderPolicy))),
+    makeTextRow(t('Capacity'), dorms.map((dorm) => plural(dorm.capacity, '1 student', '{0} students'))),
     ...AMENITIES.map((amenity) => makeTextRow(amenity.label, dorms.map((dorm) => (dorm.amenities.includes(amenity.value) ? HAS_AMENITY : NO_VALUE)))),
-    makeNumberRow('Average rating', dorms.map((dorm) => dorm.ratingAvg ?? null), (rating) => `★ ${rating}`, Math.max),
-    makeTextRow('Availability', dorms.map(getAvailabilityText)),
+    makeNumberRow(t('Average rating'), dorms.map((dorm) => dorm.ratingAvg ?? null), (rating) => `★ ${rating}`, Math.max),
+    makeTextRow(t('Availability'), dorms.map(getAvailabilityText)),
   )
 
   return rows

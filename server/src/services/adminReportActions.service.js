@@ -26,8 +26,8 @@ function responsibleUserId(report) {
 // listings hidden, email + user_suspended log).
 async function runAction(admin, report, action, note) {
   if (action === 'warn') {
-    const about = report.targetType === 'listing' ? ` about "${report.target.name}"` : ''
-    await notifySafely(responsibleUserId(report), 'system', `Warning from the UniStay team${about}`, note, '/notifications')
+    const title = report.targetType === 'listing' ? `Warning from the UniStay team about "${report.target.name}"` : 'Warning from the UniStay team'
+    await notifySafely(responsibleUserId(report), 'system', title, note, '/notifications')
   }
   if (action === 'hide_listing') await setListingVisibility(admin, String(report.target._id), { isHidden: true, reason: note })
   if (action === 'suspend_user') await setUserStatus(admin, String(responsibleUserId(report)), { status: 'suspended', reason: note })

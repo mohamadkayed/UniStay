@@ -1,3 +1,4 @@
+import { t } from './i18n'
 export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
@@ -19,8 +20,8 @@ export function getPasswordChecks(password) {
 // Returns an error message, or an empty string if the password is fine
 export function getPasswordError(password) {
   const checks = getPasswordChecks(password)
-  if (!checks.hasMinLength) return 'Password must be at least 8 characters'
-  if (!checks.hasLetter) return 'Password must contain at least one letter'
-  if (!checks.hasNumber) return 'Password must contain at least one number'
+  if (!checks.hasMinLength) return t('Password must be at least 8 characters')
+  if (!checks.hasLetter) return t('Password must contain at least one letter')
+  if (!checks.hasNumber) return t('Password must contain at least one number')
   return ''
 }

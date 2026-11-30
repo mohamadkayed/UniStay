@@ -4,12 +4,13 @@ import Tabs from '../../components/ui/Tabs'
 import DashboardLayout from '../../layout/DashboardLayout'
 import DormRequests from './requests/DormRequests'
 import RoommateRequests from './requests/RoommateRequests'
+import { t } from '../../utils/i18n'
 
 const DORM_TAB = 'dorm'
 const ROOMMATE_TAB = 'roommate'
 const tabs = [
-  { value: DORM_TAB, label: 'Dorm requests' },
-  { value: ROOMMATE_TAB, label: 'Roommate requests' },
+  { value: DORM_TAB, label: t('Dorm requests') },
+  { value: ROOMMATE_TAB, label: t('Roommate requests') },
 ]
 
 function MyRequests() {
@@ -25,10 +26,10 @@ function MyRequests() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className={`space-y-6 ${isThreadOpen ? 'hidden lg:block' : ''}`}>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Inquiries</h1>
-            <p className="mt-2 text-neutral-600">Questions you&apos;ve sent to property owners and their replies.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Inquiries')}</h1>
+            <p className="mt-2 text-neutral-600">{t('Questions you\'ve sent to property owners and their replies.')}</p>
           </div>
-          <Tabs label="Request types" tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+          <Tabs label={t('Request types')} tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
         </div>
 
         {activeTab === DORM_TAB ? <DormRequests requestId={requestId} /> : <RoommateRequests />}

@@ -1,5 +1,6 @@
 import { env } from '../config/env.js'
 import { AppError } from '../utils/AppError.js'
+import { buildErrorBody } from '../utils/response.js'
 
 const DUPLICATE_KEY_CODE = 11000
 const DOCUMENT_VALIDATION_CODE = 121
@@ -25,10 +26,9 @@ export function errorHandler(error, req, res, next) { // eslint-disable-line no-
   const { status, message } = getStatusAndMessage(error)
   if (status >= 500) console.error(error)
 
-  const body = { message }
-  if (error.errors) body.errors = error.errors
   // Only our own codes: MongoDB and Node errors also have a "code" that the client shouldn't see
-  if (error instanceof AppError && error.code) body.code = error.code
+  const code = error instanceof AppError ? error.code : undefined
+  const body = buildErrorBody(message, error.errors, code)
   // The stack trace (file names and lines) is never sent: it helps attackers, not users.
   // 500 errors are already printed in the server console above, where the developer reads them.
   res.status(status).json(body)

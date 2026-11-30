@@ -16,6 +16,8 @@ const SORTS = {
   price_asc: { rent: 1, _id: 1 },
   price_desc: { rent: -1, _id: 1 },
   newest: { lastConfirmedAt: -1, _id: 1 },
+  total_asc: { totalMonthlyCost: 1, _id: 1 },
+  rating: { ratingAvg: -1, _id: 1 },
 }
 
 // Returns the MongoDB filter, or null when a key doesn't exist, which means nothing can match
@@ -26,6 +28,12 @@ function buildFilter(query, campusId, keyMaps) {
   if (query.showFull !== 'true') filter.availability = 'available'
 
   if (campusId) filter['nearbyCampuses.campus'] = campusId
+  // Only dorms within this distance of the chosen university (the distance is saved per campus)
+  if (campusId && query.maxDistanceKm) {
+    delete filter['nearbyCampuses.campus']
+    filter.nearbyCampuses = { $elemMatch: { campus: campusId, distanceKm: { $lte: Number(query.maxDistanceKm) } } }
+  }
+  if (query.maxTotal) filter.totalMonthlyCost = { $lte: Number(query.maxTotal) }
   if (query.city) filter['location.city'] = query.city
   if (query.gender) filter.genderPolicy = query.gender
 
@@ -59,7 +67,7 @@ function addDistance(listing, campus) {
 export async function searchDorms(query) {
   const page = Number(query.page) || 1
   const limit = Math.min(Number(query.limit) || DEFAULT_LIMIT, MAX_LIMIT)
-  const emptyResult = { dorms: [], total: 0, page, pages: 1 }
+  const emptyResult = { dorms: [], total: 0, page, pages: 1, limit, totalPages: 1 }
 
   const keyMaps = await loadKeyMaps()
   const campusId = query.university ? toObjectId(query.university) : null
@@ -92,6 +100,8 @@ export async function searchDorms(query) {
     total,
     page,
     pages: Math.max(1, Math.ceil(total / limit)),
+    limit,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
   }
 }
 
@@ -108,7 +118,10 @@ export async function getDormDetails(id) {
     ...toDorm(listing, keyMaps),
     ratingAvg: ratings.average,
     ratings,
+    // Distance to every nearby campus: the mobile Commute section shows one tile for each
+    nearbyCampuses: listing.nearbyCampuses || [],
     owner: {
+      _id: listing.owner, // the mobile report sheet needs it
       fullName: owner?.fullName,
       isVerified: owner?.ownerProfile?.isVerified === true,
       bio: owner?.ownerProfile?.bio || '',

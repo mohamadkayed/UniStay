@@ -1,7 +1,8 @@
 import { Fragment } from 'react'
 import { Check } from 'lucide-react'
+import { t } from '../../utils/i18n'
 
-const steps = ['Account created', 'Verify email', 'Log in']
+const steps = [t('Account created'), t('Verify email'), t('Log in')]
 
 // currentStep is 1, 2 or 3. Steps before it show a check mark.
 function VerifySteps({ currentStep }) {
@@ -23,7 +24,7 @@ function VerifySteps({ currentStep }) {
                   isDone ? 'bg-black text-white' : isCurrent ? 'bg-neutral-200 ring-4 ring-neutral-100' : 'border-2 border-neutral-200 text-neutral-500'
                 }`}
               >
-                {isDone ? <Check size={16} strokeWidth={3} aria-label="Done" /> : stepNumber}
+                {isDone ? <Check size={16} strokeWidth={3} aria-label={t('Done')} /> : stepNumber}
               </span>
               <span className={`text-xs font-medium sm:text-sm ${isDone || isCurrent ? 'text-black' : 'text-neutral-500'}`}>
                 {step}

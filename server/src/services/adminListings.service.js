@@ -1,6 +1,7 @@
 import { getListingsCollection } from '../models/listings.model.js'
 import { getUsersCollection } from '../models/users.model.js'
 import { AppError } from '../utils/AppError.js'
+import { findDocumentFile } from '../utils/documentUpload.js'
 import { toObjectId } from '../utils/objectId.js'
 import { pageInfo, readPage } from '../utils/pagination.js'
 import { loadKeyMaps } from './listingView.js'
@@ -85,6 +86,15 @@ export async function getListingForAdmin(listingId) {
     isResubmitted: isResubmitted(listing),
     owner: toOwnerSummary(owners.get(String(listing.owner)), listing.owner),
   }
+}
+
+// Where the listing's proof is on the disk, for res.sendFile. The name comes from our database, and it is
+// checked again so a bad value can never point outside the private folder.
+export async function getProofFile(listingId) {
+  const listing = await getListingsCollection().findOne({ _id: toObjectId(listingId) }, { projection: { proofDocument: 1 } })
+  const fileName = listing?.proofDocument?.url
+  if (!fileName) throw new AppError('This listing has no proof document.', 404)
+  return { filePath: findDocumentFile(fileName), downloadName: listing.proofDocument.name || fileName }
 }
 
 // The oldest listing still waiting, so the admin goes straight to the next one. null when the queue is empty.

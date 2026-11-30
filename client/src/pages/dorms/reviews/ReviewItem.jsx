@@ -1,5 +1,6 @@
 import StarRating from '../../../components/ui/StarRating'
 import { formatShortDate } from '../../../utils/formatDate'
+import { t } from '../../../utils/i18n'
 
 function ReviewItem({ review }) {
   return (
@@ -14,8 +15,8 @@ function ReviewItem({ review }) {
       <p className="mt-3 break-words text-sm text-neutral-700">{review.comment}</p>
       {review.ownerReply && (
         // The owner's one reply, under the review it answers
-        <div className="mt-3 rounded-lg border-l-4 border-black bg-neutral-50 p-3 text-sm">
-          <p className="font-semibold">Owner&apos;s reply <span className="font-normal text-neutral-500">· {formatShortDate(review.ownerReply.updatedAt || review.ownerReply.createdAt)}</span></p>
+        <div className="mt-3 rounded-lg border-s-4 border-black bg-neutral-50 p-3 text-sm">
+          <p className="font-semibold">{t('Owner\'s reply')} <span className="font-normal text-neutral-500">· {formatShortDate(review.ownerReply.updatedAt || review.ownerReply.createdAt)}</span></p>
           <p className="mt-1 whitespace-pre-line break-words text-neutral-700">{review.ownerReply.text}</p>
         </div>
       )}

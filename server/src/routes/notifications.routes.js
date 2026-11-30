@@ -3,6 +3,7 @@ import { query } from 'express-validator'
 import * as notificationsController from '../controllers/notifications.controller.js'
 import { auth } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
+import { pageRules } from '../utils/pagination.js'
 
 const router = Router()
 
@@ -11,6 +12,7 @@ router.use(auth)
 
 const listRules = [
   query('unread').optional({ values: 'falsy' }).isString().isIn(['true', 'false']).withMessage('Use true or false'),
+  ...pageRules,
 ]
 
 router.get('/', listRules, validate, notificationsController.getNotifications)

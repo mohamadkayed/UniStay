@@ -8,7 +8,8 @@ async function startServer() {
   await connectDB()
   await checkCollections() // warns if a collection from the ERD is missing in Compass
 
-  app.listen(env.PORT, (error) => {
+  // 0.0.0.0 = listen on every network card, so a phone on the same Wi-Fi can connect
+  app.listen(env.PORT, '0.0.0.0', (error) => {
     if (error) throw error
     console.log(`Server running on http://localhost:${env.PORT}`)
   })

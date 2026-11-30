@@ -9,6 +9,7 @@ import DashboardLayout from '../../layout/DashboardLayout'
 import { getActivityLog, getAdminStats } from '../../services/adminService'
 import NeedsAction from './dashboard/NeedsAction'
 import RecentActivity from './dashboard/RecentActivity'
+import { t } from '../../utils/i18n'
 
 const RECENT_ACTIVITY_COUNT = 8
 
@@ -25,14 +26,14 @@ function AdminDashboard() {
   const { data, isLoading, error, refetch } = useFetch(loadDashboard, [])
   const firstName = user.fullName.split(' ')[0]
 
-  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading the dashboard" /></div></DashboardLayout>
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading the dashboard')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -40,20 +41,20 @@ function AdminDashboard() {
 
   const { stats, logs } = data
   const statCards = [
-    { label: 'Students', value: stats.students, Icon: Users },
-    { label: 'Owners', value: stats.owners, Icon: House },
+    { label: t('Students'), value: stats.students, Icon: Users },
+    { label: t('Owners'), value: stats.owners, Icon: House },
     // Approved = the listings students can find
-    { label: 'Approved listings', value: stats.listingsByStatus.approved, Icon: Building2 },
-    { label: 'Open reports', value: stats.openReports, Icon: Flag },
+    { label: t('Approved listings'), value: stats.listingsByStatus.approved, Icon: Building2 },
+    { label: t('Open reports'), value: stats.openReports, Icon: Flag },
   ]
 
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-6xl space-y-8">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Admin dashboard</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome, {firstName}</h1>
-          <p className="mt-2 text-neutral-600">Here is what is happening on UniStay.</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t('Admin dashboard')}</p>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Welcome, {0}', [firstName])}</h1>
+          <p className="mt-2 text-neutral-600">{t('Here is what is happening on UniStay.')}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

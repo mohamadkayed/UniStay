@@ -5,6 +5,7 @@ import useFetch from './useFetch'
 import { getSavedDorms, toggleSaveDorm } from '../services/userService'
 import { ROLES } from '../utils/constants'
 import { getErrorMessage } from '../utils/getErrorMessage'
+import { t } from '../utils/i18n'
 
 // Everything the heart (save) button on a dorm card needs, shared by the landing and search pages
 function useSavedDorms() {
@@ -35,7 +36,7 @@ function useSavedDorms() {
       const result = await toggleSaveDorm(dormId) // the server answers { saved: true/false }
       setChanges({ ...changes, [dormId]: result.saved })
     } catch (error) {
-      setSaveError(getErrorMessage(error, 'Could not save this dorm. Please try again.'))
+      setSaveError(getErrorMessage(error, t('Could not save this dorm. Please try again.')))
     }
   }
 

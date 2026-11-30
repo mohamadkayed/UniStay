@@ -18,6 +18,8 @@ router.put('/me/preferences', studentOnly, preferencesRules, validate, usersCont
 router.put('/me/roommate-profile', studentOnly, roommateProfileRules, validate, usersController.updateMyRoommateProfile)
 router.put('/me/password', changePasswordLimiter, passwordRules, validate, usersController.changeMyPassword)
 
+router.get('/me/reviews', studentOnly, usersController.getMyReviews)
+
 router.get('/saved', studentOnly, usersController.getSavedDorms)
 router.post('/saved/:dormId', studentOnly, usersController.toggleSavedDorm)
 

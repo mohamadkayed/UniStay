@@ -27,8 +27,8 @@ export async function remindOwners(listings, { skipUnread = false } = {}) {
       const hasUnreadReminder = await getNotificationsCollection().findOne({ user: ownerId, type: 'availability_reminder', isRead: false })
       if (hasUnreadReminder) continue
     }
-    const count = titles.length === 1 ? '1 listing needs' : `${titles.length} listings need`
-    await notifySafely(ownerId, 'availability_reminder', `${count} a quick check`,
+    const title = titles.length === 1 ? '1 listing needs a quick check' : `${titles.length} listings need a quick check`
+    await notifySafely(ownerId, 'availability_reminder', title,
       `Students see "may not be free" on: ${titles.join(', ')}. Confirm they are still available.`, CONFIRM_PAGE)
     reminded.push({ ownerId, titles })
   }

@@ -6,6 +6,7 @@ import Input from '../../../components/ui/Input'
 import Select from '../../../components/ui/Select'
 import { CITIES } from '../../../utils/constants'
 import { getDistanceKm } from '../../../utils/distance'
+import { t } from '../../../utils/i18n'
 
 const COORDINATE_DECIMALS = 6 // about 10 cm: more than enough for a building
 const BEIRUT = { lat: 33.8938, lng: 35.5018 } // where the map starts when nothing is chosen yet
@@ -26,7 +27,7 @@ function StepLocation({ form, errors, onChange, updateForm, universities }) {
   const handleUseMyLocation = () => {
     setLocationError('')
     if (!navigator.geolocation) {
-      setLocationError('Your browser cannot share your location. Please type the position instead.')
+      setLocationError(t('Your browser cannot share your location. Please type the position instead.'))
       return
     }
     setIsLocating(true)
@@ -36,7 +37,7 @@ function StepLocation({ form, errors, onChange, updateForm, universities }) {
         setIsLocating(false)
       },
       () => {
-        setLocationError('Could not get your location. Allow location access, or type the position instead.')
+        setLocationError(t('Could not get your location. Allow location access, or type the position instead.'))
         setIsLocating(false)
       },
     )
@@ -45,37 +46,37 @@ function StepLocation({ form, errors, onChange, updateForm, universities }) {
   return (
     <div className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
-        <Select id="city" name="city" label="City" options={CITIES.map((city) => ({ value: city, label: city }))}
+        <Select id="city" name="city" label={t('City')} options={CITIES.map((city) => ({ value: city, label: t(city) }))}
           value={form.city} onChange={onChange} error={errors.city} />
-        <Input id="address" name="address" label="Address" placeholder="Street, building, floor"
+        <Input id="address" name="address" label={t('Address')} placeholder={t('Street, building, floor')}
           value={form.address} onChange={onChange} error={errors.address} />
-        <Select id="university" name="university" label="Nearest university" className="sm:col-span-2"
-          options={universities.map((item) => ({ value: item._id, label: `${item.name} (${item.city})` }))}
+        <Select id="university" name="university" label={t('Nearest university')} className="sm:col-span-2"
+          options={universities.map((item) => ({ value: item._id, label: `${item.name} (${t(item.city)})` }))}
           value={form.university} onChange={onChange} error={errors.university} />
       </div>
 
       <fieldset className="space-y-4 rounded-lg border border-neutral-200 p-4">
-        <legend className="px-1 text-sm font-semibold">Map position</legend>
-        <p className="text-sm text-neutral-600">Click the building on the map or drag the black pin. You can also stand at the building and use your location.</p>
-        <GoogleMap label="Map to choose the dorm's position" className="h-80" onPick={handlePick} zoom={position ? 17 : 13}
+        <legend className="px-1 text-sm font-semibold">{t('Map position')}</legend>
+        <p className="text-sm text-neutral-600">{t('Click the building on the map or drag the black pin. You can also stand at the building and use your location.')}</p>
+        <GoogleMap label={t('Map to choose the dorm\'s position')} className="h-80" onPick={handlePick} zoom={position ? 17 : 13}
           center={university ? { lat: university.lat, lng: university.lng } : BEIRUT}
           markers={[
-            ...(position ? [{ position, title: 'Your dorm', type: 'dorm' }] : []),
+            ...(position ? [{ position, title: t('Your dorm'), type: 'dorm' }] : []),
             ...(university ? [{ position: { lat: university.lat, lng: university.lng }, title: university.name, type: 'campus' }] : []),
           ]} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input id="lat" name="lat" label="Latitude" inputMode="decimal" placeholder="33.8938" value={form.lat} onChange={onChange} error={errors.lat} />
-          <Input id="lng" name="lng" label="Longitude" inputMode="decimal" placeholder="35.5018" value={form.lng} onChange={onChange} error={errors.lng} />
+          <Input id="lat" name="lat" label={t('Latitude')} inputMode="decimal" placeholder="33.8938" value={form.lat} onChange={onChange} error={errors.lat} />
+          <Input id="lng" name="lng" label={t('Longitude')} inputMode="decimal" placeholder="35.5018" value={form.lng} onChange={onChange} error={errors.lng} />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="secondary" onClick={handleUseMyLocation} isLoading={isLocating}>
-            {!isLocating && <LocateFixed size={16} aria-hidden="true" />}Use my current location
+            {!isLocating && <LocateFixed size={16} aria-hidden="true" />}{t('Use my current location')}
           </Button>
         </div>
         {locationError && <p className="text-sm text-red-600">{locationError}</p>}
         {position && university && (
           <p className="rounded-lg bg-neutral-50 p-3 text-sm">
-            About <span className="font-bold">{getDistanceKm(university, position)} km</span> from {university.name} in a straight line.
+           {t('About')} <span className="font-bold">{t('{0} km', [getDistanceKm(university, position)])}</span> {t('from {0} in a straight line.', [university.name])}
           </p>
         )}
       </fieldset>

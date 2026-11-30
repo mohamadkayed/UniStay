@@ -40,6 +40,7 @@ export function toClientReview(review, student) {
     overall: review.overall,
     ratings: review.ratings,
     comment: review.comment,
+    stayedIn: review.stayedIn,
     ownerReply: review.ownerReply || null,
     createdAt: review.createdAt,
   }
@@ -80,6 +81,29 @@ export async function updateListingRating(listingId) {
   await getListingsCollection().updateOne({ _id: listingId }, update)
 }
 
+// All the reviews this student wrote (newest first), with the dorm name. Hidden ones are included
+// so the student sees the status. Used by "My reviews" in the mobile app.
+export async function getMyReviews(studentId) {
+  const reviews = await getReviewsCollection().find({ student: studentId }).sort({ createdAt: -1 }).toArray()
+  const listings = await getListingsCollection().find({ _id: { $in: reviews.map((review) => review.listing) } }).project({ title: 1, 'location.city': 1 }).toArray()
+
+  return {
+    reviews: reviews.map((review) => {
+      const listing = listings.find((item) => item._id.equals(review.listing))
+      return {
+        _id: review._id,
+        overall: review.overall,
+        comment: review.comment,
+        stayedIn: review.stayedIn,
+        status: review.status,
+        ownerReply: review.ownerReply || null,
+        createdAt: review.createdAt,
+        dorm: { _id: review.listing, title: listing?.title || 'Removed dorm', city: listing?.location?.city || '' },
+      }
+    }),
+  }
+}
+
 export async function createReview(student, dormId, body) {
   const listing = await findApprovedListingById(toObjectId(dormId))
   if (!listing) throw new AppError('This dorm does not exist or was removed.', 404)
@@ -98,6 +122,7 @@ export async function createReview(student, dormId, body) {
 
   const now = new Date()
   const review = { listing: listing._id, student: student._id, inquiry: inquiry._id, ratings, overall: body.rating, comment: body.comment, status: 'visible', createdAt: now, updatedAt: now }
+  if (body.stayedIn) review.stayedIn = body.stayedIn
   let insertedId
   try {
     ({ insertedId } = await reviews.insertOne(review))

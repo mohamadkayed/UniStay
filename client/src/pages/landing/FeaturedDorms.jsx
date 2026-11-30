@@ -5,6 +5,7 @@ import Loader from '../../components/ui/Loader'
 import useFetch from '../../hooks/useFetch'
 import useSavedDorms from '../../hooks/useSavedDorms'
 import { getDorms } from '../../services/dormService'
+import { t } from '../../utils/i18n'
 
 // The 3 newest dorms shown on the home page
 function FeaturedDorms() {
@@ -19,9 +20,9 @@ function FeaturedDorms() {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Student favourites</p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Homes close to campus</h2>
-            <p className="mt-2 text-neutral-500">Carefully reviewed spaces with costs you can actually plan for.</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t('Student favourites')}</p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Homes close to campus')}</h2>
+            <p className="mt-2 text-neutral-500">{t('Carefully reviewed spaces with costs you can actually plan for.')}</p>
           </div>
           <Link
             to="/search"
@@ -41,13 +42,13 @@ function FeaturedDorms() {
               'sm:self-auto',          // From 640px wide: align itself like its siblings
             ].join(' ')}
           >
-            View all homes
-            <ArrowRight size={16} aria-hidden="true" />
+           {t('View all homes')}
+            <ArrowRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
           </Link>
         </div>
 
         {isLoading ? (
-          <div className="py-16"><Loader size={32} label="Loading dorms" /></div>
+          <div className="py-16"><Loader size={32} label={t('Loading dorms')} /></div>
         ) : (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {result.dorms.map((dorm) => (

@@ -13,6 +13,7 @@ import { getMyListings } from '../../services/ownerService'
 import { LISTING_STATUSES } from '../../utils/constants'
 import DeleteListingModal from './DeleteListingModal'
 import OwnerListingCard from './OwnerListingCard'
+import { t } from '../../utils/i18n'
 
 const ADD_LISTING_PATH = '/owner/listings/new'
 const addButtonClasses = 'inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2'
@@ -31,14 +32,14 @@ function MyListings() {
   const [successMessage, setSuccessMessage] = useState('')
 
   // The old page stays on screen while the next one loads, so the list doesn't flash
-  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your listings" /></div></DashboardLayout>
+  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading your listings')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -46,7 +47,7 @@ function MyListings() {
 
   const { listings, counts, pages } = data
   const tabs = [
-    { value: 'all', label: 'All', count: counts.all },
+    { value: 'all', label: t('All'), count: counts.all },
     ...LISTING_STATUSES.map((status) => ({ value: status.value, label: status.label, count: counts[status.value] })),
   ]
 
@@ -64,7 +65,7 @@ function MyListings() {
   // Reload this page from the server, so the counts and the list stay right
   const handleDeleted = (listing) => {
     setListingToDelete(null)
-    setSuccessMessage(`"${listing.title}" was deleted.`)
+    setSuccessMessage(t('"{0}" was deleted.', [listing.title]))
     refetch()
   }
 
@@ -73,22 +74,22 @@ function MyListings() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">My listings</h1>
-            <p className="mt-2 text-neutral-600">Manage your places, see their status and keep them up to date.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('My listings')}</h1>
+            <p className="mt-2 text-neutral-600">{t('Manage your places, see their status and keep them up to date.')}</p>
           </div>
-          <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />Add listing</Link>
+          <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />{t('Add listing')}</Link>
         </div>
 
-        <Tabs label="Listing status" tabs={tabs} activeTab={activeTab} onChange={handleTabChange} />
+        <Tabs label={t('Listing status')} tabs={tabs} activeTab={activeTab} onChange={handleTabChange} />
 
         {successMessage && <Alert type="success">{successMessage}</Alert>}
 
         {listings.length === 0 ? (
           <EmptyState
-            title={counts.all === 0 ? 'No listings yet' : 'Nothing here'}
-            message={counts.all === 0 ? 'Add your first place so students can find it.' : 'You have no listings with this status.'}
+            title={counts.all === 0 ? t('No listings yet') : t('Nothing here')}
+            message={counts.all === 0 ? t('Add your first place so students can find it.') : t('You have no listings with this status.')}
           >
-            {counts.all === 0 && <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />Add listing</Link>}
+            {counts.all === 0 && <Link to={ADD_LISTING_PATH} className={addButtonClasses}><Plus size={16} aria-hidden="true" />{t('Add listing')}</Link>}
           </EmptyState>
         ) : (
           <ul className="space-y-4">

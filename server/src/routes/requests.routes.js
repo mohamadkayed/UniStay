@@ -39,6 +39,7 @@ const myRequestsRules = [
 ]
 router.get('/my', requireRole('student'), myRequestsRules, validate, requestsController.getMyRequests)
 router.get('/:id', requestsController.getRequest)
+router.patch('/:id/read', requestsController.markRead)
 router.post('/:id/messages', messageLimiter, messageRules, validate, requestsController.addMessage)
 router.patch('/:id/cancel', requestsController.cancelRequest)
 

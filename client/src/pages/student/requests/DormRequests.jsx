@@ -14,6 +14,7 @@ import { getMyRequests } from '../../../services/requestService'
 import { REQUEST_STATUSES } from '../../../utils/constants'
 import CancelRequest from './CancelRequest'
 import RequestListItem from './RequestListItem'
+import { t } from '../../../utils/i18n'
 
 const ALL_STATUSES = 'all' // the filter value that means "no filter"
 
@@ -29,13 +30,13 @@ function DormRequests({ requestId }) {
   )
 
   // The old list stays on screen while it reloads after a new message
-  if (isLoading && !data) return <div className="py-32"><Loader size={36} label="Loading your requests" /></div>
+  if (isLoading && !data) return <div className="py-32"><Loader size={36} label={t('Loading your requests')} /></div>
 
   if (error) {
     return (
       <Alert type="error">
         <p>{error}</p>
-        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
       </Alert>
     )
   }
@@ -43,26 +44,26 @@ function DormRequests({ requestId }) {
   const { requests, counts, pages } = data
   if (counts.all === 0) {
     return (
-      <EmptyState title="No requests yet" message="When you contact an owner about a dorm, it will show up here.">
-        <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Search dorms</Link>
+      <EmptyState title={t('No requests yet')} message={t('When you contact an owner about a dorm, it will show up here.')}>
+        <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Search dorms')}</Link>
       </EmptyState>
     )
   }
 
   // Options of the filter, each with its count from the server, e.g. "Pending (2)"
   const filterOptions = [
-    { value: ALL_STATUSES, label: `All (${counts.all})` },
+    { value: ALL_STATUSES, label: t('All ({0})', [counts.all]) },
     ...REQUEST_STATUSES.map((status) => ({ value: status.value, label: `${status.label} (${counts[status.value]})` })),
   ]
   const shownRequests = requests
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <section aria-label="Your requests" className={`min-w-0 space-y-3 ${requestId ? 'hidden lg:block' : ''}`}>
-        <Select id="statusFilter" label="Filter by status" placeholder={null} options={filterOptions}
+      <section aria-label={t('Your requests')} className={`min-w-0 space-y-3 ${requestId ? 'hidden lg:block' : ''}`}>
+        <Select id="statusFilter" label={t('Filter by status')} placeholder={null} options={filterOptions}
           value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }} />
         {shownRequests.length === 0 ? (
-          <EmptyState title="Nothing here" message="No requests have this status." />
+          <EmptyState title={t('Nothing here')} message={t('No requests have this status.')} />
         ) : (
           <ul className="space-y-3">
             {shownRequests.map((request) => (
@@ -83,8 +84,8 @@ function DormRequests({ requestId }) {
           onChange={refetch}
           renderDetails={(request) => <p className="text-sm text-neutral-500">{request.dorm.owner.fullName}</p>}
           renderAccepted={(request) => (
-            <PhoneBar label="Owner's phone" phone={request.dorm.owner.phone}>
-              <Link to={`/dorms/${request.dorm._id}/review`} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Write a review</Link>
+            <PhoneBar label={t('Owner\'s phone')} phone={request.dorm.owner.phone}>
+              <Link to={`/dorms/${request.dorm._id}/review`} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Write a review')}</Link>
             </PhoneBar>
           )}
           renderActions={(request, onUpdate) => request.status === 'pending' && (
@@ -93,7 +94,7 @@ function DormRequests({ requestId }) {
         />
       ) : (
         <div className="hidden lg:block">
-          <EmptyState title="Choose a conversation" message="Select a request on the left to read its messages." />
+          <EmptyState title={t('Choose a conversation')} message={t('Select a request on the left to read its messages.')} />
         </div>
       )}
     </div>

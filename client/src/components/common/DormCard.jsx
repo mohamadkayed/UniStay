@@ -4,6 +4,7 @@ import { calculateMonthlyTotal } from '../../utils/calculateCost'
 import { formatPrice } from '../../utils/formatPrice'
 import { GENDER_POLICIES, ROOM_TYPES } from '../../utils/constants'
 import { photoUrl } from '../../utils/photoUrl'
+import { t } from '../../utils/i18n'
 
 // Finds the label of a value in a constants list, e.g. 'girls' → 'Girls only'
 function getLabel(list, value) {
@@ -25,7 +26,7 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
         <img src={coverUrl} alt={dorm.title} loading="lazy" className="h-full w-full object-cover" />
         <span className={[
           'absolute',          // Place it freely inside its parent
-          'left-3',            // Distance from the left: 0.75rem
+          'start-3',            // Distance from the left: 0.75rem
           'top-3',             // Distance from the top: 0.75rem
           'rounded-full',      // Fully round, like a circle or pill
           'bg-white',          // White background
@@ -41,7 +42,7 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
           <span className={[
             'absolute',       // Place it freely inside its parent
             'bottom-3',       // Distance from the bottom: 0.75rem
-            'left-3',         // Distance from the left: 0.75rem
+            'start-3',         // Distance from the left: 0.75rem
             'rounded-full',   // Fully round, like a circle or pill
             'bg-black',       // Black background
             'px-3',           // Space inside, left and right: 0.75rem
@@ -49,17 +50,17 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
             'text-xs',        // Extra small text
             'font-semibold',  // Semi-bold text
             'text-white',     // White text
-          ].join(' ')}>{matchScore}% match</span>
+          ].join(' ')}>{t('{0}% match', [matchScore])}</span>
         )}
         {showSaveButton && (
           <button
             type="button"
             onClick={() => onToggleSave(dorm._id)}
-            aria-label={isSaved ? `Remove ${dorm.title} from saved` : `Save ${dorm.title}`}
+            aria-label={isSaved ? t('Remove {0} from saved', [dorm.title]) : t('Save {0}', [dorm.title])}
             aria-pressed={isSaved}
             className={[
               'absolute',              // Place it freely inside its parent
-              'right-3',               // Distance from the right: 0.75rem
+              'end-3',               // Distance from the right: 0.75rem
               'top-3',                 // Distance from the top: 0.75rem
               'z-10',                  // Stacking order 10, higher goes on top
               'flex',                  // Flexbox layout
@@ -99,12 +100,12 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
 
         <p className="flex items-center gap-1.5 text-sm text-neutral-500">
           <MapPin size={15} aria-hidden="true" />
-          {dorm.location.address}, {dorm.location.city}
+          {dorm.location.address}, {t(dorm.location.city)}
         </p>
         {dorm.distanceKm !== undefined && universityName && (
           <p className="flex items-center gap-1.5 text-sm font-medium text-neutral-700">
             <Navigation size={15} aria-hidden="true" />
-            {dorm.distanceKm} km from {universityName}
+            {t('{0} km from {1}', [dorm.distanceKm, universityName])}
           </p>
         )}
 
@@ -121,9 +122,9 @@ function DormCard({ dorm, universityName, showSaveButton = false, isSaved = fals
         <div className="mt-auto border-t border-neutral-100 pt-4">
           <p className="whitespace-nowrap">
             <span className="text-2xl font-extrabold tracking-tight">{formatPrice(dorm.rent)}</span>
-            <span className="text-sm text-neutral-500"> / month rent</span>
+            <span className="text-sm text-neutral-500"> {t('/ month rent')}</span>
           </p>
-          <p className="mt-1 text-sm font-semibold text-neutral-700">≈ {formatPrice(monthlyTotal)}/month all-in</p>
+          <p className="mt-1 text-sm font-semibold text-neutral-700">{t('≈ {0}/month all-in', [formatPrice(monthlyTotal)])}</p>
         </div>
 
         {/* z-10 lifts the buttons above the title link that covers the whole card */}

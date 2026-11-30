@@ -1,7 +1,8 @@
+import { AppError } from '../utils/AppError.js'
 import { decideReport as decideReportService } from '../services/adminReportActions.service.js'
 import { getReportDetails, listReports } from '../services/adminReports.service.js'
 import { listStaleListings, remindListingOwners, setListingVisibility } from '../services/adminFreshness.service.js'
-import { getListingForAdmin, listPendingListings, reviewListing as decideListing } from '../services/adminListings.service.js'
+import { getListingForAdmin, getProofFile, listPendingListings, reviewListing as decideListing } from '../services/adminListings.service.js'
 import { listAdminReviews, setReviewVisibility } from '../services/adminReviews.service.js'
 import { createCampus, createUniversity, listUniversitiesForAdmin, updateCampus, updateUniversity } from '../services/adminUniversities.service.js'
 import { getLogs } from '../services/adminLogs.service.js'
@@ -11,6 +12,17 @@ import { setUserStatus } from '../services/adminUserStatus.service.js'
 import { getUserDetails, listUsers } from '../services/adminUsers.service.js'
 
 // Every function here runs after auth + requireRole('admin'), so req.user is always an admin
+
+// "inline" lets the browser show a PDF or image instead of downloading it
+// If sending fails half-way (e.g. the disk is unreadable), the error goes to errorHandler as a plain message:
+// sendFile's own error text contains the server's folder path, which must never reach the browser.
+function sendPrivateFile(res, next, { filePath, downloadName }) {
+  res.attachment(downloadName)
+  res.set('Content-Disposition', res.get('Content-Disposition').replace('attachment', 'inline'))
+  res.sendFile(filePath, (error) => {
+    if (error && !res.headersSent) next(new AppError('Could not send the document. Please try again.', 500))
+  })
+}
 
 export async function getStats(req, res) {
   res.json(await getAdminStats())
@@ -39,12 +51,14 @@ export async function getVerifications(req, res) {
   res.json(await listPendingVerifications(req.query))
 }
 
-// Sends the private file itself (not JSON). "inline" lets the browser show a PDF or image instead of downloading it.
-export async function getVerificationDocument(req, res) {
-  const { filePath, downloadName } = await getDocumentFile(req.params.userId)
-  res.attachment(downloadName)
-  res.set('Content-Disposition', res.get('Content-Disposition').replace('attachment', 'inline'))
-  res.sendFile(filePath)
+// Sends the private file itself (not JSON)
+export async function getVerificationDocument(req, res, next) {
+  sendPrivateFile(res, next, await getDocumentFile(req.params.userId))
+}
+
+// The deed or lease of one listing, for the moderation review page. Same private folder, same rules.
+export async function getListingProof(req, res, next) {
+  sendPrivateFile(res, next, await getProofFile(req.params.id))
 }
 
 // body: { status: 'approved' or 'rejected', note }

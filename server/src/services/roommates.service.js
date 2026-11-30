@@ -94,7 +94,11 @@ export async function respondToRequest(me, requestId, status) {
 
   const updatedAt = new Date()
   await requests.updateOne({ _id: request._id }, { $set: { status, updatedAt } })
-  await notifySafely(request.sender, 'roommate_request', `Your roommate request was ${status}`, `${me.fullName.split(' ')[0]} ${status} your request.`, REQUESTS_LINK)
+  const firstName = me.fullName.split(' ')[0]
+  const isAccepted = status === 'accepted'
+  await notifySafely(request.sender, 'roommate_request',
+    isAccepted ? 'Your roommate request was accepted' : 'Your roommate request was declined',
+    isAccepted ? `${firstName} accepted your request.` : `${firstName} declined your request.`, REQUESTS_LINK)
 
   const [clientRequest] = await toClientRequests([{ ...request, status, updatedAt }])
   return clientRequest

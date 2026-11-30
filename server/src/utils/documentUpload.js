@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { open, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import multer from 'multer'
@@ -28,6 +28,9 @@ const uploadDocument = multer({
     filename: (req, file, done) => done(null, `${randomBytes(16).toString('hex')}.${EXTENSIONS[file.mimetype]}`),
   }),
   limits: { fileSize: MAX_FILE_SIZE, files: 1 },
+  // Browsers send the file name in UTF-8, but multer reads it as latin1 by default, which turns
+  // an Arabic name like "سند ملكية.pdf" into "Ø³ÙØ¯…". utf8 keeps the name as the owner typed it.
+  defParamCharset: 'utf8',
   fileFilter: (req, file, done) => {
     if (EXTENSIONS[file.mimetype]) return done(null, true)
     done(new AppError('Only PDF, JPG or PNG documents are allowed.', 400))
@@ -64,6 +67,16 @@ export function isDocumentFileName(name) {
 // The full path of a stored document, for res.sendFile (which needs an absolute path)
 export function documentPath(fileName) {
   return path.resolve(VERIFICATION_UPLOADS_DIR, fileName)
+}
+
+// For the admin download routes: the full path of a stored document, after checking the name is one of ours
+// (no "../" tricks) and the file is really on the disk. Without the second check, a missing file made
+// res.sendFile fail with a message that showed the server's folders (C:\…\uploads\verification\…).
+export function findDocumentFile(fileName) {
+  if (!isDocumentFileName(fileName)) throw new AppError('There is no document.', 404)
+  const filePath = documentPath(fileName)
+  if (!existsSync(filePath)) throw new AppError('The document file is missing. Ask the owner to upload it again.', 404)
+  return filePath
 }
 
 // Removes a document that was refused (wrong type, or the owner can't ask now). Already gone is fine.

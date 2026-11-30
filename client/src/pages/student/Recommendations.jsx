@@ -13,6 +13,7 @@ import { getUniversities } from '../../services/universityService'
 import { getProfile } from '../../services/userService'
 import { hasHousingPreferences, rankDorms } from '../../utils/scoreDorm'
 import PreferenceChips from './PreferenceChips'
+import { t } from '../../utils/i18n'
 
 const MAX_RECOMMENDATIONS = 12
 const PREFERENCES_PATH = '/student/profile?tab=housing'
@@ -29,14 +30,14 @@ function Recommendations() {
   // Lets each card show a heart and save the dorm
   const { canSave, isSaved, toggleSave, saveError } = useSavedDorms()
 
-  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Finding your best matches" /></div></DashboardLayout>
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Finding your best matches')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -53,8 +54,8 @@ function Recommendations() {
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Recommended for you</h1>
-            <p className="mt-2 text-neutral-600">Ranked by how well each home fits your preferences, with the reasons why.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Recommended for you')}</h1>
+            <p className="mt-2 text-neutral-600">{t('Ranked by how well each home fits your preferences, with the reasons why.')}</p>
           </div>
           <Link to={PREFERENCES_PATH} className={[
             'inline-flex',           // Flexbox, but sized to its content
@@ -72,15 +73,15 @@ function Recommendations() {
             'hover:bg-neutral-100',  // On hover: light gray background
           ].join(' ')}>
             <SlidersHorizontal size={16} aria-hidden="true" />
-            Edit preferences
+           {t('Edit preferences')}
           </Link>
         </div>
 
         {saveError && <Alert type="error">{saveError}</Alert>}
 
         {!hasPreferences && (
-          <EmptyState title="Tell us what you're looking for" message="Add your budget and preferences so we can rank homes for you.">
-            <Link to={PREFERENCES_PATH} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Set your preferences</Link>
+          <EmptyState title={t('Tell us what you\'re looking for')} message={t('Add your budget and preferences so we can rank homes for you.')}>
+            <Link to={PREFERENCES_PATH} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Set your preferences')}</Link>
           </EmptyState>
         )}
 
@@ -88,7 +89,7 @@ function Recommendations() {
           <>
             <PreferenceChips preferences={profile.preferences} university={university} />
             {recommendations.length === 0 ? (
-              <EmptyState title="No matching homes yet" message="Try adding more cities to your preferences." />
+              <EmptyState title={t('No matching homes yet')} message={t('Try adding more cities to your preferences.')} />
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {recommendations.map(({ dorm, score, reasons, warning }) => (

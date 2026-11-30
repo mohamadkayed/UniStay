@@ -58,7 +58,7 @@ function checkRoleFields(role, body) {
   Object.entries(ROLE_FIELDS).forEach(([fieldRole, fields]) => {
     if (fieldRole === role) return
     fields.forEach((field) => {
-      if (body[field] !== undefined) errors[field] = `Only ${fieldRole}s can change this field`
+      if (body[field] !== undefined) errors[field] = fieldRole === 'student' ? 'Only students can change this field' : 'Only owners can change this field'
     })
   })
   if (Object.keys(errors).length > 0) throw new AppError('Some fields are not allowed for your account.', 400, errors)

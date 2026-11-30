@@ -54,3 +54,7 @@ export const requestLimiter = createUserLimiter(ONE_HOUR, 20, 'You sent too many
 export const messageLimiter = createUserLimiter(TEN_MINUTES, 60, 'You are sending messages too fast. Please wait a few minutes.')
 export const reportLimiter = createUserLimiter(ONE_HOUR, 10, 'You sent too many reports. Please try again in an hour.')
 export const roommateRequestLimiter = createUserLimiter(ONE_HOUR, 20, 'You sent too many roommate requests. Please try again in an hour.')
+// Every upload (listing photos, proof of ownership, verification document) is saved on the disk,
+// so one account can send at most 30 upload requests per 15 minutes. It runs before multer,
+// so a refused request never saves a file. A normal owner needs far fewer (a listing has at most 8 photos).
+export const uploadLimiter = createUserLimiter(FIFTEEN_MINUTES, 30, 'You uploaded too many files. Please wait 15 minutes and try again.')

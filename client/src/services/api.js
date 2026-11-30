@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { LANGUAGE } from '../utils/i18n'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -10,6 +11,8 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  // The chosen language, so the server answers its errors and notifications in it
+  config.headers['Accept-Language'] = LANGUAGE
   return config
 })
 

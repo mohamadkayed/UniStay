@@ -1,5 +1,6 @@
 import { formatPrice } from '../../../utils/formatPrice'
 import CommuteOption from './CommuteOption'
+import { t } from '../../../utils/i18n'
 
 // Phones and tablets: one card per dorm instead of the wide table
 function CommuteCards({ rows, fastest, cheapest }) {
@@ -10,9 +11,9 @@ function CommuteCards({ rows, fastest, cheapest }) {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-bold">{row.dorm.title}</h2>
-              <p className="text-sm text-neutral-500">{row.dorm.location.city}</p>
+              <p className="text-sm text-neutral-500">{t(row.dorm.location.city)}</p>
             </div>
-            <p className="shrink-0 font-semibold">{row.distanceKm} km</p>
+            <p className="shrink-0 font-semibold">{t('{0} km', [row.distanceKm])}</p>
           </div>
 
           <ul className="mt-4 grid grid-cols-2 gap-3">
@@ -25,7 +26,7 @@ function CommuteCards({ rows, fastest, cheapest }) {
           </ul>
 
           <p className="mt-4 text-sm text-neutral-600">
-            Best option: <strong className="text-black">{row.bestOption.mode.label} · {formatPrice(row.bestOption.monthlyCost)}</strong>
+            {t('Best option:')} <strong className="text-black">{row.bestOption.mode.label} · {formatPrice(row.bestOption.monthlyCost)}</strong>
           </p>
         </article>
       ))}

@@ -28,8 +28,8 @@ export function insertMessage(inquiryId, senderId, text, now) {
 }
 
 // The view helper works on a list, so we wrap one request in an array and take the first result
-async function toClientRequest(inquiry) {
-  const [request] = await toClientRequests([inquiry])
+async function toClientRequest(inquiry, viewerId) {
+  const [request] = await toClientRequests([inquiry], viewerId)
   return request
 }
 
@@ -80,7 +80,7 @@ export async function createRequest(student, { dormId, message, moveInDate }) {
   const inquiry = await saveInquiry(student, listing, new Date(`${moveInDate}T00:00:00.000Z`), now)
   await insertMessage(inquiry._id, student._id, message, now)
   // Only the first name: the owner sees the full name after accepting
-  await notifySafely(listing.owner, 'new_inquiry', 'New request', `${student.fullName.split(' ')[0]} asked about ${listing.title}.`, `/owner/requests/${inquiry._id}`)
+  await notifySafely(listing.owner, 'new_inquiry', 'New request', `${student.fullName.split(' ')[0]} asked about ${listing.title}.`, `/owner/requests/${inquiry._id}`, listing._id)
 
   return toClientRequest(inquiry)
 }
@@ -99,11 +99,20 @@ export async function getMyRequests(studentId, query = {}) {
     inquiries.countDocuments(filter),
     countByField(inquiries, { student: studentId }, 'status', ['pending', 'accepted', 'rejected', 'cancelled']),
   ])
-  return { requests: await toClientRequests(pageItems), counts, ...pageInfo(total, page, limit) }
+  return { requests: await toClientRequests(pageItems, studentId), counts, ...pageInfo(total, page, limit) }
 }
 
 export async function getRequest(user, requestId) {
-  return toClientRequest(await findMyRequest(user, requestId))
+  return toClientRequest(await findMyRequest(user, requestId), user._id)
+}
+
+// The mobile app calls this when a thread is opened: the other person's messages become read
+export async function markRequestRead(user, requestId) {
+  const inquiry = await findMyRequest(user, requestId)
+  await getMessagesCollection().updateMany(
+    { conversationType: 'inquiry', conversation: inquiry._id, sender: { $ne: user._id }, readAt: null },
+    { $set: { readAt: new Date() } },
+  )
 }
 
 export async function addMessage(user, requestId, text) {
@@ -119,7 +128,7 @@ export async function addMessage(user, requestId, text) {
   const isFromStudent = inquiry.student.equals(user._id)
   const receiver = isFromStudent ? inquiry.owner : inquiry.student
   const link = isFromStudent ? `/owner/requests/${inquiry._id}` : `/student/requests/${inquiry._id}`
-  await notifySafely(receiver, 'inquiry_reply', `New message from ${user.fullName}`, text, link)
+  await notifySafely(receiver, 'inquiry_reply', `New message from ${user.fullName}`, text, link, inquiry.listing)
 
   return toClientMessage(message, user)
 }

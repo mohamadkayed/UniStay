@@ -1,21 +1,22 @@
 import { Search, Calculator, MessageCircle } from 'lucide-react'
+import { t } from '../../utils/i18n'
 
 // The 3 steps shown on the page. Adding a step here adds a card automatically.
 const steps = [
   {
     Icon: Search,
-    title: 'Search near your campus',
-    text: 'Filter dorms by university, budget and room type.',
+    title: t('Search near your campus'),
+    text: t('Filter dorms by university, budget and room type.'),
   },
   {
     Icon: Calculator,
-    title: 'Compare true costs',
-    text: 'See rent plus generator, electricity, internet and transport before you decide.',
+    title: t('Compare true costs'),
+    text: t('See rent plus generator, electricity, internet and transport before you decide.'),
   },
   {
     Icon: MessageCircle,
-    title: 'Contact the owner',
-    text: 'Message verified owners and read reviews from other students.',
+    title: t('Contact the owner'),
+    text: t('Message verified owners and read reviews from other students.'),
   },
 ]
 
@@ -23,8 +24,8 @@ function HowItWorks() {
   return (
     <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
       <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">How it works</p>
-        <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">A calmer way to find your home</h2>
+        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t('How it works')}</p>
+        <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t('A calmer way to find your home')}</h2>
       </div>
 
       <ol className="mt-12 grid gap-6 md:grid-cols-3">

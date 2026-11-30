@@ -47,6 +47,15 @@ export async function uploadListingPhotos(listingId, files) {
   return response.data
 }
 
+// The deed or lease of this listing (PDF, JPG or PNG). Sending another one replaces it. Only the admin can open it.
+// Resolves to the listing, with proof: { name, uploadedAt }.
+export async function uploadListingProof(listingId, file) {
+  const formData = new FormData()
+  formData.append('document', file)
+  const response = await api.post(OWNER_ENDPOINTS.LISTING_PROOF(listingId), formData)
+  return response.data
+}
+
 // fileName: the last part of the photo's url
 export async function removeListingPhoto(listingId, fileName) {
   const response = await api.delete(OWNER_ENDPOINTS.PHOTO(listingId, fileName))

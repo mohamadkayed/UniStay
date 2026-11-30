@@ -7,6 +7,7 @@ import useAuth from '../../../hooks/useAuth'
 import { changePassword } from '../../../services/userService'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getPasswordError } from '../../../utils/validators'
+import { t } from '../../../utils/i18n'
 
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
@@ -28,12 +29,12 @@ function Security() {
     setErrorMessage('')
 
     const formErrors = {}
-    if (!form.currentPassword) formErrors.currentPassword = 'Enter your current password'
+    if (!form.currentPassword) formErrors.currentPassword = t('Enter your current password')
     const passwordError = getPasswordError(form.newPassword)
     if (passwordError) formErrors.newPassword = passwordError
-    else if (form.newPassword === form.currentPassword) formErrors.newPassword = 'The new password must be different'
-    if (!form.confirmPassword) formErrors.confirmPassword = 'Please confirm your password'
-    else if (form.confirmPassword !== form.newPassword) formErrors.confirmPassword = 'Passwords do not match'
+    else if (form.newPassword === form.currentPassword) formErrors.newPassword = t('The new password must be different')
+    if (!form.confirmPassword) formErrors.confirmPassword = t('Please confirm your password')
+    else if (form.confirmPassword !== form.newPassword) formErrors.confirmPassword = t('Passwords do not match')
     setErrors(formErrors)
     if (Object.keys(formErrors).length > 0) return
 
@@ -42,10 +43,10 @@ function Security() {
       // The server logs out every other device and sends a new token for this one
       const { token } = await changePassword({ currentPassword: form.currentPassword, newPassword: form.newPassword })
       login(token, user)
-      setSuccessMessage('Your password was changed. Other devices were logged out.')
+      setSuccessMessage(t('Your password was changed. Other devices were logged out.'))
       setForm(EMPTY_FORM)
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not change your password. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not change your password. Please try again.')))
     } finally {
       setIsLoading(false)
     }
@@ -56,16 +57,16 @@ function Security() {
       {successMessage && <Alert type="success">{successMessage}</Alert>}
       {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
-      <Input id="currentPassword" name="currentPassword" label="Current password" type="password" autoComplete="current-password"
+      <Input id="currentPassword" name="currentPassword" label={t('Current password')} type="password" autoComplete="current-password"
         value={form.currentPassword} onChange={handleChange} error={errors.currentPassword} />
-      <Input id="newPassword" name="newPassword" label="New password" type="password" autoComplete="new-password"
+      <Input id="newPassword" name="newPassword" label={t('New password')} type="password" autoComplete="new-password"
         value={form.newPassword} onChange={handleChange} error={errors.newPassword} />
-      <Input id="confirmPassword" name="confirmPassword" label="Confirm new password" type="password" autoComplete="new-password"
+      <Input id="confirmPassword" name="confirmPassword" label={t('Confirm new password')} type="password" autoComplete="new-password"
         value={form.confirmPassword} onChange={handleChange} error={errors.confirmPassword} />
 
       <PasswordRules password={form.newPassword} confirmPassword={form.confirmPassword} />
 
-      <Button type="submit" isLoading={isLoading}>{isLoading ? 'Saving...' : 'Change password'}</Button>
+      <Button type="submit" isLoading={isLoading}>{isLoading ? t('Saving...') : t('Change password')}</Button>
     </form>
   )
 }

@@ -16,6 +16,7 @@ import { calculateMatchScore, isRoommateProfileReady } from '../../utils/matchSc
 import MatchLists from './MatchLists'
 import RoommateDetails from './RoommateDetails'
 import RoommateRequestAction from './RoommateRequestAction'
+import { t } from '../../utils/i18n'
 
 // Loads my profile (for the match score), the other student, and our requests, all at the same time
 async function loadRoommateProfile(userId) {
@@ -33,17 +34,17 @@ function RoommateProfile() {
 
   const backLink = (
     <Link to="/roommates" className="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-neutral-600 hover:text-black">
-      <ArrowLeft size={16} aria-hidden="true" />
-      Back to matches
+      <ArrowLeft size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+     {t('Back to matches')}
     </Link>
   )
 
-  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading this profile" /></div></DashboardLayout>
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading this profile')} /></div></DashboardLayout>
 
   if (errorStatus === 404 || errorStatus === 400) {
     return (
       <DashboardLayout>
-        <EmptyState title="Student not found" message="This student may have stopped looking for a roommate.">{backLink}</EmptyState>
+        <EmptyState title={t('Student not found')} message={t('This student may have stopped looking for a roommate.')}>{backLink}</EmptyState>
       </DashboardLayout>
     )
   }
@@ -53,7 +54,7 @@ function RoommateProfile() {
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -102,31 +103,31 @@ function RoommateProfile() {
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight">{firstName}</h1>
               <p className="mt-1 text-sm text-neutral-600">{university?.name}</p>
-              <p className="text-sm text-neutral-600">{roommate.major} · {year?.label || `Year ${roommate.year}`}</p>
+              <p className="text-sm text-neutral-600">{roommate.major} · {year?.label || t('Year {0}', [roommate.year])}</p>
             </div>
-            {match && <span className="rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-white">{match.score}% match</span>}
+            {match && <span className="rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-white">{t('{0}% match', [match.score])}</span>}
 
             {isMyProfileReady ? (
               <RoommateRequestAction userId={userId} firstName={firstName} myId={profile._id} request={request} onSent={setSentRequest} />
             ) : (
               <p className="text-sm text-neutral-600">
-                <Link to="/student/profile?tab=roommate" className="rounded font-semibold underline">Set up your roommate profile</Link> to see your match and send a request.
+                <Link to="/student/profile?tab=roommate" className="rounded font-semibold underline">{t('Set up your roommate profile')}</Link> {t('to see your match and send a request.')}
               </p>
             )}
 
             {isConnected ? (
-              <ul className="w-full space-y-2 rounded-lg bg-neutral-50 p-3 text-left text-sm">
+              <ul className="w-full space-y-2 rounded-lg bg-neutral-50 p-3 text-start text-sm">
                 <li><a href={`tel:${roommate.phone}`} className="flex items-center gap-2 rounded font-semibold hover:underline"><Phone size={15} aria-hidden="true" />{roommate.phone}</a></li>
                 <li><a href={`mailto:${roommate.email}`} className="flex items-center gap-2 break-all rounded font-semibold hover:underline"><Mail size={15} className="shrink-0" aria-hidden="true" />{roommate.email}</a></li>
               </ul>
             ) : (
-              <p className="flex items-start gap-2 text-left text-xs text-neutral-500">
+              <p className="flex items-start gap-2 text-start text-xs text-neutral-500">
                 <Lock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                Phone and email stay hidden until a request is accepted.
+               {t('Phone and email stay hidden until a request is accepted.')}
               </p>
             )}
 
-            <Link to={`/report/user/${userId}`} className="rounded text-xs font-medium text-neutral-500 underline hover:text-black">Report user</Link>
+            <Link to={`/report/user/${userId}`} className="rounded text-xs font-medium text-neutral-500 underline hover:text-black">{t('Report user')}</Link>
           </aside>
 
           <div className="min-w-0 space-y-6">

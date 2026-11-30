@@ -9,13 +9,14 @@ import { getErrorMessage } from '../../utils/getErrorMessage'
 import { isValidLebanesePhone } from '../../utils/validators'
 import OwnerCard from '../dorms/OwnerCard'
 import OwnerBioField from './OwnerBioField'
+import { t } from '../../utils/i18n'
 
 function validate(form) {
   const errors = {}
-  if (form.fullName.length < 3) errors.fullName = 'Enter your full name'
-  if (!isValidLebanesePhone(form.phone)) errors.phone = 'Enter an 8-digit Lebanese number'
-  if (form.bio.length > OWNER_PROFILE_LIMITS.BIO) errors.bio = `Keep your bio under ${OWNER_PROFILE_LIMITS.BIO} characters`
-  if (form.contactHours.length > OWNER_PROFILE_LIMITS.CONTACT_HOURS) errors.contactHours = `Keep it under ${OWNER_PROFILE_LIMITS.CONTACT_HOURS} characters`
+  if (form.fullName.length < 3) errors.fullName = t('Enter your full name')
+  if (!isValidLebanesePhone(form.phone)) errors.phone = t('Enter an 8-digit Lebanese number')
+  if (form.bio.length > OWNER_PROFILE_LIMITS.BIO) errors.bio = t('Keep your bio under {0} characters', [OWNER_PROFILE_LIMITS.BIO])
+  if (form.contactHours.length > OWNER_PROFILE_LIMITS.CONTACT_HOURS) errors.contactHours = t('Keep it under {0} characters', [OWNER_PROFILE_LIMITS.CONTACT_HOURS])
   return errors
 }
 
@@ -59,11 +60,11 @@ function OwnerPersonalInfo({ profile }) {
     try {
       const saved = await updateOwnerProfile(cleanForm)
       updateUser({ fullName: saved.fullName })
-      setSuccessMessage('Your profile was saved.')
+      setSuccessMessage(t('Your profile was saved.'))
     } catch (error) {
       // A 400 from the server can name the fields that are wrong
       setErrors(error.response?.data?.errors || {})
-      setErrorMessage(getErrorMessage(error, 'Could not save your profile. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not save your profile. Please try again.')))
     } finally {
       setIsLoading(false)
     }
@@ -76,25 +77,25 @@ function OwnerPersonalInfo({ profile }) {
         {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Input id="fullName" name="fullName" label="Full name" autoComplete="name"
+          <Input id="fullName" name="fullName" label={t('Full name')} autoComplete="name"
             value={form.fullName} onChange={handleChange} error={errors.fullName} />
-          <Input id="email" label="Email" type="email" value={profile.email || ''} readOnly />
-          <Input id="phone" name="phone" label="Phone" type="tel" prefix="+961" autoComplete="tel-national"
+          <Input id="email" label={t('Email')} type="email" value={profile.email || ''} readOnly />
+          <Input id="phone" name="phone" label={t('Phone')} type="tel" prefix="+961" autoComplete="tel-national"
             value={form.phone} onChange={handleChange} error={errors.phone} />
-          <Input id="contactHours" name="contactHours" label="Contact hours" placeholder="Mon–Fri, 9 AM – 6 PM"
+          <Input id="contactHours" name="contactHours" label={t('Contact hours')} placeholder={t('Mon–Fri, 9 AM – 6 PM')}
             maxLength={OWNER_PROFILE_LIMITS.CONTACT_HOURS} value={form.contactHours} onChange={handleChange} error={errors.contactHours} />
         </div>
 
         <OwnerBioField value={form.bio} onChange={handleChange} error={errors.bio} />
 
-        <Button type="submit" isLoading={isLoading}>{isLoading ? 'Saving...' : 'Save profile'}</Button>
+        <Button type="submit" isLoading={isLoading}>{isLoading ? t('Saving...') : t('Save profile')}</Button>
       </form>
 
       <aside className="space-y-3">
-        <h2 className="text-sm font-semibold text-neutral-600">How students see you</h2>
+        <h2 className="text-sm font-semibold text-neutral-600">{t('How students see you')}</h2>
         {/* The same card as on DormDetails. Your phone is not on it: students get it only after you accept a request. */}
         <OwnerCard owner={{ ...form, isVerified: profile.isVerified, createdAt: profile.createdAt }} />
-        <p className="text-xs text-neutral-500">Your phone number is shared only after you accept a student&apos;s request.</p>
+        <p className="text-xs text-neutral-500">{t('Your phone number is shared only after you accept a student\'s request.')}</p>
       </aside>
     </div>
   )

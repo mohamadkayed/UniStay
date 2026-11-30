@@ -1,10 +1,12 @@
 import bcrypt from 'bcryptjs'
 import { createHash, randomBytes } from 'node:crypto'
 import { env } from '../config/env.js'
+import { getCampusesCollection } from '../models/campuses.model.js'
 import { getAuthTokensCollection, useToken } from '../models/authTokens.model.js'
 import { findUserByEmail, getUsersCollection } from '../models/users.model.js'
 import { AppError } from '../utils/AppError.js'
 import { generateToken } from '../utils/generateToken.js'
+import { toObjectId } from '../utils/objectId.js'
 import { sendEmail } from '../utils/sendEmail.js'
 
 const VERIFY_EMAIL = 'verify_email'
@@ -52,7 +54,7 @@ async function sendVerificationEmail(user) {
 }
 
 // Creates the account as "unverified" and emails the link. The password is stored only as a bcrypt hash.
-export async function registerUser({ fullName, email, phone, password, role, gender }) {
+export async function registerUser({ fullName, email, phone, password, role, gender, university }) {
   const now = new Date()
   const user = {
     fullName,
@@ -64,6 +66,11 @@ export async function registerUser({ fullName, email, phone, password, role, gen
     status: 'unverified',
     createdAt: now,
     updatedAt: now,
+  }
+  if (role === 'student' && university) {
+    const campus = await getCampusesCollection().findOne({ _id: toObjectId(university), isActive: true })
+    if (!campus) throw new AppError('Please check the highlighted fields.', 400, { university: 'Choose your university' })
+    user.studentProfile = { campus: campus._id }
   }
   // A used email fails here on the unique index, and errorHandler answers 409
   const { insertedId } = await getUsersCollection().insertOne(user)
@@ -89,7 +96,7 @@ export async function resendVerification(email) {
 }
 
 // Same error for a wrong email and a wrong password, so an attacker learns nothing
-export async function loginUser({ email, password }) {
+export async function loginUser({ email, password }, isMobile = false) {
   const user = await findUserByEmail(email)
   const isPasswordCorrect = await bcrypt.compare(password, user?.passwordHash || FAKE_PASSWORD_HASH)
   if (!user || !isPasswordCorrect) throw new AppError('Invalid email or password', 401)
@@ -99,12 +106,21 @@ export async function loginUser({ email, password }) {
     throw new AppError('Please verify your email before logging in.', 403, undefined, 'EMAIL_NOT_VERIFIED')
   }
   if (user.status === 'suspended') throw new AppError('Your account is suspended.', 403)
+  if (isMobile && user.role === 'admin') throw new AppError('Admins use the UniStay website.', 403, undefined, 'ADMIN_USE_WEBSITE')
 
   // The token is a signed JWT with the user id inside. Only a few safe fields go to the client.
   return {
     token: generateToken(user),
     // gender lets the client hide the request form on dorms of the other gender
-    user: { _id: user._id, fullName: user.fullName, email: user.email, role: user.role, gender: user.gender },
+    user: {
+      _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      role: user.role,
+      gender: user.gender,
+      isVerified: true, // an unverified email was refused above
+      isOwnerVerified: user.ownerProfile?.isVerified === true, // the "Verified owner" badge
+    },
   }
 }
 

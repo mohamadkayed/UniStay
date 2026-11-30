@@ -18,6 +18,7 @@ import MobileRequestBar from './MobileRequestBar'
 import OwnerCard from './OwnerCard'
 import RequestForm from './RequestForm'
 import DormReviews from './reviews/DormReviews'
+import { t } from '../../utils/i18n'
 
 function DormDetails() {
   const { id } = useParams() // the dorm id from the URL /dorms/:id
@@ -33,19 +34,19 @@ function DormDetails() {
 
   const backButton = (
     <button type="button" onClick={handleBack} className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-600 hover:text-black">
-      <ArrowLeft size={16} aria-hidden="true" />
-      Back to results
+      <ArrowLeft size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+     {t('Back to results')}
     </button>
   )
 
   // The page shows one of 4 states: loading, not found, error, or the real content
-  if (isLoading && !dorm) return <div className="py-32"><Loader size={36} label="Loading dorm" /></div>
+  if (isLoading && !dorm) return <div className="py-32"><Loader size={36} label={t('Loading dorm')} /></div>
 
   if (errorStatus === 404 || errorStatus === 400) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <EmptyState title="Dorm not found" message="This dorm does not exist anymore or was removed by its owner.">
-          <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Browse dorms</Link>
+        <EmptyState title={t('Dorm not found')} message={t('This dorm does not exist anymore or was removed by its owner.')}>
+          <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Browse dorms')}</Link>
         </EmptyState>
       </div>
     )
@@ -57,7 +58,7 @@ function DormDetails() {
         {backButton}
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </div>
     )
@@ -88,9 +89,12 @@ function DormDetails() {
           <DormCostBox dorm={dorm} />
           <OwnerCard owner={dorm.owner} />
           <RequestForm dormId={dorm._id} ownerName={dorm.owner.fullName} genderPolicy={dorm.genderPolicy} />
-          <p className="text-center">
-            <Link to={`/report/dorm/${dorm._id}`} className="rounded text-xs font-medium text-neutral-500 underline hover:text-black">Report listing</Link>
-          </p>
+          {/* Not on the owner's own listing: the server refuses "report your own listing" */}
+          {user?._id !== dorm.owner._id && (
+            <p className="text-center">
+              <Link to={`/report/dorm/${dorm._id}`} className="rounded text-xs font-medium text-neutral-500 underline hover:text-black">{t('Report listing')}</Link>
+            </p>
+          )}
         </aside>
       </div>
 

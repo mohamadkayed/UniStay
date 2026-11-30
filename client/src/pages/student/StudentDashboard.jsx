@@ -17,6 +17,7 @@ import { getProfile, getSavedDorms } from '../../services/userService'
 import { hasHousingPreferences, rankDorms } from '../../utils/scoreDorm'
 import QuickActions from './QuickActions'
 import RecentRequests from './RecentRequests'
+import { t } from '../../utils/i18n'
 
 const DASHBOARD_RECOMMENDATIONS = 3 // the dashboard shows only the top 3
 
@@ -45,14 +46,14 @@ function StudentDashboard() {
   // useFetch gives { data, isLoading, error, refetch }: load once when the page opens ([] = no dependencies)
   const { data, isLoading, error, refetch } = useFetch(loadDashboard, [])
 
-  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your dashboard" /></div></DashboardLayout>
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading your dashboard')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -66,24 +67,24 @@ function StudentDashboard() {
 
   // The 4 number cards at the top
   const stats = [
-    { label: 'Saved dorms', value: savedDorms.length, Icon: Heart },
-    { label: 'Active requests', value: requests.counts.pending + requests.counts.accepted, Icon: MessageSquare },
-    { label: 'Unread notifications', value: notifications.unreadCount, Icon: Bell },
+    { label: t('Saved dorms'), value: savedDorms.length, Icon: Heart },
+    { label: t('Active requests'), value: requests.counts.pending + requests.counts.accepted, Icon: MessageSquare },
+    { label: t('Unread notifications'), value: notifications.unreadCount, Icon: Bell },
     // Only requests still waiting for this student's answer
-    { label: 'Roommate requests', value: roommateRequests.received.filter((item) => item.status === 'pending').length, Icon: Users },
+    { label: t('Roommate requests'), value: roommateRequests.received.filter((item) => item.status === 'pending').length, Icon: Users },
   ]
 
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-6xl space-y-8">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome, {profile.fullName.split(' ')[0]}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Welcome,')} {profile.fullName.split(' ')[0]}</h1>
           {university && <p className="mt-2 text-neutral-600">{university.name}</p>}
         </div>
 
         {isProfileIncomplete(profile) && (
           <Alert type="info">
-            <Link to="/student/profile" className="font-semibold underline">Complete your profile to get better recommendations</Link>
+            <Link to="/student/profile" className="font-semibold underline">{t('Complete your profile to get better recommendations')}</Link>
           </Alert>
         )}
 
@@ -95,16 +96,16 @@ function StudentDashboard() {
 
         <section>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">Recommended for you</h2>
-            <Link to="/student/recommendations" className="text-sm font-semibold text-neutral-600 hover:text-black">View all</Link>
+            <h2 className="text-xl font-bold">{t('Recommended for you')}</h2>
+            <Link to="/student/recommendations" className="text-sm font-semibold text-neutral-600 hover:text-black">{t('View all')}</Link>
           </div>
           {recommendations.length === 0 ? (
             <div className="mt-4">
               {hasPreferences ? (
-                <EmptyState title="No matching homes yet" message="Try adding more cities to your preferences." />
+                <EmptyState title={t('No matching homes yet')} message={t('Try adding more cities to your preferences.')} />
               ) : (
-                <EmptyState title="Tell us what you're looking for" message="Add your budget and preferences so we can rank homes for you.">
-                  <Link to="/student/profile?tab=housing" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Set your preferences</Link>
+                <EmptyState title={t('Tell us what you\'re looking for')} message={t('Add your budget and preferences so we can rank homes for you.')}>
+                  <Link to="/student/profile?tab=housing" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Set your preferences')}</Link>
                 </EmptyState>
               )}
             </div>

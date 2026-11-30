@@ -3,6 +3,7 @@ import { BadgeCheck, Heart, MapPin, Share2, TriangleAlert } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import { GENDER_POLICIES, ROOM_TYPES, STALE_AFTER_DAYS } from '../../utils/constants'
 import { formatDaysAgo, getDaysAgo } from '../../utils/formatDate'
+import { t } from '../../utils/i18n'
 
 const chipClasses = 'rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700'
 
@@ -13,14 +14,14 @@ function DormHeader({ dorm, showSaveButton, isSaved, onToggleSave, showShareButt
   const roomType = ROOM_TYPES.find((item) => item.value === dorm.roomType)
   const genderPolicy = GENDER_POLICIES.find((item) => item.value === dorm.genderPolicy)
   // A draft may have only part of the address
-  const address = [dorm.location?.address, dorm.location?.city].filter(Boolean).join(', ')
+  const address = [dorm.location?.address, t(dorm.location?.city)].filter(Boolean).join(', ')
 
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href)
-      setShareMessage('Link copied')
+      setShareMessage(t('Link copied'))
     } catch {
-      setShareMessage('Could not copy the link')
+      setShareMessage(t('Could not copy the link'))
     }
     setTimeout(() => setShareMessage(''), 2000)
   }
@@ -31,7 +32,7 @@ function DormHeader({ dorm, showSaveButton, isSaved, onToggleSave, showShareButt
         <div className="flex flex-wrap gap-2">
           {roomType && <span className={chipClasses}>{roomType.label}</span>}
           {genderPolicy && <span className={chipClasses}>{genderPolicy.label}</span>}
-          {dorm.availability === 'full' && <span className="rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">Currently full</span>}
+          {dorm.availability === 'full' && <span className="rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">{t('Currently full')}</span>}
         </div>
 
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{dorm.title}</h1>
@@ -59,12 +60,12 @@ function DormHeader({ dorm, showSaveButton, isSaved, onToggleSave, showShareButt
             'text-amber-800',  // Dark amber text
           ].join(' ')}>
             <TriangleAlert size={16} aria-hidden="true" />
-            Availability confirmed {formatDaysAgo(dorm.lastConfirmedAt)}. Ask the owner if it is still free.
+           {t('Availability confirmed {0}. Ask the owner if it is still free.', [formatDaysAgo(dorm.lastConfirmedAt)])}
           </p>
         ) : (
           <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-neutral-700">
             <BadgeCheck size={16} aria-hidden="true" />
-            Availability confirmed {formatDaysAgo(dorm.lastConfirmedAt)}
+           {t('Availability confirmed {0}', [formatDaysAgo(dorm.lastConfirmedAt)])}
           </p>
         )}
       </div>
@@ -75,13 +76,13 @@ function DormHeader({ dorm, showSaveButton, isSaved, onToggleSave, showShareButt
         {showShareButton && (
           <Button variant="secondary" onClick={handleShare}>
             <Share2 size={16} aria-hidden="true" />
-            Share
+           {t('Share')}
           </Button>
         )}
         {showSaveButton && (
           <Button variant="secondary" onClick={() => onToggleSave(dorm._id)} aria-pressed={isSaved}>
             <Heart size={16} className={isSaved ? 'fill-black' : ''} aria-hidden="true" />
-            {isSaved ? 'Saved' : 'Save'}
+            {isSaved ? t('Saved') : t('Save')}
           </Button>
         )}
       </div>

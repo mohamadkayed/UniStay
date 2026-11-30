@@ -6,6 +6,7 @@ import Input from '../../components/ui/Input'
 import { resendVerification } from '../../services/authService'
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import { isValidEmail } from '../../utils/validators'
+import { t } from '../../utils/i18n'
 
 const COOLDOWN_SECONDS = 60
 
@@ -29,7 +30,7 @@ function ResendEmail({ email }) {
     // Use the email from the URL if we have it, otherwise the one the user typed
     const emailToSend = email || typedEmail.trim()
     if (!isValidEmail(emailToSend)) {
-      setEmailError('Enter a valid email')
+      setEmailError(t('Enter a valid email'))
       return
     }
     setEmailError('')
@@ -39,28 +40,28 @@ function ResendEmail({ email }) {
 
     try {
       await resendVerification(emailToSend)
-      setSuccessMessage('A new verification link is on its way.')
+      setSuccessMessage(t('A new verification link is on its way.'))
       setSecondsLeft(COOLDOWN_SECONDS)
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not resend the email. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not resend the email. Please try again.')))
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="w-full space-y-4 text-left">
+    <div className="w-full space-y-4 text-start">
       {successMessage && <Alert type="success">{successMessage}</Alert>}
       {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
       {!email && (
-        <Input id="resendEmail" label="Your email" type="email" autoComplete="email"
+        <Input id="resendEmail" label={t('Your email')} type="email" autoComplete="email"
           value={typedEmail} onChange={(event) => setTypedEmail(event.target.value)} error={emailError} />
       )}
 
       <Button onClick={handleResend} isLoading={isLoading} disabled={secondsLeft > 0} size="lg" className="w-full">
         {!isLoading && <RotateCw size={18} aria-hidden="true" />}
-        {secondsLeft > 0 ? `Resend again in ${secondsLeft}s` : 'Resend email'}
+        {secondsLeft > 0 ? t('Resend again in {0}s', [secondsLeft]) : t('Resend email')}
       </Button>
     </div>
   )

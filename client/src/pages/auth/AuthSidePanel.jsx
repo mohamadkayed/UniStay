@@ -1,10 +1,11 @@
 import heroImage from '../../assets/images/hero-living-room.jpg'
 import markWhite from '../../assets/logo/unistay-mark-white.svg'
+import { t } from '../../utils/i18n'
 
 const benefits = [
-  'See the full monthly cost before you call',
-  'Compare commute time to your campus',
-  'Message verified owners in one inbox',
+  t('See the full monthly cost before you call'),
+  t('Compare commute time to your campus'),
+  t('Message verified owners in one inbox'),
 ]
 
 // Dark "Why UniStay" panel shown next to the auth forms on large screens
@@ -23,15 +24,15 @@ function AuthSidePanel() {
       'text-white',       // White text
       'lg:flex',          // Flexbox layout
     ].join(' ')}>
-      <img src={markWhite} alt="" className="absolute -right-24 -top-24 w-96 opacity-[0.07]" />
+      <img src={markWhite} alt="" className="absolute -end-24 -top-24 w-96 opacity-[0.07]" />
 
       <div className="relative">
-        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">Why UniStay</p>
-        <h2 className="mt-3 max-w-md text-4xl font-extrabold tracking-tight">Your next chapter starts here.</h2>
+        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">{t('Why UniStay')}</p>
+        <h2 className="mt-3 max-w-md text-4xl font-extrabold tracking-tight">{t('Your next chapter starts here.')}</h2>
       </div>
 
       <div className="relative max-w-lg rounded-xl bg-white p-3">
-        <img src={heroImage} alt="Bright furnished student room" className="h-80 w-full rounded-lg object-cover" />
+        <img src={heroImage} alt={t('Bright furnished student room')} className="h-80 w-full rounded-lg object-cover" />
       </div>
 
       <ul className="relative space-y-4">

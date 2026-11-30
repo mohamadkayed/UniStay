@@ -21,7 +21,7 @@ export async function resendVerification(req, res) {
 }
 
 export async function login(req, res) {
-  const { token, user } = await authService.loginUser(req.body)
+  const { token, user } = await authService.loginUser(req.body, req.isMobile)
   res.json({ token, user })
 }
 

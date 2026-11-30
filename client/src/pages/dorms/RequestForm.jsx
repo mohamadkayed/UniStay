@@ -11,6 +11,7 @@ import { POLICY_FOR_GENDER, ROLES } from '../../utils/constants'
 import { getTodayText } from '../../utils/formatDate'
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import ExistingRequest from './ExistingRequest'
+import { t } from '../../utils/i18n'
 
 const MIN_MESSAGE_LENGTH = 10
 const OPEN_STATUSES = ['pending', 'accepted'] // a cancelled or rejected request can be sent again
@@ -38,10 +39,10 @@ function RequestForm({ dormId, ownerName, genderPolicy }) {
   if (user?.gender && genderPolicy !== POLICY_FOR_GENDER[user.gender]) {
     return (
       <section id="request-form" className="scroll-mt-24 rounded-xl border border-neutral-200 bg-white p-5 text-center">
-        <p className="font-semibold">This home is for {genderPolicy} only</p>
-        <p className="mt-1 text-sm text-neutral-600">You can only send requests to dorms for your gender.</p>
+        <p className="font-semibold">{t('This home is for {0} only', [t(genderPolicy)])}</p>
+        <p className="mt-1 text-sm text-neutral-600">{t('You can only send requests to dorms for your gender.')}</p>
         <Link to={`/search?gender=${POLICY_FOR_GENDER[user.gender]}`} className="mt-3 inline-block rounded text-sm font-semibold underline hover:text-neutral-600">
-          See {POLICY_FOR_GENDER[user.gender]}-only dorms
+         {t('See {0}-only dorms', [t(POLICY_FOR_GENDER[user.gender])])}
         </Link>
       </section>
     )
@@ -51,7 +52,7 @@ function RequestForm({ dormId, ownerName, genderPolicy }) {
   if (!user) {
     return (
       <section id="request-form" className="scroll-mt-24 rounded-xl border border-neutral-200 bg-white p-5 text-center">
-        <p className="font-semibold">Interested in this home?</p>
+        <p className="font-semibold">{t('Interested in this home?')}</p>
         <Link to="/login" state={{ from: location.pathname }} className={[
           'mt-3',                  // Space outside, top: 0.75rem
           'block',                 // Show as a block
@@ -63,7 +64,7 @@ function RequestForm({ dormId, ownerName, genderPolicy }) {
           'text-white',            // White text
           'hover:bg-neutral-800',  // On hover: dark gray background
         ].join(' ')}>
-          Log in to contact the owner
+         {t('Log in to contact the owner')}
         </Link>
       </section>
     )
@@ -80,21 +81,21 @@ function RequestForm({ dormId, ownerName, genderPolicy }) {
 
     // Dates are "YYYY-MM-DD" text, so comparing them as text works for "not in the past"
     const formErrors = {}
-    if (message.trim().length < MIN_MESSAGE_LENGTH) formErrors.message = `Write at least ${MIN_MESSAGE_LENGTH} characters`
-    if (!moveInDate) formErrors.moveInDate = 'Choose a move-in date'
-    else if (moveInDate < getTodayText()) formErrors.moveInDate = 'The move-in date cannot be in the past'
+    if (message.trim().length < MIN_MESSAGE_LENGTH) formErrors.message = t('Write at least {0} characters', [MIN_MESSAGE_LENGTH])
+    if (!moveInDate) formErrors.moveInDate = t('Choose a move-in date')
+    else if (moveInDate < getTodayText()) formErrors.moveInDate = t('The move-in date cannot be in the past')
     setErrors(formErrors)
     if (Object.keys(formErrors).length > 0) return
 
     setIsLoading(true)
     try {
       await sendRequest({ dormId, message: message.trim(), moveInDate })
-      setSuccessMessage(`Your request was sent to ${ownerName}. You'll get a notification when they reply.`)
+      setSuccessMessage(t('Your request was sent to {0}. You\'ll get a notification when they reply.', [ownerName]))
       setMessage('')
       setMoveInDate('')
       myRequest.refetch() // the form turns into "Open the conversation"
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not send your request. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not send your request. Please try again.')))
     } finally {
       setIsLoading(false)
     }
@@ -102,19 +103,19 @@ function RequestForm({ dormId, ownerName, genderPolicy }) {
 
   return (
     <section id="request-form" className="scroll-mt-24 rounded-xl border border-neutral-200 bg-white p-5">
-      <h2 className="font-bold">Send a request to {ownerName}</h2>
+      <h2 className="font-bold">{t('Send a request to {0}', [ownerName])}</h2>
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
         {successMessage && <Alert type="success">{successMessage}</Alert>}
         {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
         <div>
-          <label htmlFor="requestMessage" className="mb-1.5 block text-sm font-medium">Message</label>
+          <label htmlFor="requestMessage" className="mb-1.5 block text-sm font-medium">{t('Message')}</label>
           <textarea
             id="requestMessage"
             rows={4}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="Hi, is the room still free? Is the deposit refundable?"
+            placeholder={t('Hi, is the room still free? Is the deposit refundable?')}
             aria-invalid={errors.message ? 'true' : 'false'}
             className={`w-full rounded-lg border px-3 py-2.5 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black ${
               errors.message ? 'border-red-500' : 'border-neutral-300'
@@ -123,12 +124,12 @@ function RequestForm({ dormId, ownerName, genderPolicy }) {
           {errors.message && <p className="mt-1.5 text-sm text-red-600">{errors.message}</p>}
         </div>
 
-        <Input id="moveInDate" label="Move-in date" type="date" min={getTodayText()}
+        <Input id="moveInDate" label={t('Move-in date')} type="date" min={getTodayText()}
           value={moveInDate} onChange={(event) => setMoveInDate(event.target.value)} error={errors.moveInDate} />
 
         <Button type="submit" size="lg" isLoading={isLoading} className="w-full">
-          {!isLoading && <Send size={18} aria-hidden="true" />}
-          {isLoading ? 'Sending...' : 'Send request'}
+          {!isLoading && <Send size={18} aria-hidden="true" className="rtl:-scale-x-100" />}
+          {isLoading ? t('Sending...') : t('Send request')}
         </Button>
       </form>
     </section>

@@ -3,6 +3,7 @@ import { getDistanceKm } from './distance'
 import { POLICY_FOR_GENDER } from './constants'
 import { formatPrice } from './formatPrice'
 import { getDaysAgo } from './formatDate'
+import { t } from './i18n'
 
 // The points add up to 100, so the score reads as a percentage match
 const WEIGHTS = {
@@ -49,9 +50,9 @@ export function scoreDorm(dorm, profile, university) {
   const monthlyTotal = calculateMonthlyTotal({ rent: dorm.rent, costs: dorm.extraCosts })
   if (monthlyTotal <= maxBudget) {
     score += WEIGHTS.budget
-    reasons.push('Within your budget')
+    reasons.push(t('Within your budget'))
   } else {
-    warning = `Over your budget by ${formatPrice(monthlyTotal - maxBudget)}`
+    warning = t('Over your budget by {0}', [formatPrice(monthlyTotal - maxBudget)])
     if (monthlyTotal <= maxBudget * OVER_BUDGET_LIMIT) score += Math.round(WEIGHTS.budget / 2)
   }
 
@@ -59,7 +60,7 @@ export function scoreDorm(dorm, profile, university) {
     const km = getDistanceKm(university, dorm.location)
     const distancePoints = getDistancePoints(km)
     score += distancePoints
-    if (distancePoints > 0) reasons.push(`${km} km from ${university.shortName || university.name}`)
+    if (distancePoints > 0) reasons.push(t('{0} km from {1}', [km, university.shortName || university.name]))
   }
 
   // No preference chosen means any room type or amenity list is fine, so full points but no reason to show
@@ -67,7 +68,7 @@ export function scoreDorm(dorm, profile, university) {
     score += WEIGHTS.roomType
   } else if (roomTypes.includes(dorm.roomType)) {
     score += WEIGHTS.roomType
-    reasons.push('Your preferred room type')
+    reasons.push(t('Your preferred room type'))
   }
 
   const matchedAmenities = amenities.filter((amenity) => dorm.amenities.includes(amenity)).length
@@ -75,17 +76,17 @@ export function scoreDorm(dorm, profile, university) {
     score += WEIGHTS.amenities
   } else {
     score += Math.round((matchedAmenities / amenities.length) * WEIGHTS.amenities)
-    if (matchedAmenities === amenities.length) reasons.push('Has all your amenities')
-    else if (matchedAmenities > 0) reasons.push(`Has ${matchedAmenities} of ${amenities.length} amenities`)
+    if (matchedAmenities === amenities.length) reasons.push(t('Has all your amenities'))
+    else if (matchedAmenities > 0) reasons.push(t('Has {0} of {1} amenities', [matchedAmenities, amenities.length]))
   }
 
   const daysSinceConfirmed = getDaysAgo(dorm.lastConfirmedAt)
   if (daysSinceConfirmed <= 7) {
     score += WEIGHTS.freshness
-    reasons.push('Confirmed this week')
+    reasons.push(t('Confirmed this week'))
   } else if (daysSinceConfirmed <= 30) {
     score += Math.round(WEIGHTS.freshness / 2)
-    reasons.push('Confirmed this month')
+    reasons.push(t('Confirmed this month'))
   }
 
   return { score, reasons, warning }

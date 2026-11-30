@@ -7,6 +7,7 @@ import Textarea from '../../../components/ui/Textarea'
 import { reviewListing } from '../../../services/adminService'
 import { LISTING_REJECT_REASONS } from '../../../utils/constants'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
+import { t } from '../../../utils/i18n'
 
 const MESSAGE_MIN = 5 // the same limits as the server (admin.rules.js)
 const MESSAGE_MAX = 1000
@@ -34,9 +35,9 @@ function DecisionPanel({ listing, onDone }) {
     try {
       // An approval sends no message: the server writes the default "your listing is live" text
       const result = await reviewListing(listing._id, decision, decision === 'rejected' ? message.trim() : '')
-      onDone(result, decision === 'approved' ? `"${listing.title}" is now live.` : `"${listing.title}" was sent back to the owner.`)
+      onDone(result, decision === 'approved' ? t('"{0}" is now live.', [listing.title]) : t('"{0}" was sent back to the owner.', [listing.title]))
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not save the decision. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not save the decision. Please try again.')))
       setSending('')
     }
   }
@@ -44,7 +45,7 @@ function DecisionPanel({ listing, onDone }) {
   const handleReject = (event) => {
     event.preventDefault()
     if (message.trim().length < MESSAGE_MIN) {
-      setMessageError('Tell the owner what to fix: choose a reason or write a message')
+      setMessageError(t('Tell the owner what to fix: choose a reason or write a message'))
       return
     }
     setMessageError('')
@@ -53,23 +54,23 @@ function DecisionPanel({ listing, onDone }) {
 
   return (
     <section className="space-y-4 rounded-xl border-2 border-black bg-white p-5">
-      <h2 className="font-bold">Your decision</h2>
+      <h2 className="font-bold">{t('Your decision')}</h2>
       {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
       <Button className="w-full" onClick={() => sendDecision('approved')} isLoading={sending === 'approved'} disabled={Boolean(sending)}>
         {sending !== 'approved' && <Check size={16} aria-hidden="true" />}
-        {sending === 'approved' ? 'Approving...' : 'Approve listing'}
+        {sending === 'approved' ? t('Approving...') : t('Approve listing')}
       </Button>
 
       <form onSubmit={handleReject} noValidate className="space-y-3 border-t border-neutral-200 pt-4">
-        <Select id="rejectReason" label="Reject: common reason" placeholder="Choose a reason (optional)"
+        <Select id="rejectReason" label={t('Reject: common reason')} placeholder={t('Choose a reason (optional)')}
           options={LISTING_REJECT_REASONS} value={reason} onChange={handleReasonChange} />
-        <Textarea id="rejectMessage" label="Message to the owner" rows={4} maxLength={MESSAGE_MAX} value={message}
+        <Textarea id="rejectMessage" label={t('Message to the owner')} rows={4} maxLength={MESSAGE_MAX} value={message}
           onChange={(event) => setMessage(event.target.value)} error={messageError}
-          hint="The owner reads this on their feedback page." />
+          hint={t('The owner reads this on their feedback page.')} />
         <Button type="submit" variant="secondary" className="w-full" isLoading={sending === 'rejected'} disabled={Boolean(sending)}>
           {sending !== 'rejected' && <X size={16} aria-hidden="true" />}
-          {sending === 'rejected' ? 'Rejecting...' : 'Reject with message'}
+          {sending === 'rejected' ? t('Rejecting...') : t('Reject with message')}
         </Button>
       </form>
     </section>

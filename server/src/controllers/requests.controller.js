@@ -14,6 +14,11 @@ export async function getRequest(req, res) {
   res.json(await requestsService.getRequest(req.user, req.params.id))
 }
 
+export async function markRead(req, res) {
+  await requestsService.markRequestRead(req.user, req.params.id)
+  res.json({ message: 'Messages marked as read.' })
+}
+
 export async function addMessage(req, res) {
   res.status(201).json(await requestsService.addMessage(req.user, req.params.id, req.body.text))
 }

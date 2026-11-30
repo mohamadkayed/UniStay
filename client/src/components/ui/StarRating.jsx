@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react'
+import { plural, t } from '../../utils/i18n'
 
 const STARS = [1, 2, 3, 4, 5]
 
@@ -12,7 +13,7 @@ function getStarClasses(star, value) {
 function StarRating({ value = 0, onChange, label, name, error, size = 20 }) {
   if (!onChange) {
     return (
-      <span role="img" aria-label={`${value} out of 5 stars`} className="inline-flex gap-0.5">
+      <span role="img" aria-label={t('{0} out of 5 stars', [value])} className="inline-flex gap-0.5">
         {STARS.map((star) => (
           <Star key={star} size={size} className={getStarClasses(star, value)} aria-hidden="true" />
         ))}
@@ -28,7 +29,7 @@ function StarRating({ value = 0, onChange, label, name, error, size = 20 }) {
           <label key={star} className="cursor-pointer rounded has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-black">
             <input type="radio" name={name} value={star} checked={value === star} onChange={() => onChange(star)} className="sr-only" />
             <Star size={size} className={getStarClasses(star, value)} aria-hidden="true" />
-            <span className="sr-only">{star === 1 ? '1 star' : `${star} stars`}</span>
+            <span className="sr-only">{plural(star, '1 star', '{0} stars')}</span>
           </label>
         ))}
       </div>

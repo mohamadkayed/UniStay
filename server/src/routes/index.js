@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import adminRoutes from './admin.routes.js'
+import costRoutes from './cost.routes.js'
 import authRoutes from './auth.routes.js'
 import listingsRoutes from './listings.routes.js'
 import notificationsRoutes from './notifications.routes.js'
@@ -23,6 +24,7 @@ router.use('/notifications', notificationsRoutes)
 router.use('/requests', requestsRoutes)
 router.use('/roommates', roommatesRoutes)
 router.use('/reports', reportsRoutes)
+router.use('/cost', costRoutes)
 router.use('/owner', ownerRoutes)
 router.use('/reviews', reviewsRoutes)
 router.use('/admin', adminRoutes)

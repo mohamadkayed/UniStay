@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import logo from '../assets/logo/unistay-logo-black.svg'
+import { t } from '../utils/i18n'
 
 function Footer() {
   const { user } = useAuth()
@@ -20,18 +21,18 @@ function Footer() {
         'sm:px-6',             // From 640px wide: space inside, left and right: 1.5rem
       ].join(' ')}>
         <div>
-          <img src={logo} alt="UniStay" className="h-7 w-auto" />
-          <p className="mt-2 text-sm text-neutral-500">Smart student housing for Lebanon</p>
+          <img src={logo} alt={t('UniStay')} className="h-7 w-auto" />
+          <p className="mt-2 text-sm text-neutral-500">{t('Smart student housing for Lebanon')}</p>
         </div>
         <div className="flex gap-4 text-sm text-neutral-600">
-          <Link to="/search" className="hover:text-black">Find dorms</Link>
-          <Link to="/calculator" className="hover:text-black">Cost calculator</Link>
+          <Link to="/search" className="hover:text-black">{t('Find dorms')}</Link>
+          <Link to="/calculator" className="hover:text-black">{t('Cost calculator')}</Link>
           {/* Sign-up for owners: only for visitors, a logged-in user already has an account */}
-          {!user && <Link to="/register?role=owner" className="hover:text-black">For owners</Link>}
+          {!user && <Link to="/register?role=owner" className="hover:text-black">{t('For owners')}</Link>}
         </div>
       </div>
       <p className="border-t border-neutral-100 py-4 text-center text-xs text-neutral-400">
-        © {new Date().getFullYear()} UniStay · Lebanon
+       {t('© {0} UniStay · Lebanon', [new Date().getFullYear()])}
       </p>
     </footer>
   )

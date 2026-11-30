@@ -1,5 +1,6 @@
 import StarRating from '../../../components/ui/StarRating'
 import { REVIEW_CATEGORIES } from '../../../utils/constants'
+import { plural, t } from '../../../utils/i18n'
 
 const STARS = [5, 4, 3, 2, 1]
 
@@ -12,10 +13,10 @@ function ReviewSummary({ summary }) {
       <div>
         <p className="text-5xl font-extrabold tracking-tight">{summary.average ?? '–'}</p>
         <div className="mt-2"><StarRating value={summary.average || 0} size={18} /></div>
-        <p className="mt-1 text-sm text-neutral-500">{summary.count} {summary.count === 1 ? 'review' : 'reviews'}</p>
+        <p className="mt-1 text-sm text-neutral-500">{plural(summary.count, '1 review', '{0} reviews')}</p>
       </div>
 
-      <ul className="space-y-1.5 text-sm" aria-label="Stars distribution">
+      <ul className="space-y-1.5 text-sm" aria-label={t('Stars distribution')}>
         {STARS.map((stars) => {
           const count = summary.stars[stars] || 0
           // The bar's width is this star's share of all reviews
@@ -26,7 +27,7 @@ function ReviewSummary({ summary }) {
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-neutral-100">
                 <div className="h-full rounded-full bg-black" style={{ width: `${percent}%` }} />
               </div>
-              <span className="w-6 shrink-0 text-right text-neutral-500">{count}</span>
+              <span className="w-6 shrink-0 text-end text-neutral-500">{count}</span>
             </li>
           )
         })}

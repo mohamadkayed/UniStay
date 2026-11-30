@@ -1,10 +1,11 @@
 import { Heart, MessageSquare } from 'lucide-react'
 import heroImage from '../../assets/images/room-single-window.jpg'
 import markWhite from '../../assets/logo/unistay-mark-white.svg'
+import { t } from '../../utils/i18n'
 
 const highlights = [
-  { Icon: Heart, title: 'Your saved homes', text: 'Your wishlist stays on your account' },
-  { Icon: MessageSquare, title: 'Owner replies', text: 'All your inquiries in one inbox' },
+  { Icon: Heart, title: t('Your saved homes'), text: t('Your wishlist stays on your account') },
+  { Icon: MessageSquare, title: t('Owner replies'), text: t('All your inquiries in one inbox') },
 ]
 
 // Dark panel next to the login form on large screens
@@ -23,15 +24,15 @@ function LoginSidePanel() {
       'text-white',       // White text
       'lg:flex',          // Flexbox layout
     ].join(' ')}>
-      <img src={markWhite} alt="" className="absolute -right-24 -top-24 w-96 opacity-[0.07]" />
+      <img src={markWhite} alt="" className="absolute -end-24 -top-24 w-96 opacity-[0.07]" />
 
       <div className="relative">
-        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">Pick up where you left off</p>
-        <h2 className="mt-3 max-w-md text-4xl font-extrabold tracking-tight">Your saved homes are waiting.</h2>
+        <p className="text-sm font-semibold uppercase tracking-wide text-neutral-400">{t('Pick up where you left off')}</p>
+        <h2 className="mt-3 max-w-md text-4xl font-extrabold tracking-tight">{t('Your saved homes are waiting.')}</h2>
       </div>
 
       <div className="relative max-w-lg rounded-xl bg-white p-3">
-        <img src={heroImage} alt="Furnished single student room" className="h-64 w-full rounded-lg object-cover" />
+        <img src={heroImage} alt={t('Furnished single student room')} className="h-64 w-full rounded-lg object-cover" />
       </div>
 
       <ul className="relative max-w-lg space-y-3">

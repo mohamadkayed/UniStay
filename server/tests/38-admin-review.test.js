@@ -38,7 +38,7 @@ for (const [index, [name, role, fullName]] of people.entries()) {
 }
 const base = await col('listings').findOne({ title: 'Gemmayzeh Single Room' })
 delete base._id
-const listingId = (await col('listings').insertOne({ ...base, isSeed: false, title: 'AR Flow Studio', owner: id['ar.owner'], status: 'draft', adminFeedback: [], lastConfirmedAt: now, createdAt: now, updatedAt: now })).insertedId
+const listingId = (await col('listings').insertOne({ ...base, isSeed: false, title: 'AR Flow Studio', owner: id['ar.owner'], status: 'draft', proofDocument: { name: 'deed.pdf', url: 'seed-deed-hadi-nasser.pdf', uploadedAt: now }, adminFeedback: [], lastConfirmedAt: now, createdAt: now, updatedAt: now })).insertedId
 
 const loginRes = async (email) => fetch(`${API_URL}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: PW }) })
 const login = async (email) => (await (await loginRes(email)).json()).token

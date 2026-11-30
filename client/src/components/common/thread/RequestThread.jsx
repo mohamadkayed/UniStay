@@ -11,6 +11,7 @@ import { REQUEST_STATUSES } from '../../../utils/constants'
 import { photoUrl } from '../../../utils/photoUrl'
 import MessageForm from './MessageForm'
 import ThreadMessages from './ThreadMessages'
+import { t } from '../../../utils/i18n'
 
 // One conversation about a dorm request, used by BOTH the student (/student/requests) and the owner (/owner/requests).
 // Everything that is the same for both lives here: loading, the header, the messages, the message box.
@@ -27,12 +28,12 @@ function RequestThread({ requestId, listPath, onChange, renderDetails, renderAcc
   // Only on phones: the list and the thread are separate pages there
   const backLink = (
     <Link to={listPath} className="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-neutral-600 hover:text-black lg:hidden">
-      <ArrowLeft size={16} aria-hidden="true" />
-      All requests
+      <ArrowLeft size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+     {t('All requests')}
     </Link>
   )
 
-  if (isLoading && !request) return <div className="py-20"><Loader size={32} label="Loading the conversation" /></div>
+  if (isLoading && !request) return <div className="py-20"><Loader size={32} label={t('Loading the conversation')} /></div>
 
   if (error) {
     return (
@@ -40,7 +41,7 @@ function RequestThread({ requestId, listPath, onChange, renderDetails, renderAcc
         {backLink}
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </div>
     )
@@ -65,7 +66,7 @@ function RequestThread({ requestId, listPath, onChange, renderDetails, renderAcc
   }
 
   return (
-    <section aria-label={`Conversation about ${request.dorm.title}`} className="min-w-0 space-y-4">
+    <section aria-label={t('Conversation about {0}', [request.dorm.title])} className="min-w-0 space-y-4">
       {backLink}
 
       <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
@@ -81,7 +82,7 @@ function RequestThread({ requestId, listPath, onChange, renderDetails, renderAcc
             <Badge variant={status?.badge}>{status?.label || request.status}</Badge>
             <Button variant="secondary" onClick={handleUpdate} isLoading={isLoading}>
               {!isLoading && <RotateCw size={16} aria-hidden="true" />}
-              Refresh
+             {t('Refresh')}
             </Button>
           </div>
         </div>
@@ -91,7 +92,7 @@ function RequestThread({ requestId, listPath, onChange, renderDetails, renderAcc
         <ThreadMessages messages={messages} />
 
         {isClosed ? (
-          <p className="border-t border-neutral-200 p-4 text-sm text-neutral-500">This request is {status?.label.toLowerCase()}, so no more messages can be sent.</p>
+          <p className="border-t border-neutral-200 p-4 text-sm text-neutral-500">{t('This request is {0}, so no more messages can be sent.', [status?.label.toLowerCase()])}</p>
         ) : (
           <MessageForm requestId={requestId} onSent={handleSent} />
         )}

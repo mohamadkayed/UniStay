@@ -2,7 +2,7 @@ import { getListingsCollection } from '../models/listings.model.js'
 import { getUsersCollection } from '../models/users.model.js'
 import { getVerificationRequestsCollection } from '../models/verificationRequests.model.js'
 import { AppError } from '../utils/AppError.js'
-import { documentPath, isDocumentFileName } from '../utils/documentUpload.js'
+import { findDocumentFile } from '../utils/documentUpload.js'
 import { toObjectId } from '../utils/objectId.js'
 import { pageInfo, readPage } from '../utils/pagination.js'
 import { logAction } from './log.service.js'
@@ -49,8 +49,8 @@ async function findLatestRequest(userId) {
 export async function getDocumentFile(userId) {
   const request = await findLatestRequest(userId)
   const fileName = request?.documents[0]?.url
-  if (!fileName || !isDocumentFileName(fileName)) throw new AppError('This owner has no document.', 404)
-  return { filePath: documentPath(fileName), downloadName: request.documents[0].name || fileName }
+  if (!fileName) throw new AppError('This owner has no document.', 404)
+  return { filePath: findDocumentFile(fileName), downloadName: request.documents[0].name || fileName }
 }
 
 // status: 'approved' (the owner gets the "Verified owner" badge) or 'rejected' (note required: the owner reads it)

@@ -10,6 +10,7 @@ import { getUniversities } from '../../services/universityService'
 import { SORT_OPTIONS } from '../../utils/constants'
 import SearchResults from './SearchResults'
 import { readFilters, toSearchParams } from './searchFilters'
+import { plural, t } from '../../utils/i18n'
 
 const RESULTS_PER_PAGE = 9
 
@@ -60,18 +61,18 @@ function SearchDorms() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {result ? `${result.total} ${result.total === 1 ? 'dorm' : 'dorms'} found` : 'Searching dorms...'}
-            {selectedUniversity && <span className="text-neutral-500"> near {selectedUniversity.shortName}</span>}
+            {result ? plural(result.total, '1 dorm found', '{0} dorms found') : t('Searching dorms...')}
+            {selectedUniversity && <span className="text-neutral-500"> {t('near {0}', [selectedUniversity.shortName])}</span>}
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">The all-in price adds generator, electricity, water and internet to the rent.</p>
+          <p className="mt-1 text-sm text-neutral-500">{t('The all-in price adds generator, electricity, water and internet to the rent.')}</p>
         </div>
 
         <div className="flex items-end gap-3">
           <Button variant="secondary" onClick={() => setIsFiltersOpen(true)} className="lg:hidden">
             <SlidersHorizontal size={16} aria-hidden="true" />
-            Filters
+           {t('Filters')}
           </Button>
-          <Select id="sort" label="Sort by" placeholder="" options={SORT_OPTIONS}
+          <Select id="sort" label={t('Sort by')} placeholder="" options={SORT_OPTIONS}
             value={filters.sort} onChange={handleSortChange} className="w-48" />
         </div>
       </div>

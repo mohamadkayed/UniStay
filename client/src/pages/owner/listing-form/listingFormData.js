@@ -1,4 +1,5 @@
 import { LISTING_COST_FIELDS, LISTING_LIMITS } from '../../../utils/constants'
+import { t } from '../../../utils/i18n'
 
 // Inputs give text, so every number is kept as text in the form and turned into a number only when saving
 export const EMPTY_FORM = {
@@ -86,27 +87,27 @@ const isWholeNumber = (text, min, max) => isNumberText(text) && Number.isInteger
 // required: the field must be filled before "Next". A draft may skip it, but what is filled must still be valid.
 const STEP_FIELDS = [
   [
-    { name: 'title', required: true, check: (form) => (form.title.trim().length < LISTING_LIMITS.TITLE_MIN || form.title.trim().length > LISTING_LIMITS.TITLE_MAX ? `Write between ${LISTING_LIMITS.TITLE_MIN} and ${LISTING_LIMITS.TITLE_MAX} characters` : '') },
-    { name: 'description', required: true, check: (form) => (form.description.trim().length < LISTING_LIMITS.DESCRIPTION_MIN ? `Write at least ${LISTING_LIMITS.DESCRIPTION_MIN} characters (${form.description.trim().length} so far)` : '') },
+    { name: 'title', required: true, check: (form) => (form.title.trim().length < LISTING_LIMITS.TITLE_MIN || form.title.trim().length > LISTING_LIMITS.TITLE_MAX ? t('Write between {0} and {1} characters', [LISTING_LIMITS.TITLE_MIN, LISTING_LIMITS.TITLE_MAX]) : '') },
+    { name: 'description', required: true, check: (form) => (form.description.trim().length < LISTING_LIMITS.DESCRIPTION_MIN ? t('Write at least {0} characters ({1} so far)', [LISTING_LIMITS.DESCRIPTION_MIN, form.description.trim().length]) : '') },
   ],
   [
-    { name: 'city', required: true, check: (form) => (form.city ? '' : 'Choose the city') },
-    { name: 'address', required: true, check: (form) => (form.address.trim().length < 3 ? 'Enter the street and building' : '') },
-    { name: 'university', required: true, check: (form) => (form.university ? '' : 'Choose the nearest university') },
-    { name: 'lat', required: true, check: (form) => (isNumberText(form.lat) && Math.abs(Number(form.lat)) <= 90 ? '' : 'Enter a latitude between -90 and 90') },
-    { name: 'lng', required: true, check: (form) => (isNumberText(form.lng) && Math.abs(Number(form.lng)) <= 180 ? '' : 'Enter a longitude between -180 and 180') },
+    { name: 'city', required: true, check: (form) => (form.city ? '' : t('Choose the city')) },
+    { name: 'address', required: true, check: (form) => (form.address.trim().length < 3 ? t('Enter the street and building') : '') },
+    { name: 'university', required: true, check: (form) => (form.university ? '' : t('Choose the nearest university')) },
+    { name: 'lat', required: true, check: (form) => (isNumberText(form.lat) && Math.abs(Number(form.lat)) <= 90 ? '' : t('Enter a latitude between -90 and 90')) },
+    { name: 'lng', required: true, check: (form) => (isNumberText(form.lng) && Math.abs(Number(form.lng)) <= 180 ? '' : t('Enter a longitude between -180 and 180')) },
   ],
   [
-    { name: 'propertyType', required: true, check: (form) => (form.propertyType ? '' : 'Choose the property type') },
-    { name: 'roomType', required: true, check: (form) => (form.roomType ? '' : 'Choose the room type') },
-    { name: 'genderPolicy', required: true, check: (form) => (form.genderPolicy ? '' : 'Choose who can live here') },
-    { name: 'capacity', required: true, check: (form) => (isWholeNumber(form.capacity, 1, LISTING_LIMITS.CAPACITY_MAX) ? '' : `Enter between 1 and ${LISTING_LIMITS.CAPACITY_MAX} students`) },
-    { name: 'availableRooms', required: true, check: (form) => (isWholeNumber(form.availableRooms, 0, Number(form.capacity) || LISTING_LIMITS.CAPACITY_MAX) ? '' : 'Enter 0 or more, and not more than the capacity') },
-    { name: 'rent', required: true, check: (form) => (isNumberText(form.rent) && Number(form.rent) > 0 ? '' : 'Enter a rent above 0') },
-    { name: 'deposit', required: false, check: (form) => (isNumberText(form.deposit) && Number(form.deposit) >= 0 ? '' : 'Enter 0 or more') },
+    { name: 'propertyType', required: true, check: (form) => (form.propertyType ? '' : t('Choose the property type')) },
+    { name: 'roomType', required: true, check: (form) => (form.roomType ? '' : t('Choose the room type')) },
+    { name: 'genderPolicy', required: true, check: (form) => (form.genderPolicy ? '' : t('Choose who can live here')) },
+    { name: 'capacity', required: true, check: (form) => (isWholeNumber(form.capacity, 1, LISTING_LIMITS.CAPACITY_MAX) ? '' : t('Enter between 1 and {0} students', [LISTING_LIMITS.CAPACITY_MAX])) },
+    { name: 'availableRooms', required: true, check: (form) => (isWholeNumber(form.availableRooms, 0, Number(form.capacity) || LISTING_LIMITS.CAPACITY_MAX) ? '' : t('Enter 0 or more, and not more than the capacity')) },
+    { name: 'rent', required: true, check: (form) => (isNumberText(form.rent) && Number(form.rent) > 0 ? '' : t('Enter a rent above 0')) },
+    { name: 'deposit', required: false, check: (form) => (isNumberText(form.deposit) && Number(form.deposit) >= 0 ? '' : t('Enter 0 or more')) },
   ],
   LISTING_COST_FIELDS.map((field) => ({
-    name: field.key, required: false, check: (form) => (isNumberText(form.costs[field.key]) && Number(form.costs[field.key]) >= 0 ? '' : 'Enter 0 or more'),
+    name: field.key, required: false, check: (form) => (isNumberText(form.costs[field.key]) && Number(form.costs[field.key]) >= 0 ? '' : t('Enter 0 or more')),
   })),
   [],
   [],

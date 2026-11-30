@@ -5,6 +5,7 @@ import Button from '../../../components/ui/Button'
 import StarRating from '../../../components/ui/StarRating'
 import { formatShortDate } from '../../../utils/formatDate'
 import ReplyBox from './ReplyBox'
+import { t } from '../../../utils/i18n'
 
 // One review in the owner's list: stars, comment, date, and the reply (or a box to write it)
 function ReviewItem({ review, onReplySaved }) {
@@ -25,7 +26,7 @@ function ReviewItem({ review, onReplySaved }) {
           <p className="truncate text-sm text-neutral-500">{review.listing.title} · {formatShortDate(review.createdAt)}</p>
         </div>
         <div className="flex items-center gap-2">
-          {!reply && <Badge variant="warning">Needs reply</Badge>}
+          {!reply && <Badge variant="warning">{t('Needs reply')}</Badge>}
           <StarRating value={review.overall} size={16} />
         </div>
       </div>
@@ -35,8 +36,8 @@ function ReviewItem({ review, onReplySaved }) {
       {reply && !isEditing ? (
         <div className="mt-4 rounded-lg bg-neutral-50 p-4 text-sm">
           <div className="flex items-start justify-between gap-3">
-            <p className="font-semibold">Your reply · <span className="font-normal text-neutral-500">{formatShortDate(reply.updatedAt || reply.createdAt)}</span></p>
-            <Button variant="ghost" onClick={() => setIsEditing(true)} className="-my-1.5"><Pencil size={14} aria-hidden="true" />Edit</Button>
+            <p className="font-semibold">{t('Your reply ·')} <span className="font-normal text-neutral-500">{formatShortDate(reply.updatedAt || reply.createdAt)}</span></p>
+            <Button variant="ghost" onClick={() => setIsEditing(true)} className="-my-1.5"><Pencil size={14} aria-hidden="true" />{t('Edit')}</Button>
           </div>
           <p className="mt-1 whitespace-pre-line break-words text-neutral-700">{reply.text}</p>
         </div>

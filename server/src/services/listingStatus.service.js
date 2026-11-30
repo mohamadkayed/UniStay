@@ -29,6 +29,8 @@ function findMissingFields(listing) {
   const { address, city, lat, lng } = listing.location || {}
   if (!address || !city || lat === undefined || lng === undefined) missing.location = 'Add the address, city and map position'
   if ((listing.photos || []).length < MIN_PHOTOS) missing.photos = `Add at least ${MIN_PHOTOS} photos`
+  // The admin checks it before approving: a deed or lease shows the owner may rent this place
+  if (!listing.proofDocument) missing.proof = 'Add a proof of ownership (a deed or a lease)'
   return missing
 }
 
@@ -58,8 +60,8 @@ export async function submitListing(ownerId, listingId) {
   const entry = isResubmit ? { status: 'resubmitted', message: 'Changes made and sent for review again.', createdAt: now } : null
   const submitted = await saveAndShow(listing._id, { status: 'pending', submittedAt: now }, entry)
 
-  const verb = isResubmit ? 'resubmitted after changes' : 'submitted'
-  await notifyAdmins('Listing waiting for review', `"${listing.title}" was ${verb} and needs your review.`, `/admin/moderation/${listing._id}`)
+  const message = isResubmit ? `"${listing.title}" was resubmitted after changes and needs your review.` : `"${listing.title}" was submitted and needs your review.`
+  await notifyAdmins('Listing waiting for review', message, `/admin/moderation/${listing._id}`)
   return submitted
 }
 

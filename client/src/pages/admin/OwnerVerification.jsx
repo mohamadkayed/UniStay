@@ -10,7 +10,10 @@ import useFetch from '../../hooks/useFetch'
 import DashboardLayout from '../../layout/DashboardLayout'
 import { getVerificationDocument, getVerifications } from '../../services/adminService'
 import { formatShortDate } from '../../utils/formatDate'
+import { getBlobErrorMessage } from '../../utils/getErrorMessage'
+import { openFileInNewTab } from '../../utils/openFileInNewTab'
 import VerificationDecisionModal from './verifications/VerificationDecisionModal'
+import { t } from '../../utils/i18n'
 
 // Screen 32: owners waiting for the "Verified owner" badge, oldest request first.
 // The admin opens the document, then verifies or rejects (with a note the owner reads).
@@ -21,24 +24,19 @@ function OwnerVerification() {
   const [decision, setDecision] = useState(null)
   const [successMessage, setSuccessMessage] = useState('')
   const [documentError, setDocumentError] = useState('')
+  // The request whose document is being downloaded: its button shows a spinner and can't open a second tab
+  const [openingId, setOpeningId] = useState('')
 
-  // A normal <a href> link can't open the document: the browser would send no "Authorization" header,
-  // and the server only sends the file to an admin's token. So we download it with axios (which adds the token)
-  // as a "blob" (the raw file), make a temporary local address for it, and show that in a new tab.
+  // Why a normal link can't open the document: see utils/openFileInNewTab.js
   const handleViewDocument = async (request) => {
     setDocumentError('')
-    // The tab is opened right away, inside the click: browsers block tabs opened later (after await) as pop-ups
-    const newTab = window.open('', '_blank')
+    setOpeningId(request._id)
     try {
-      const file = await getVerificationDocument(request.owner._id)
-      const fileUrl = URL.createObjectURL(file)
-      if (newTab) newTab.location.href = fileUrl
-      else window.location.href = fileUrl // pop-ups blocked: show it in this tab
-      // Free the memory once the new tab had time to load it
-      setTimeout(() => URL.revokeObjectURL(fileUrl), 60 * 1000)
-    } catch {
-      newTab?.close()
-      setDocumentError(`Could not open ${request.owner.fullName}'s document. Please try again.`)
+      await openFileInNewTab(() => getVerificationDocument(request.owner._id))
+    } catch (error) {
+      setDocumentError(await getBlobErrorMessage(error, t('Could not open {0}\'s document. Please try again.', [request.owner.fullName])))
+    } finally {
+      setOpeningId('')
     }
   }
 
@@ -50,24 +48,24 @@ function OwnerVerification() {
   }
 
   const columns = [
-    { key: 'owner', label: 'Owner', render: (row) => <span className="font-semibold">{row.owner.fullName}</span> },
-    { key: 'email', label: 'Email', render: (row) => <span className="break-all text-neutral-600">{row.owner.email}</span> },
-    { key: 'phone', label: 'Phone', render: (row) => row.owner.phone || '–' },
-    { key: 'listingsCount', label: 'Listings' },
-    { key: 'submittedAt', label: 'Submitted', render: (row) => <span className="whitespace-nowrap">{formatShortDate(row.submittedAt)}</span> },
+    { key: 'owner', label: t('Owner'), render: (row) => <span className="font-semibold">{row.owner.fullName}</span> },
+    { key: 'email', label: t('Email'), render: (row) => <span className="break-all text-neutral-600">{row.owner.email}</span> },
+    { key: 'phone', label: t('Phone'), render: (row) => row.owner.phone || '–' },
+    { key: 'listingsCount', label: t('Listings') },
+    { key: 'submittedAt', label: t('Submitted'), render: (row) => <span className="whitespace-nowrap">{formatShortDate(row.submittedAt)}</span> },
     {
       key: 'actions',
-      label: 'Actions',
+      label: t('Actions'),
       render: (row) => (
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => handleViewDocument(row)}>
-            <FileText size={16} aria-hidden="true" />View document<span className="sr-only"> of {row.owner.fullName}</span>
+          <Button variant="secondary" onClick={() => handleViewDocument(row)} isLoading={openingId === row._id}>
+            {openingId !== row._id && <FileText size={16} aria-hidden="true" />}{t('View document')}<span className="sr-only"> {t('of {0}', [row.owner.fullName])}</span>
           </Button>
           <Button onClick={() => setDecision({ request: row, decision: 'approved' })}>
-            <BadgeCheck size={16} aria-hidden="true" />Verify<span className="sr-only"> {row.owner.fullName}</span>
+            <BadgeCheck size={16} aria-hidden="true" />{t('Verify')}<span className="sr-only"> {row.owner.fullName}</span>
           </Button>
           <Button variant="ghost" onClick={() => setDecision({ request: row, decision: 'rejected' })}>
-            <X size={16} aria-hidden="true" />Reject<span className="sr-only"> {row.owner.fullName}</span>
+            <X size={16} aria-hidden="true" />{t('Reject')}<span className="sr-only"> {row.owner.fullName}</span>
           </Button>
         </div>
       ),
@@ -75,20 +73,20 @@ function OwnerVerification() {
   ]
 
   let content
-  if (isLoading && !data) content = <div className="py-24"><Loader size={32} label="Loading requests" /></div>
+  if (isLoading && !data) content = <div className="py-24"><Loader size={32} label={t('Loading requests')} /></div>
   else if (error) {
     content = (
       <Alert type="error">
         <p>{error}</p>
-        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
       </Alert>
     )
   } else {
     content = (
       <>
-        <p className="text-sm text-neutral-500">{data.total} waiting</p>
-        <DataTable caption="Owners waiting for verification" columns={columns} rows={data.requests}
-          emptyTitle="No owners waiting" emptyMessage="When an owner sends a document, it shows up here." />
+        <p className="text-sm text-neutral-500">{t('{0} waiting', [data.total])}</p>
+        <DataTable caption={t('Owners waiting for verification')} columns={columns} rows={data.requests}
+          emptyTitle={t('No owners waiting')} emptyMessage={t('When an owner sends a document, it shows up here.')} />
         <Pagination currentPage={page} totalPages={data.pages} onPageChange={setPage} />
       </>
     )
@@ -98,12 +96,12 @@ function OwnerVerification() {
     <DashboardLayout>
       <div className="mx-auto max-w-6xl space-y-6">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Owner verification</h1>
-          <p className="mt-2 text-neutral-600">Check each owner's document, then verify them or say what is missing. Oldest requests first.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t('Owner verification')}</h1>
+          <p className="mt-2 text-neutral-600">{t('Check each owner\'s document, then verify them or say what is missing. Oldest requests first.')}</p>
         </div>
         {successMessage && <Alert type="success">{successMessage}</Alert>}
         {documentError && <Alert type="error">{documentError}</Alert>}
-        <section aria-label="Waiting owners" className="space-y-3">{content}</section>
+        <section aria-label={t('Waiting owners')} className="space-y-3">{content}</section>
       </div>
 
       {/* A new key per request + decision, so a note typed for one owner never shows for another */}

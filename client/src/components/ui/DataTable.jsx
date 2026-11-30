@@ -1,4 +1,5 @@
 import EmptyState from './EmptyState'
+import { t } from '../../utils/i18n'
 
 // A simple table for the admin lists.
 // columns: [{ key, label, render }] — render(row) draws the cell; without it the cell shows row[key].
@@ -6,14 +7,14 @@ import EmptyState from './EmptyState'
 // On phones the table keeps its width and scrolls sideways inside its box, so the page itself never scrolls sideways.
 // onRowClick (optional): a click anywhere on a row calls it with that row. selectedId: the row to highlight.
 // (For the keyboard, a page also puts a real <button> in one cell, because a <tr> can't be focused.)
-function DataTable({ columns, rows, caption, emptyTitle = 'Nothing here', emptyMessage, onRowClick, selectedId }) {
+function DataTable({ columns, rows, caption, emptyTitle = t('Nothing here'), emptyMessage, onRowClick, selectedId }) {
   if (rows.length === 0) return <EmptyState title={emptyTitle} message={emptyMessage} />
 
   return (
     // "relative" keeps the screen-reader-only texts (absolutely positioned) inside this scroll box;
     // without it they escape the box on phones and make the whole page scroll sideways
     <div className="relative overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-      <table className="w-full min-w-[600px] text-left text-sm">
+      <table className="w-full min-w-[600px] text-start text-sm">
         {/* The caption names the table for screen readers; sr-only hides it on screen */}
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-500">

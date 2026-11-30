@@ -1,10 +1,11 @@
 import { OWNER_PROFILE_LIMITS } from '../../utils/constants'
+import { t } from '../../utils/i18n'
 
 // A textarea with a live character count, because the bio has a limit of 300 characters
 function OwnerBioField({ value, onChange, error }) {
   return (
     <div>
-      <label htmlFor="bio" className="mb-1.5 block text-sm font-medium">Short bio</label>
+      <label htmlFor="bio" className="mb-1.5 block text-sm font-medium">{t('Short bio')}</label>
       <textarea
         id="bio"
         name="bio"
@@ -12,7 +13,7 @@ function OwnerBioField({ value, onChange, error }) {
         maxLength={OWNER_PROFILE_LIMITS.BIO}
         value={value}
         onChange={onChange}
-        placeholder="Tell students about you and your place, e.g. how long you have been renting to students."
+        placeholder={t('Tell students about you and your place, e.g. how long you have been renting to students.')}
         aria-describedby="bio-count"
         aria-invalid={Boolean(error)}
         className={[

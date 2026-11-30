@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { CalendarClock, ChevronRight, CircleAlert } from 'lucide-react'
 import { STALE_AFTER_DAYS } from '../../utils/constants'
 import { formatDaysAgo, getDaysAgo } from '../../utils/formatDate'
+import { t } from '../../utils/i18n'
 
 // "Never" counts as out of date too, so a listing without a date is never missed
 function isStale(listing) {
@@ -10,7 +11,7 @@ function isStale(listing) {
 
 // The admin's latest rejection message (the server sends adminFeedback newest first)
 function getLastFeedback(listing) {
-  return listing.adminFeedback.find((entry) => entry.status === 'rejected')?.message || 'The admin asked for changes.'
+  return listing.adminFeedback.find((entry) => entry.status === 'rejected')?.message || t('The admin asked for changes.')
 }
 
 // Things the owner should fix: rejected listings, and live listings whose availability is out of date
@@ -24,25 +25,25 @@ function NeedsAttention({ listings }) {
       key: `rejected-${listing._id}`,
       to: `/owner/listings/${listing._id}/feedback`,
       Icon: CircleAlert,
-      title: `${listing.title} was rejected`,
+      title: t('{0} was rejected', [listing.title]),
       detail: getLastFeedback(listing),
     })),
     ...stale.map((listing) => ({
       key: `stale-${listing._id}`,
       to: `/owner/availability?listing=${listing._id}`,
       Icon: CalendarClock,
-      title: `Confirm availability for ${listing.title}`,
-      detail: listing.lastConfirmedAt ? `Last confirmed ${formatDaysAgo(listing.lastConfirmedAt)}` : 'Never confirmed',
+      title: t('Confirm availability for {0}', [listing.title]),
+      detail: listing.lastConfirmedAt ? t('Last confirmed {0}', [formatDaysAgo(listing.lastConfirmedAt)]) : t('Never confirmed'),
     })),
   ]
 
   return (
     <section>
-      <h2 className="text-xl font-bold">Needs your attention</h2>
+      <h2 className="text-xl font-bold">{t('Needs your attention')}</h2>
 
       {items.length === 0 ? (
         <p className="mt-4 rounded-xl border border-neutral-200 bg-white p-5 text-sm text-neutral-600">
-          Nothing to fix. All your listings are up to date.
+         {t('Nothing to fix. All your listings are up to date.')}
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-neutral-100 rounded-xl border border-neutral-200 bg-white">
@@ -56,7 +57,7 @@ function NeedsAttention({ listings }) {
                   <span className="block truncate font-semibold">{item.title}</span>
                   <span className="block truncate text-sm text-neutral-500">{item.detail}</span>
                 </span>
-                <ChevronRight size={18} className="shrink-0 text-neutral-400" aria-hidden="true" />
+                <ChevronRight size={18} className="rtl:-scale-x-100 shrink-0 text-neutral-400" aria-hidden="true" />
               </Link>
             </li>
           ))}

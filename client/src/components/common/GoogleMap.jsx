@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapPinOff } from 'lucide-react'
 import { loadGoogleMaps, MAP_ID } from '../../utils/loadGoogleMaps'
+import { t } from '../../utils/i18n'
 
 // Pin colors: the dorm is black, a campus is white with a black border (monochrome like the rest of the site)
 const PIN_STYLES = {
@@ -30,7 +31,7 @@ function GoogleMap({ markers, center, onPick, zoom = 15, label, className = 'h-6
         if (isCancelled) return
         setMap(new maps.Map(containerRef.current, { center: markers[0]?.position || center, zoom, mapId: MAP_ID, streetViewControl: false }))
       })
-      .catch(() => { if (!isCancelled) setErrorMessage('The map could not be loaded.') })
+      .catch(() => { if (!isCancelled) setErrorMessage(t('The map could not be loaded.')) })
     return () => { isCancelled = true }
     // Only once: later changes are handled by the effect below
     // eslint-disable-next-line react-hooks/exhaustive-deps

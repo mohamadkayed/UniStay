@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
+import LanguageSwitch from '../components/common/LanguageSwitch'
 import useAdminBadges from '../hooks/useAdminBadges'
 import useAuth from '../hooks/useAuth'
 import useUnreadCount from '../hooks/useUnreadCount'
 import { DASHBOARD_PATHS } from '../utils/constants'
 import { SIDEBAR_LINKS } from './sidebarLinks'
 import logo from '../assets/logo/unistay-logo-black.svg'
+import { t } from '../utils/i18n'
 
 const linkClasses = ({ isActive }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
@@ -25,7 +27,7 @@ function Sidebar() {
   const badges = { '/notifications': unreadCount, ...adminBadges }
 
   const closeDrawer = () => setIsDrawerOpen(false)
-  const links = [{ label: 'Dashboard', to: DASHBOARD_PATHS[user.role], Icon: LayoutDashboard }, ...SIDEBAR_LINKS[user.role]]
+  const links = [{ label: t('Dashboard'), to: DASHBOARD_PATHS[user.role], Icon: LayoutDashboard }, ...SIDEBAR_LINKS[user.role]]
 
   return (
     <>
@@ -41,37 +43,37 @@ function Sidebar() {
         'md:hidden',           // Hide it
       ].join(' ')}>
         <Link to="/" className="rounded-lg">
-          <img src={logo} alt="UniStay home" className="h-8 w-auto" />
+          <img src={logo} alt={t('UniStay home')} className="h-8 w-auto" />
         </Link>
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
-          aria-label={unreadCount > 0 ? `Open menu, ${unreadCount} unread notifications` : 'Open menu'}
+          aria-label={unreadCount > 0 ? t('Open menu, {0} unread notifications', [unreadCount]) : t('Open menu')}
           aria-expanded={isDrawerOpen}
           className="relative rounded-lg p-2 text-neutral-900 hover:bg-neutral-100"
         >
           <Menu size={22} aria-hidden="true" />
           {/* Phones: a dot on the menu button says "something new is inside" */}
-          {unreadCount > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-black ring-2 ring-white" aria-hidden="true" />}
+          {unreadCount > 0 && <span className="absolute end-1 top-1 h-2.5 w-2.5 rounded-full bg-black ring-2 ring-white" aria-hidden="true" />}
         </button>
       </div>
 
       {/* Dark background behind the open drawer: clicking it closes the drawer */}
       {isDrawerOpen && (
-        <button type="button" onClick={closeDrawer} aria-label="Close menu" className="fixed inset-0 z-40 bg-black/50 md:hidden" />
+        <button type="button" onClick={closeDrawer} aria-label={t('Close menu')} className="fixed inset-0 z-40 bg-black/50 md:hidden" />
       )}
 
       {/* "invisible" also stops the keyboard from reaching the links while the drawer is closed */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-6 bg-white p-5 transition-transform md:visible md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:translate-x-0 md:border-r md:border-neutral-200 ${
-          isDrawerOpen ? 'translate-x-0' : 'invisible -translate-x-full'
+        className={`fixed inset-y-0 start-0 z-50 flex w-72 flex-col gap-6 bg-white p-5 transition-transform md:visible md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:translate-x-0 md:border-e md:border-neutral-200 ${
+          isDrawerOpen ? 'translate-x-0' : 'invisible -translate-x-full rtl:translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between">
           <Link to="/" className="rounded-lg">
-            <img src={logo} alt="UniStay home" className="h-8 w-auto" />
+            <img src={logo} alt={t('UniStay home')} className="h-8 w-auto" />
           </Link>
-          <button type="button" onClick={closeDrawer} aria-label="Close menu" className="rounded-lg p-2 hover:bg-neutral-100 md:hidden">
+          <button type="button" onClick={closeDrawer} aria-label={t('Close menu')} className="rounded-lg p-2 hover:bg-neutral-100 md:hidden">
             <X size={20} aria-hidden="true" />
           </button>
         </div>
@@ -83,7 +85,7 @@ function Sidebar() {
               {link.label}
               {/* The badge number. ml-auto pushes it to the right edge. */}
               {badges[link.to] > 0 && (
-                <span className="ml-auto rounded-full bg-black px-2 text-xs font-bold text-white ring-1 ring-white">
+                <span className="ms-auto rounded-full bg-black px-2 text-xs font-bold text-white ring-1 ring-white">
                   {badges[link.to] > 9 ? '9+' : badges[link.to]}<span className="sr-only"> {link.badgeLabel}</span>
                 </span>
               )}
@@ -91,10 +93,12 @@ function Sidebar() {
           ))}
         </nav>
 
+        <LanguageSwitch className="self-start" />
+
         <div className="flex items-center justify-between gap-3 border-t border-neutral-200 pt-4">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{user.fullName}</p>
-            <p className="text-xs capitalize text-neutral-500">{user.role}</p>
+            <p className="text-xs capitalize text-neutral-500">{t(user.role)}</p>
           </div>
           <button
             type="button"
@@ -116,8 +120,8 @@ function Sidebar() {
               'focus-visible:ring-black',  // When focused by keyboard: black ring
             ].join(' ')}
           >
-            <LogOut size={16} aria-hidden="true" />
-            Log out
+            <LogOut size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+           {t('Log out')}
           </button>
         </div>
       </aside>

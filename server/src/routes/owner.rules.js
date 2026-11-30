@@ -33,6 +33,9 @@ export function listingRules(isCreate) {
     // Can't be more than the capacity, when both are sent
     body('availableRooms').optional().isInt({ min: 0, max: 20 }).withMessage('Enter between 0 and 20 rooms').bail().toInt()
       .custom((value, { req }) => req.body.capacity === undefined || value <= Number(req.body.capacity)).withMessage('Available rooms cannot be more than the capacity'),
+    // Two small extras of the mobile form. Dates are "YYYY-MM-DD".
+    body('availableFrom').optional({ values: 'falsy' }).matches(/^\d{4}-\d{2}-\d{2}$/).withMessage('Choose a valid date'),
+    body('bathroom').optional().isString().isIn(['private', 'shared']).withMessage('Choose private or shared'),
     body('minLeaseMonths').optional().isInt({ min: 1, max: 24 }).withMessage('Enter between 1 and 24 months').toInt(),
 
     // extraCosts: [{ name: 'Generator', amount: 60, frequency: 'monthly' }]
@@ -47,7 +50,7 @@ export function listingRules(isCreate) {
 }
 
 export const statusQueryRules = [
-  query('status').optional({ values: 'falsy' }).isString().isIn(['draft', 'pending', 'approved', 'rejected']).withMessage('Invalid status'),
+  query('status').optional({ values: 'falsy' }).isString().isIn(['draft', 'pending', 'approved', 'rejected', 'live', 'hidden']).withMessage('Invalid status'),
   query('needsConfirmation').optional({ values: 'falsy' }).isString().isIn(['true', 'false']).withMessage('Use true or false'),
   ...pageRules,
 ]

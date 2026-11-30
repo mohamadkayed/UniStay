@@ -1,14 +1,15 @@
 import { Check } from 'lucide-react'
 import { getPasswordChecks } from '../../utils/validators'
+import { t } from '../../utils/i18n'
 
 // Live checklist of the password rules. A rule turns black with a check mark when it is met.
 function PasswordRules({ password, confirmPassword }) {
   const checks = getPasswordChecks(password)
   const rules = [
-    { label: 'At least 8 characters', isMet: checks.hasMinLength },
-    { label: 'One letter', isMet: checks.hasLetter },
-    { label: 'One number', isMet: checks.hasNumber },
-    { label: 'Passwords match', isMet: confirmPassword !== '' && confirmPassword === password },
+    { label: t('At least 8 characters'), isMet: checks.hasMinLength },
+    { label: t('One letter'), isMet: checks.hasLetter },
+    { label: t('One number'), isMet: checks.hasNumber },
+    { label: t('Passwords match'), isMet: confirmPassword !== '' && confirmPassword === password },
   ]
 
   return (
@@ -33,7 +34,7 @@ function PasswordRules({ password, confirmPassword }) {
             {rule.isMet && <Check size={12} strokeWidth={3.5} aria-hidden="true" />}
           </span>
           {rule.label}
-          <span className="sr-only">{rule.isMet ? '(done)' : '(not yet)'}</span>
+          <span className="sr-only">{rule.isMet ? '(done)' : t('(not yet)')}</span>
         </li>
       ))}
     </ul>

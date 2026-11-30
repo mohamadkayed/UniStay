@@ -12,14 +12,15 @@ import StepPhotos from './StepPhotos'
 import StepRoomPricing from './StepRoomPricing'
 import WizardNav from './WizardNav'
 import WizardProgress from './WizardProgress'
+import { t } from '../../../utils/i18n'
 
 const STEPS = [
-  { title: 'Basics', Component: StepBasics },
-  { title: 'Location', Component: StepLocation },
-  { title: 'Room & pricing', Component: StepRoomPricing },
-  { title: 'Extra costs', Component: StepExtraCosts },
-  { title: 'Amenities & rules', Component: StepAmenitiesRules },
-  { title: 'Photos', Component: StepPhotos },
+  { title: t('Basics'), Component: StepBasics },
+  { title: t('Location'), Component: StepLocation },
+  { title: t('Room & pricing'), Component: StepRoomPricing },
+  { title: t('Extra costs'), Component: StepExtraCosts },
+  { title: t('Amenities & rules'), Component: StepAmenitiesRules },
+  { title: t('Photos'), Component: StepPhotos },
 ]
 
 // listing is null for a new listing. The first save creates the draft; every save after that updates it.
@@ -64,7 +65,7 @@ function ListingWizard({ listing, universities }) {
       return saved._id
     } catch (error) {
       setErrors(error.response?.data?.errors || {})
-      setMessage({ type: 'error', text: getErrorMessage(error, 'Could not save the listing. Please try again.') })
+      setMessage({ type: 'error', text: getErrorMessage(error, t('Could not save the listing. Please try again.')) })
       return null
     } finally {
       setIsSaving(false)
@@ -79,11 +80,11 @@ function ListingWizard({ listing, universities }) {
     if (firstWrongStep !== -1) {
       setErrors(stepErrors[firstWrongStep])
       setStepIndex(firstWrongStep)
-      setMessage({ type: 'error', text: 'Please fix the highlighted fields first.' })
+      setMessage({ type: 'error', text: t('Please fix the highlighted fields first.') })
       return
     }
     setErrors({})
-    if (await save()) setMessage({ type: 'success', text: status === 'draft' ? 'Draft saved. You can finish it later from "My listings".' : 'Your changes were saved.' })
+    if (await save()) setMessage({ type: 'success', text: status === 'draft' ? t('Draft saved. You can finish it later from "My listings".') : t('Your changes were saved.') })
   }
 
   // "Next" needs this step to be complete. It also saves, so nothing is lost if the owner leaves.
@@ -110,13 +111,13 @@ function ListingWizard({ listing, universities }) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{listing ? 'Edit listing' : 'Add a new listing'}</h1>
-        <p className="mt-2 text-neutral-600">Fill in each step. You can save a draft at any time and finish later.</p>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{listing ? t('Edit listing') : t('Add a new listing')}</h1>
+        <p className="mt-2 text-neutral-600">{t('Fill in each step. You can save a draft at any time and finish later.')}</p>
       </div>
 
       <WizardProgress steps={STEPS} stepIndex={stepIndex} />
 
-      {status === 'approved' && !notice && <Alert type="info">This listing is live. Saving changes sends it back to admin review before students see them.</Alert>}
+      {status === 'approved' && !notice && <Alert type="info">{t('This listing is live. Saving changes sends it back to admin review before students see them.')}</Alert>}
       {notice && <Alert type="info">{notice}</Alert>}
       {message && <Alert type={message.type}>{message.text}</Alert>}
 

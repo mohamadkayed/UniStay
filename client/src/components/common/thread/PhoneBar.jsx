@@ -1,4 +1,5 @@
 import { Phone } from 'lucide-react'
+import { t } from '../../../utils/i18n'
 
 // After a request is accepted, each side sees the other's phone. children: anything extra (e.g. "Write a review").
 function PhoneBar({ label, phone, children }) {
@@ -10,7 +11,7 @@ function PhoneBar({ label, phone, children }) {
           {label}: {phone}
         </a>
       ) : (
-        <p className="text-sm text-neutral-500">{label}: not added yet</p>
+        <p className="text-sm text-neutral-500">{t('{0}: not added yet', [label])}</p>
       )}
       {children}
     </div>

@@ -13,6 +13,7 @@ import { getReviews } from '../../../services/reviewService'
 import { REVIEW_CATEGORIES, ROLES } from '../../../utils/constants'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import ReviewItem from './ReviewItem'
+import { plural, t } from '../../../utils/i18n'
 
 // The reviews section of the dorm page: the averages, the reviews 5 at a time, and the "Write a review" button
 function DormReviews({ dormId }) {
@@ -27,15 +28,15 @@ function DormReviews({ dormId }) {
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState('')
 
-  if (isLoading) return <section><h2 className="text-xl font-bold">Reviews</h2><div className="py-10"><Loader label="Loading reviews" /></div></section>
+  if (isLoading) return <section><h2 className="text-xl font-bold">{t('Reviews')}</h2><div className="py-10"><Loader label={t('Loading reviews')} /></div></section>
 
   if (error) {
     return (
       <section>
-        <h2 className="text-xl font-bold">Reviews</h2>
+        <h2 className="text-xl font-bold">{t('Reviews')}</h2>
         <Alert type="error" className="mt-3">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </section>
     )
@@ -57,7 +58,7 @@ function DormReviews({ dormId }) {
       const nextPage = await getReviews(dormId, lastPage.page + 1)
       setMorePages([...morePages, nextPage])
     } catch (loadError) {
-      setMoreError(getErrorMessage(loadError, 'Could not load more reviews.'))
+      setMoreError(getErrorMessage(loadError, t('Could not load more reviews.')))
     } finally {
       setIsLoadingMore(false)
     }
@@ -66,19 +67,19 @@ function DormReviews({ dormId }) {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Reviews</h2>
-        {canReview && <Link to={`/dorms/${dormId}/review`} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Write a review</Link>}
+        <h2 className="text-xl font-bold">{t('Reviews')}</h2>
+        {canReview && <Link to={`/dorms/${dormId}/review`} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Write a review')}</Link>}
       </div>
 
       {data.total === 0 ? (
-        <div className="mt-4"><EmptyState title="No reviews yet" message="Students who lived here can share their experience." /></div>
+        <div className="mt-4"><EmptyState title={t('No reviews yet')} message={t('Students who lived here can share their experience.')} /></div>
       ) : (
         <>
           <div className="mt-4 grid gap-6 rounded-xl border border-neutral-200 bg-white p-5 sm:grid-cols-[auto_1fr]">
             <div>
               <p className="text-4xl font-extrabold tracking-tight">{averages.average}</p>
               <StarRating value={averages.average} size={16} />
-              <p className="mt-1 text-sm text-neutral-500">{data.total} {data.total === 1 ? 'review' : 'reviews'}</p>
+              <p className="mt-1 text-sm text-neutral-500">{plural(data.total, '1 review', '{0} reviews')}</p>
             </div>
             <dl className="grid gap-2 text-sm sm:grid-cols-2 sm:gap-x-6">
               {REVIEW_CATEGORIES.map((category) => {
@@ -108,7 +109,7 @@ function DormReviews({ dormId }) {
           {lastPage.page < lastPage.pages && (
             <div className="mt-4 text-center">
               <Button variant="secondary" onClick={handleShowMore} isLoading={isLoadingMore}>
-                Show more reviews ({data.total - reviews.length} left)
+               {t('Show more reviews ({0} left)', [data.total - reviews.length])}
               </Button>
             </div>
           )}

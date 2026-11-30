@@ -1,6 +1,7 @@
 import * as listingStatusService from '../services/listingStatus.service.js'
 import * as ownerListingsService from '../services/ownerListings.service.js'
 import * as ownerPhotosService from '../services/ownerPhotos.service.js'
+import { saveListingProof } from '../services/ownerProof.service.js'
 import * as ownerRequestsService from '../services/ownerRequests.service.js'
 import * as ownerReviewsService from '../services/ownerReviews.service.js'
 import { getOwnerStats } from '../services/ownerStats.service.js'
@@ -78,4 +79,9 @@ export async function getVerification(req, res) {
 // multer saved the file before this runs; req.file is undefined when nothing was sent
 export async function sendVerification(req, res) {
   res.status(201).json(await requestVerification(req.user, req.file))
+}
+
+// The deed or lease of one listing. multer saved the file before this runs; req.file is undefined when nothing was sent
+export async function uploadProof(req, res) {
+  res.json(await saveListingProof(req.user._id, req.params.id, req.file))
 }

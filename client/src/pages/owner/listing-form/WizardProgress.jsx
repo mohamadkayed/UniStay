@@ -1,3 +1,4 @@
+import { t } from '../../../utils/i18n'
 // "Step 2 of 6 · Location" and a bar that fills as the owner moves forward
 function WizardProgress({ steps, stepIndex }) {
   const percent = Math.round(((stepIndex + 1) / steps.length) * 100)
@@ -5,13 +6,13 @@ function WizardProgress({ steps, stepIndex }) {
   return (
     <div>
       <div className="flex items-center justify-between text-sm">
-        <p className="font-semibold">Step {stepIndex + 1} of {steps.length} · {steps[stepIndex].title}</p>
+        <p className="font-semibold">{t('Step {0} of {1} · {2}', [stepIndex + 1, steps.length, steps[stepIndex].title])}</p>
         <p className="text-neutral-500">{percent}%</p>
       </div>
       {/* role="progressbar" tells screen readers how far along the form is */}
       <div
         role="progressbar"
-        aria-label="Form progress"
+        aria-label={t('Form progress')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}

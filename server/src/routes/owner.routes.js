@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import * as ownerController from '../controllers/owner.controller.js'
 import { auth } from '../middleware/auth.js'
+import { uploadLimiter } from '../middleware/rateLimiters.js'
 import { requireRole } from '../middleware/requireRole.js'
 import { validate } from '../middleware/validate.js'
 import { verificationDocumentUpload } from '../utils/documentUpload.js'
@@ -22,8 +23,9 @@ router.put('/listings/:id', listingRules(false), validate, ownerController.updat
 router.delete('/listings/:id', ownerController.deleteListing)
 
 // multer reads the multipart body (the photos), so it comes before the controller
-router.post('/listings/:id/photos', listingPhotosUpload, ownerController.uploadPhotos)
+router.post('/listings/:id/photos', uploadLimiter, listingPhotosUpload, ownerController.uploadPhotos)
 router.delete('/listings/:id/photos/:filename', ownerController.removePhoto)
+router.post('/listings/:id/proof', uploadLimiter, verificationDocumentUpload, ownerController.uploadProof)
 router.post('/listings/:id/submit', ownerController.submitListing)
 router.patch('/listings/:id/availability', availabilityRules, validate, ownerController.confirmAvailability)
 
@@ -34,6 +36,6 @@ router.get('/reviews', reviewsQueryRules, validate, ownerController.getReviews)
 
 // The owner sends one document (pdf, jpg or png) to get the "Verified owner" badge
 router.get('/verification', ownerController.getVerification)
-router.post('/verification', verificationDocumentUpload, ownerController.sendVerification)
+router.post('/verification', uploadLimiter, verificationDocumentUpload, ownerController.sendVerification)
 
 export default router

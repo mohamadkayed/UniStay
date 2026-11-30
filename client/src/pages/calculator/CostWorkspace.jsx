@@ -4,6 +4,7 @@ import { COST_FIELDS } from '../../utils/constants'
 import { formatPrice } from '../../utils/formatPrice'
 import CostBreakdown from './CostBreakdown'
 import CostInputs from './CostInputs'
+import { t } from '../../utils/i18n'
 
 // Maps the name of a dorm's extra cost to the matching form field
 const NAMED_EXTRA_COSTS = { Generator: 'generator', Electricity: 'electricity', Water: 'water', Internet: 'internet' }
@@ -70,7 +71,7 @@ function CostWorkspace({ dorm }) {
         'sm:px-6',             // From 640px wide: space inside, left and right: 1.5rem
         'lg:hidden',           // Hide it
       ].join(' ')}>
-        <span className="text-sm">Total per month</span>
+        <span className="text-sm">{t('Total per month')}</span>
         <span className="text-xl font-extrabold">{formatPrice(totals.monthly)}</span>
       </div>
     </>

@@ -1,6 +1,7 @@
 import { Clock, Tag } from 'lucide-react'
 import { formatMinutes } from '../../../utils/commute'
 import { formatPrice } from '../../../utils/formatPrice'
+import { t } from '../../../utils/i18n'
 
 function SummaryCard({ Icon, label, option }) {
   return (
@@ -12,7 +13,7 @@ function SummaryCard({ Icon, label, option }) {
         <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{label}</p>
         <p className="font-bold">{option.dormTitle}</p>
         <p className="text-sm text-neutral-600">
-          {option.mode.label} · {formatMinutes(option.minutes)} · {formatPrice(option.monthlyCost)} / mo
+          {t('{0} · {1} · {2} / mo', [option.mode.label, formatMinutes(option.minutes), formatPrice(option.monthlyCost)])}
         </p>
       </div>
     </div>
@@ -22,8 +23,8 @@ function SummaryCard({ Icon, label, option }) {
 function CommuteSummary({ fastest, cheapest }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <SummaryCard Icon={Clock} label="Fastest" option={fastest} />
-      <SummaryCard Icon={Tag} label="Cheapest" option={cheapest} />
+      <SummaryCard Icon={Clock} label={t('Fastest')} option={fastest} />
+      <SummaryCard Icon={Tag} label={t('Cheapest')} option={cheapest} />
     </div>
   )
 }

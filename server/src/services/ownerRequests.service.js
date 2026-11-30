@@ -30,7 +30,7 @@ export async function getInbox(ownerId, query = {}) {
   ])
   const listings = await getListingsCollection().find({ _id: { $in: listingIds } }).project({ title: 1 }).toArray()
 
-  return { requests: await toClientRequests(pageItems), counts, listings, ...pageInfo(total, page, limit) }
+  return { requests: await toClientRequests(pageItems, ownerId), counts, listings, ...pageInfo(total, page, limit) }
 }
 
 // status: 'accepted' or 'rejected'. The note is optional, e.g. "Come visit on Monday".
@@ -51,7 +51,8 @@ export async function answerRequest(ownerId, requestId, { status, note }) {
   await inquiries.updateOne({ _id: inquiry._id }, { $set: changes })
 
   const defaultMessage = status === 'accepted' ? 'You can now see the owner\'s phone number.' : 'You can look for other dorms.'
-  await notifySafely(inquiry.student, 'inquiry_reply', `Your request was ${status}`, note || defaultMessage, `/student/requests/${inquiry._id}`)
+  const title = status === 'accepted' ? 'Your request was accepted' : 'Your request was rejected'
+  await notifySafely(inquiry.student, 'inquiry_reply', title, note || defaultMessage, `/student/requests/${inquiry._id}`, inquiry.listing)
 
   const [request] = await toClientRequests([{ ...inquiry, ...changes }])
   return request

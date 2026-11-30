@@ -2,9 +2,10 @@ import { getInquiriesCollection } from '../models/inquiries.model.js'
 import { getListingsCollection } from '../models/listings.model.js'
 import { getReviewsCollection } from '../models/reviews.model.js'
 import { AppError } from '../utils/AppError.js'
-import { notConfirmedFor, STALE_DAYS } from '../utils/freshness.js'
+import { HIDE_DAYS, notConfirmedFor, shouldHide, STALE_DAYS } from '../utils/freshness.js'
 import { toObjectId } from '../utils/objectId.js'
 import { countByField, pageInfo, readPage } from '../utils/pagination.js'
+import { deleteDocument } from '../utils/documentUpload.js'
 import { deletePhotoFiles } from '../utils/upload.js'
 import { buildChanges } from './listingChanges.js'
 import { notifyAdmins } from './notification.service.js'
@@ -20,7 +21,9 @@ const LISTINGS_PER_PAGE = 10
 // adminFeedback is saved oldest first ($push adds to the end); the owner sees it newest first.
 export function toOwnerListing(listing, keyMaps) {
   const adminFeedback = [...(listing.adminFeedback || [])].sort((first, second) => second.createdAt - first.createdAt)
-  return { ...toDorm(listing, keyMaps), adminFeedback, isAvailable: listing.availability === 'available' }
+  // proof: only the document's display name and date, never its stored file name (the file is private)
+  const proof = listing.proofDocument ? { name: listing.proofDocument.name, uploadedAt: listing.proofDocument.uploadedAt } : null
+  return { ...toDorm(listing, keyMaps), adminFeedback, proof, isAvailable: listing.availability === 'available' }
 }
 
 // "owner" in the filter: another owner's listing is simply not found (404), the same as a wrong id
@@ -78,22 +81,28 @@ async function loadListingNumbers(listingIds) {
   }
 }
 
+// "Hidden" = live listings students can't see: hidden by an admin, or not confirmed for 60 days
+const hiddenFilter = (ownerId) => ({ owner: ownerId, status: 'approved', $or: [{ isHidden: true }, ...notConfirmedFor(HIDE_DAYS).$or] })
+
 // One page of my listings, newest first. Filters: status, and needsConfirmation=true
 // (live listings not confirmed in 30 days). counts = how many in each status, for the tabs.
 export async function getMyListings(ownerId, query = {}) {
   const { page, limit, skip } = readPage(query, LISTINGS_PER_PAGE)
   const filter = { owner: ownerId }
-  if (query.status) filter.status = query.status
+  if (query.status === 'hidden') Object.assign(filter, hiddenFilter(ownerId))
+  else if (query.status === 'live') Object.assign(filter, { status: 'approved', $nor: [{ isHidden: true }, ...notConfirmedFor(HIDE_DAYS).$or] })
+  else if (query.status) filter.status = query.status
   if (query.needsConfirmation === 'true') {
     filter.status = 'approved'
     Object.assign(filter, notConfirmedFor(STALE_DAYS))
   }
 
   const listingsCollection = getListingsCollection()
-  const [listings, total, counts, keyMaps] = await Promise.all([
+  const [listings, total, counts, hiddenCount, keyMaps] = await Promise.all([
     listingsCollection.find(filter).sort({ createdAt: -1, _id: 1 }).skip(skip).limit(limit).toArray(),
     listingsCollection.countDocuments(filter),
     countByField(listingsCollection, { owner: ownerId }, 'status', LISTING_STATUSES),
+    listingsCollection.countDocuments(hiddenFilter(ownerId)),
     loadKeyMaps(),
   ])
   const numbers = await loadListingNumbers(listings.map((listing) => listing._id))
@@ -106,9 +115,11 @@ export async function getMyListings(ownerId, query = {}) {
       requestCount: numbers.requests.get(id) || 0,
       avgRating: rating ? Math.round(rating.average * 10) / 10 : null, // null: no reviews yet
       reviewCount: rating?.count || 0,
+      isHiddenNow: listing.status === 'approved' && (listing.isHidden === true || shouldHide(listing)),
     }
   })
-  return { listings: items, counts, ...pageInfo(total, page, limit) }
+  // hidden and live are for the mobile tabs: approved = live + hidden
+  return { listings: items, counts: { ...counts, hidden: hiddenCount, live: counts.approved - hiddenCount }, ...pageInfo(total, page, limit) }
 }
 
 export async function getMyListing(ownerId, listingId) {
@@ -146,4 +157,5 @@ export async function deleteListing(ownerId, listingId) {
 
   await getListingsCollection().deleteOne({ _id: listing._id })
   await deletePhotoFiles((listing.photos || []).map((photo) => photo.url))
+  if (listing.proofDocument) await deleteDocument(listing.proofDocument.url) // the private proof goes with its listing
 }

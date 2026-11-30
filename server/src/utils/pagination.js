@@ -12,7 +12,8 @@ export function readPage(queryParams, defaultLimit) {
 
 // What every paginated answer has besides the items: how many in total, this page, and how many pages
 export function pageInfo(total, page, limit) {
-  return { total, page, pages: Math.max(1, Math.ceil(total / limit)) }
+  const pages = Math.max(1, Math.ceil(total / limit))
+  return { total, page, pages, limit, totalPages: pages }
 }
 
 // How many documents have each value of a field, for the tabs ("Pending 3"), counted by MongoDB.

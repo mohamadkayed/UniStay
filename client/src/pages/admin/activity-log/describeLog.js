@@ -1,4 +1,5 @@
 import { LOG_ACTIONS } from '../../../utils/constants'
+import { t } from '../../../utils/i18n'
 
 // Where each kind of target can be looked at in the admin screens
 function targetLink(entry) {
@@ -25,7 +26,7 @@ export function describeLog(entry) {
 export function logDetails(entry) {
   const { reason, note, change, count } = entry.details
   if (reason || note) return `“${reason || note}”`
-  if (change) return `It was ${change}.`
-  if (count > 1) return `${count} listings in one reminder.`
+  if (change) return t('It was {0}.', [change])
+  if (count > 1) return t('{0} listings in one reminder.', [count])
   return ''
 }

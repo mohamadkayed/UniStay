@@ -11,6 +11,7 @@ import { getUniversities } from '../../services/universityService'
 import { getProfile } from '../../services/userService'
 import { buildCompareRows } from './compare/buildCompareRows'
 import CompareTable from './compare/CompareTable'
+import { t } from '../../utils/i18n'
 
 const MIN_DORMS = 2
 const MAX_DORMS = 3
@@ -42,8 +43,8 @@ function CompareDorms() {
   if (!hasEnoughDorms) {
     return (
       <DashboardLayout>
-        <EmptyState title="Pick at least 2 dorms to compare" message="Select them from your saved homes.">
-          <Link to={WISHLIST_PATH} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Go to saved homes</Link>
+        <EmptyState title={t('Pick at least 2 dorms to compare')} message={t('Select them from your saved homes.')}>
+          <Link to={WISHLIST_PATH} className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Go to saved homes')}</Link>
         </EmptyState>
       </DashboardLayout>
     )
@@ -52,14 +53,14 @@ function CompareDorms() {
   // After a remove, the dorms we already have are enough, so the table stays on screen with no loader
   const dorms = data ? data.dorms.filter((dorm) => ids.includes(dorm._id)) : []
 
-  if (isLoading && dorms.length < ids.length) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading the comparison" /></div></DashboardLayout>
+  if (isLoading && dorms.length < ids.length) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading the comparison')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -74,8 +75,8 @@ function CompareDorms() {
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Side-by-side comparison</h1>
-            <p className="mt-2 text-neutral-600">{dorms.length} of {MAX_DORMS} homes · the best value in each row is highlighted.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Side-by-side comparison')}</h1>
+            <p className="mt-2 text-neutral-600">{t('{0} of {1} homes · the best value in each row is highlighted.', [dorms.length, MAX_DORMS])}</p>
           </div>
           {ids.length < MAX_DORMS && (
             <Link to={WISHLIST_PATH} className={[
@@ -94,7 +95,7 @@ function CompareDorms() {
               'hover:bg-neutral-100',  // On hover: light gray background
             ].join(' ')}>
               <Plus size={16} aria-hidden="true" />
-              Add a dorm
+             {t('Add a dorm')}
             </Link>
           )}
         </div>

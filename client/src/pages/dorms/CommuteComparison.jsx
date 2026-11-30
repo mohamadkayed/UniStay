@@ -17,6 +17,7 @@ import CommuteControls from './commute/CommuteControls'
 import CommuteSummary from './commute/CommuteSummary'
 import CommuteTable from './commute/CommuteTable'
 import CommuteTimeBars from './commute/CommuteTimeBars'
+import { t } from '../../utils/i18n'
 
 // "1,3" → ['1', '3']. Repeated ids are removed and only the first 3 are kept.
 function readIds(idsText) {
@@ -42,13 +43,13 @@ function CommuteComparison() {
   // Dorms are loaded once. After that, ticking a box only changes which of them are shown.
   const { data, isLoading, error, refetch } = useFetch(() => loadCommuteData(linkedIds), [])
 
-  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your commute" /></div></DashboardLayout>
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading your commute')} /></div></DashboardLayout>
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -77,8 +78,8 @@ function CommuteComparison() {
     <DashboardLayout>
       <div className="mx-auto max-w-6xl space-y-8">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Commute comparison</h1>
-          <p className="mt-2 text-neutral-600">Distance, travel time and monthly transport cost from each saved home.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Commute comparison')}</h1>
+          <p className="mt-2 text-neutral-600">{t('Distance, travel time and monthly transport cost from each saved home.')}</p>
         </div>
 
         <CommuteControls
@@ -92,15 +93,15 @@ function CommuteComparison() {
           onDormsChange={(ids) => updateParam('ids', ids.join(','))}
         />
 
-        <Alert type="info">Estimates based on straight-line distance. Real roads are longer, and fares are rough averages.</Alert>
+        <Alert type="info">{t('Estimates based on straight-line distance. Real roads are longer, and fares are rough averages.')}</Alert>
 
         {data.dorms.length === 0 && (
-          <EmptyState title="No saved homes yet" message="Save a home you like, then compare the commute from here.">
-            <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Search dorms</Link>
+          <EmptyState title={t('No saved homes yet')} message={t('Save a home you like, then compare the commute from here.')}>
+            <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Search dorms')}</Link>
           </EmptyState>
         )}
         {data.dorms.length > 0 && rows.length === 0 && (
-          <EmptyState title="Nothing to compare yet" message="Choose a university and at least one home above." />
+          <EmptyState title={t('Nothing to compare yet')} message={t('Choose a university and at least one home above.')} />
         )}
 
         {rows.length > 0 && (

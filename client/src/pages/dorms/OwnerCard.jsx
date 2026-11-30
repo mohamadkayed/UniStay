@@ -1,6 +1,7 @@
 import { BadgeCheck, Clock } from 'lucide-react'
 import { formatMonthYear } from '../../utils/formatDate'
 import { getInitials } from '../../utils/getInitials'
+import { t } from '../../utils/i18n'
 
 function OwnerCard({ owner }) {
   return (
@@ -23,12 +24,12 @@ function OwnerCard({ owner }) {
         {owner.isVerified ? (
           <p className="flex items-center gap-1 text-sm font-medium text-neutral-700">
             <BadgeCheck size={15} aria-hidden="true" />
-            Verified owner
+           {t('Verified owner')}
           </p>
         ) : (
-          <p className="text-sm text-neutral-500">Not verified yet</p>
+          <p className="text-sm text-neutral-500">{t('Not verified yet')}</p>
         )}
-        {owner.createdAt && <p className="text-sm text-neutral-500">Member since {formatMonthYear(owner.createdAt)}</p>}
+        {owner.createdAt && <p className="text-sm text-neutral-500">{t('Member since {0}', [formatMonthYear(owner.createdAt)])}</p>}
         {owner.contactHours && (
           <p className="mt-2 flex items-center gap-1 text-sm text-neutral-700">
             <Clock size={15} aria-hidden="true" />

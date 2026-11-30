@@ -16,6 +16,7 @@ import { SAVED_SORT_OPTIONS } from '../../utils/constants'
 import { getDistanceKm } from '../../utils/distance'
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import CompareBar from './CompareBar'
+import { plural, t } from '../../utils/i18n'
 
 const MAX_SELECTED = 3 // the comparison table fits up to 3 dorms
 
@@ -45,14 +46,14 @@ function SavedDorms() {
   const [removingId, setRemovingId] = useState(null) // the dorm being removed right now
   const [removeError, setRemoveError] = useState('')
 
-  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading your saved dorms" /></div></DashboardLayout>
+  if (isLoading) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading your saved dorms')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -75,7 +76,7 @@ function SavedDorms() {
       setRemovedIds([...removedIds, dormId])
       setSelectedIds(selectedIds.filter((id) => id !== dormId))
     } catch (requestError) {
-      setRemoveError(getErrorMessage(requestError, 'Could not remove this dorm. Please try again.'))
+      setRemoveError(getErrorMessage(requestError, t('Could not remove this dorm. Please try again.')))
     } finally {
       setRemovingId(null)
     }
@@ -90,11 +91,11 @@ function SavedDorms() {
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Saved homes</h1>
-            <p className="mt-2 text-neutral-600">{dorms.length} {dorms.length === 1 ? 'home' : 'homes'} · select up to {MAX_SELECTED} to compare.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Saved homes')}</h1>
+            <p className="mt-2 text-neutral-600">{plural(dorms.length, '1 home', '{0} homes')} {t('· select up to {0} to compare.', [MAX_SELECTED])}</p>
           </div>
           {dorms.length > 0 && (
-            <Select id="sort" label="Sort by" placeholder={null} options={sortOptions} className="sm:w-52"
+            <Select id="sort" label={t('Sort by')} placeholder={null} options={sortOptions} className="sm:w-52"
               value={sort} onChange={(event) => setSort(event.target.value)} />
           )}
         </div>
@@ -102,8 +103,8 @@ function SavedDorms() {
         {removeError && <Alert type="error">{removeError}</Alert>}
 
         {dorms.length === 0 ? (
-          <EmptyState title="No saved dorms yet" message="Tap the heart on any dorm to keep it here.">
-            <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">Search dorms</Link>
+          <EmptyState title={t('No saved dorms yet')} message={t('Tap the heart on any dorm to keep it here.')}>
+            <Link to="/search" className="rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">{t('Search dorms')}</Link>
           </EmptyState>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -115,11 +116,11 @@ function SavedDorms() {
                   <div className="flex items-center justify-between gap-3">
                     <label className={`flex items-center gap-2 text-sm font-medium ${isSelectionFull ? 'cursor-not-allowed text-neutral-400' : 'cursor-pointer'}`}>
                       <input type="checkbox" checked={isSelected} disabled={isSelectionFull} onChange={() => handleSelect(dorm._id)}
-                        aria-label={`Select ${dorm.title}`} className="h-4 w-4 accent-black" />
-                      Select
+                        aria-label={t('Select {0}', [dorm.title])} className="h-4 w-4 accent-black" />
+                     {t('Select')}
                     </label>
-                    <Button variant="ghost" isLoading={removingId === dorm._id} onClick={() => handleRemove(dorm._id)} aria-label={`Remove ${dorm.title}`}>
-                      Remove
+                    <Button variant="ghost" isLoading={removingId === dorm._id} onClick={() => handleRemove(dorm._id)} aria-label={t('Remove {0}', [dorm.title])}>
+                     {t('Remove')}
                     </Button>
                   </div>
                 </DormCard>

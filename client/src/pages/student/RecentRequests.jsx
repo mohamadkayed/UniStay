@@ -3,6 +3,7 @@ import Badge from '../../components/ui/Badge'
 import EmptyState from '../../components/ui/EmptyState'
 import { REQUEST_STATUSES } from '../../utils/constants'
 import { formatShortDate } from '../../utils/formatDate'
+import { t } from '../../utils/i18n'
 
 const RECENT_COUNT = 3
 
@@ -10,13 +11,13 @@ function RecentRequests({ requests }) {
   return (
     <section>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Recent requests</h2>
-        <Link to="/student/requests" className="text-sm font-semibold text-neutral-600 hover:text-black">View all</Link>
+        <h2 className="text-xl font-bold">{t('Recent requests')}</h2>
+        <Link to="/student/requests" className="text-sm font-semibold text-neutral-600 hover:text-black">{t('View all')}</Link>
       </div>
 
       {requests.length === 0 ? (
         <div className="mt-4">
-          <EmptyState title="No requests yet" message="When you contact an owner about a dorm, it will show up here." />
+          <EmptyState title={t('No requests yet')} message={t('When you contact an owner about a dorm, it will show up here.')} />
         </div>
       ) : (
         <ul className="mt-4 divide-y divide-neutral-100 rounded-xl border border-neutral-200 bg-white">

@@ -14,8 +14,9 @@ import { getAdminReviews, setReviewVisibility } from '../../services/adminServic
 import { getErrorMessage } from '../../utils/getErrorMessage'
 import AdminReviewCard from './reviews/AdminReviewCard'
 import HideReviewModal from './reviews/HideReviewModal'
+import { plural, t } from '../../utils/i18n'
 
-const VISIBILITY_TABS = [{ value: 'all', label: 'All' }, { value: 'hidden', label: 'Hidden' }]
+const VISIBILITY_TABS = [{ value: 'all', label: t('All') }, { value: 'hidden', label: t('Hidden') }]
 const LOW_RATING = 2 // "Low ratings" = 2 stars or less
 
 // Screen 36: every review, newest first. The admin hides the ones that break the rules (and can restore them).
@@ -56,29 +57,29 @@ function ReviewModeration() {
     setRestoringId(review._id)
     try {
       await setReviewVisibility(review._id, false)
-      showResult(`${review.student.fullName}'s review is visible again and counts in the rating.`)
+      showResult(t('{0}\'s review is visible again and counts in the rating.', [review.student.fullName]))
     } catch (restoreError) {
-      setErrorMessage(getErrorMessage(restoreError, 'Could not restore the review. Please try again.'))
+      setErrorMessage(getErrorMessage(restoreError, t('Could not restore the review. Please try again.')))
     } finally {
       setRestoringId('')
     }
   }
 
   let content
-  if (isLoading && !data) content = <div className="py-24"><Loader size={32} label="Loading reviews" /></div>
+  if (isLoading && !data) content = <div className="py-24"><Loader size={32} label={t('Loading reviews')} /></div>
   else if (error) {
     content = (
       <Alert type="error">
         <p>{error}</p>
-        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+        <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
       </Alert>
     )
   } else if (data.reviews.length === 0) {
-    content = <EmptyState title="No reviews here" message={show === 'hidden' ? 'No hidden reviews match these filters.' : 'No reviews match these filters.'} />
+    content = <EmptyState title={t('No reviews here')} message={show === 'hidden' ? t('No hidden reviews match these filters.') : t('No reviews match these filters.')} />
   } else {
     content = (
       <>
-        <p className="text-sm text-neutral-500">{data.total} {data.total === 1 ? 'review' : 'reviews'} · newest first</p>
+        <p className="text-sm text-neutral-500">{plural(data.total, '1 review', '{0} reviews')} {t('· newest first')}</p>
         <ul className="space-y-4">
           {data.reviews.map((review) => (
             <AdminReviewCard key={review._id} review={review} onHide={setHidingReview} onRestore={handleRestore} isRestoring={restoringId === review._id} />
@@ -93,24 +94,24 @@ function ReviewModeration() {
     <DashboardLayout>
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Reviews</h1>
-          <p className="mt-2 text-neutral-600">Hide reviews with offensive language, fake content or personal information. A hidden review stops counting in the rating.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t('Reviews')}</h1>
+          <p className="mt-2 text-neutral-600">{t('Hide reviews with offensive language, fake content or personal information. A hidden review stops counting in the rating.')}</p>
         </div>
         {successMessage && <Alert type="success">{successMessage}</Alert>}
         {errorMessage && <Alert type="error">{errorMessage}</Alert>}
 
         <div className="flex flex-wrap items-end gap-4">
-          <Tabs label="Which reviews" tabs={VISIBILITY_TABS} activeTab={show} onChange={(value) => changeFilters({ show: value === 'hidden' ? 'hidden' : '' })} />
+          <Tabs label={t('Which reviews')} tabs={VISIBILITY_TABS} activeTab={show} onChange={(value) => changeFilters({ show: value === 'hidden' ? 'hidden' : '' })} />
           <label className="flex h-11 cursor-pointer items-center gap-2 text-sm font-medium">
             <input type="checkbox" checked={isLowOnly} onChange={(event) => changeFilters({ low: event.target.checked ? '1' : '' })} className="h-4 w-4 accent-black" />
-            Low ratings (≤ {LOW_RATING}★)
+           {t('Low ratings (≤ {0}★)', [LOW_RATING])}
           </label>
-          <Select id="reviewListing" label="Listing" placeholder="All listings" value={listingId} className="w-full sm:ml-auto sm:w-64"
+          <Select id="reviewListing" label={t('Listing')} placeholder={t('All listings')} value={listingId} className="w-full sm:ms-auto sm:w-64"
             options={(data?.listingOptions || []).map((listing) => ({ value: listing._id, label: listing.title }))}
             onChange={(event) => changeFilters({ listing: event.target.value })} />
         </div>
 
-        <section aria-label="Reviews" className="space-y-4">{content}</section>
+        <section aria-label={t('Reviews')} className="space-y-4">{content}</section>
       </div>
 
       {hidingReview && <HideReviewModal key={hidingReview._id} review={hidingReview} onClose={() => setHidingReview(null)} onDone={showResult} />}

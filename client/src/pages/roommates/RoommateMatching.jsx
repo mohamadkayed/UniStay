@@ -14,10 +14,11 @@ import { ROOMMATE_BUDGET_OPTIONS } from '../../utils/constants'
 import { formatPrice } from '../../utils/formatPrice'
 import { calculateMatchScore, isRoommateProfileReady } from '../../utils/matchScore'
 import RoommateCard from './RoommateCard'
+import { plural, t } from '../../utils/i18n'
 
 const ROOMMATE_PROFILE_PATH = '/student/profile?tab=roommate'
 // Turns the numbers (200, 300...) into options like "Up to $200" for the Select
-const budgetOptions = ROOMMATE_BUDGET_OPTIONS.map((budget) => ({ value: String(budget), label: `Up to ${formatPrice(budget)}` }))
+const budgetOptions = ROOMMATE_BUDGET_OPTIONS.map((budget) => ({ value: String(budget), label: t('Up to {0}', [formatPrice(budget)]) }))
 
 async function loadRoommates(universityInUrl, maxBudget) {
   const [profile, universities] = await Promise.all([getProfile(), getUniversities()])
@@ -36,14 +37,14 @@ function RoommateMatching() {
   const { data, isLoading, error, refetch } = useFetch(() => loadRoommates(universityInUrl, maxBudget), [universityInUrl, maxBudget])
 
   // The old cards stay on screen while a new filter loads
-  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label="Finding your matches" /></div></DashboardLayout>
+  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Finding your matches')} /></div></DashboardLayout>
 
   if (error) {
     return (
       <DashboardLayout>
         <Alert type="error">
           <p>{error}</p>
-          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>
+          <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>
         </Alert>
       </DashboardLayout>
     )
@@ -72,8 +73,8 @@ function RoommateMatching() {
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Roommate matching</h1>
-            <p className="mt-2 text-neutral-600">Students ranked by how well your habits and budget match.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Roommate matching')}</h1>
+            <p className="mt-2 text-neutral-600">{t('Students ranked by how well your habits and budget match.')}</p>
           </div>
           {isReady && (
             <Link to={ROOMMATE_PROFILE_PATH} className={[
@@ -92,32 +93,32 @@ function RoommateMatching() {
               'hover:bg-neutral-100',  // On hover: light gray background
             ].join(' ')}>
               <SlidersHorizontal size={16} aria-hidden="true" />
-              Edit my profile
+             {t('Edit my profile')}
             </Link>
           )}
         </div>
 
         {!isReady ? (
           <Alert type="info">
-            <p className="font-semibold">Set up your roommate profile to see your matches</p>
-            <p className="mt-1">Turn on &quot;I&apos;m looking for a roommate&quot; and answer the questions, so we can compare your habits.</p>
-            <Link to={ROOMMATE_PROFILE_PATH} className="mt-2 inline-block rounded font-semibold underline">Set up my profile</Link>
+            <p className="font-semibold">{t('Set up your roommate profile to see your matches')}</p>
+            <p className="mt-1">{t('Turn on "I\'m looking for a roommate" and answer the questions, so we can compare your habits.')}</p>
+            <Link to={ROOMMATE_PROFILE_PATH} className="mt-2 inline-block rounded font-semibold underline">{t('Set up my profile')}</Link>
           </Alert>
         ) : (
           <>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Select id="university" label="University" placeholder="All universities" className="sm:w-72"
+                <Select id="university" label={t('University')} placeholder={t('All universities')} className="sm:w-72"
                   options={universities.map((item) => ({ value: item._id, label: item.name }))}
                   value={universityInUrl ?? profile.university ?? ''} onChange={(event) => updateFilter('university', event.target.value)} />
-                <Select id="maxBudget" label="Max budget" placeholder="Any budget" className="sm:w-44" options={budgetOptions}
+                <Select id="maxBudget" label={t('Max budget')} placeholder={t('Any budget')} className="sm:w-44" options={budgetOptions}
                   value={maxBudget} onChange={(event) => updateFilter('maxBudget', event.target.value)} />
               </div>
-              <p className="text-sm font-medium text-neutral-500">{matches.length} {matches.length === 1 ? 'match' : 'matches'}</p>
+              <p className="text-sm font-medium text-neutral-500">{plural(matches.length, '1 match', '{0} matches')}</p>
             </div>
 
             {matches.length === 0 ? (
-              <EmptyState title="No matches yet" message="Try another university or a higher budget." />
+              <EmptyState title={t('No matches yet')} message={t('Try another university or a higher budget.')} />
             ) : (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {matches.map((match) => {

@@ -1,11 +1,12 @@
 import { CircleCheck, CircleX, RotateCcw } from 'lucide-react'
 import { formatShortDate } from '../../../utils/formatDate'
+import { t } from '../../../utils/i18n'
 
 // How each kind of entry looks. "resubmitted" is the owner's own step, the other two are the admin's decisions.
 const ENTRY_STYLES = {
-  approved: { label: 'Approved', Icon: CircleCheck, iconClasses: 'bg-green-100 text-green-800' },
-  rejected: { label: 'Changes requested', Icon: CircleX, iconClasses: 'bg-red-100 text-red-800' },
-  resubmitted: { label: 'You resubmitted', Icon: RotateCcw, iconClasses: 'bg-neutral-100 text-neutral-700' },
+  approved: { label: t('Approved'), Icon: CircleCheck, iconClasses: 'bg-green-100 text-green-800' },
+  rejected: { label: t('Changes requested'), Icon: CircleX, iconClasses: 'bg-red-100 text-red-800' },
+  resubmitted: { label: t('You resubmitted'), Icon: RotateCcw, iconClasses: 'bg-neutral-100 text-neutral-700' },
 }
 
 // The whole history, newest first (the server already sorts it). A line joins the dots, like a timeline.
@@ -13,7 +14,7 @@ const ENTRY_STYLES = {
 function FeedbackTimeline({ entries, resubmittedLabel }) {
   return (
     <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
-      <h2 className="font-bold">History</h2>
+      <h2 className="font-bold">{t('History')}</h2>
       <ol className="mt-5">
         {entries.map((entry, index) => {
           const style = ENTRY_STYLES[entry.status] || ENTRY_STYLES.resubmitted
@@ -22,7 +23,7 @@ function FeedbackTimeline({ entries, resubmittedLabel }) {
           return (
             <li key={`${entry.status}-${entry.createdAt}`} className="relative flex gap-4 pb-6 last:pb-0">
               {/* The vertical line to the next entry */}
-              {!isLast && <span className="absolute left-4 top-9 h-[calc(100%-2.25rem)] w-px bg-neutral-200" aria-hidden="true" />}
+              {!isLast && <span className="absolute start-4 top-9 h-[calc(100%-2.25rem)] w-px bg-neutral-200" aria-hidden="true" />}
               <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${style.iconClasses}`}>
                 <style.Icon size={16} aria-hidden="true" />
               </span>

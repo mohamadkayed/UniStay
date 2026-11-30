@@ -18,7 +18,9 @@ import DormInfoSections from '../dorms/DormInfoSections'
 import OwnerCard from '../dorms/OwnerCard'
 import FeedbackTimeline from '../owner/admin-feedback/FeedbackTimeline'
 import DecisionPanel from './moderation/DecisionPanel'
+import ProofDocument from './moderation/ProofDocument'
 import ReviewChecklist from './moderation/ReviewChecklist'
+import { t } from '../../utils/i18n'
 
 // The listing (any status, with its owner and feedback history) + the universities (for "X km from campus")
 async function loadReview(listingId) {
@@ -37,20 +39,20 @@ function ModerationReview() {
   const handleDone = (result, message) => {
     refreshAdminBadges() // one listing less in the "Moderation queue" badge
     if (result.nextListingId) navigate(`/admin/moderation/${result.nextListingId}`, { state: { successMessage: message } })
-    else navigate('/admin/moderation', { state: { successMessage: `${message} The queue is empty.` } })
+    else navigate('/admin/moderation', { state: { successMessage: `${message} ${t('The queue is empty.')}` } })
   }
 
-  const backLink = <Link to="/admin/moderation" className="text-sm font-semibold text-neutral-600 hover:text-black">← Moderation queue</Link>
+  const backLink = <Link to="/admin/moderation" className="text-sm font-semibold text-neutral-600 hover:text-black">{t('← Moderation queue')}</Link>
 
-  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label="Loading the listing" /></div></DashboardLayout>
+  if (isLoading && !data) return <DashboardLayout><div className="py-32"><Loader size={36} label={t('Loading the listing')} /></div></DashboardLayout>
   if (error) {
     return (
       <DashboardLayout>
         <div className="space-y-4">
           {backLink}
           <Alert type="error">
-            <p>{errorStatus === 404 ? 'This listing does not exist.' : error}</p>
-            {errorStatus !== 404 && <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />Try again</Button>}
+            <p>{errorStatus === 404 ? t('This listing does not exist.') : error}</p>
+            {errorStatus !== 404 && <Button variant="secondary" onClick={refetch} className="mt-3"><RotateCw size={16} aria-hidden="true" />{t('Try again')}</Button>}
           </Alert>
         </div>
       </DashboardLayout>
@@ -69,38 +71,39 @@ function ModerationReview() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           {backLink}
           <div className="flex flex-wrap gap-2">
-            {listing.isResubmitted && <Badge variant="warning"><RotateCcw size={12} className="mr-1" aria-hidden="true" />Resubmitted</Badge>}
+            {listing.isResubmitted && <Badge variant="warning"><RotateCcw size={12} className="me-1" aria-hidden="true" />{t('Resubmitted')}</Badge>}
             <Badge variant={status?.badge}>{status?.label || listing.status}</Badge>
           </div>
         </div>
         {successMessage && <Alert type="success">{successMessage}</Alert>}
         {!isPending && (
-          <Alert type="info">This listing is {listing.status}, so there is nothing to decide.</Alert>
+          <Alert type="info">{t('This listing is {0}, so there is nothing to decide.', [t(listing.status)])}</Alert>
         )}
 
         <DormHeader dorm={listing} showSaveButton={false} showShareButton={false} />
-        <p className="-mt-3 text-sm text-neutral-500">Submitted {formatDaysAgo(listing.submittedAt || listing.createdAt)}</p>
+        <p className="-mt-3 text-sm text-neutral-500">{t('Submitted')} {formatDaysAgo(listing.submittedAt || listing.createdAt)}</p>
         <PhotoGallery photos={listing.photos} title={listing.title} />
 
         <div className="grid gap-10 pb-12 lg:grid-cols-[1fr_380px]">
           <div className="min-w-0 space-y-8">
             {/* The same sections as the public page, so the admin checks exactly what students will see */}
             <DormInfoSections dorm={listing} university={university} />
-            {listing.adminFeedback.length > 0 && <FeedbackTimeline entries={listing.adminFeedback} resubmittedLabel="Owner resubmitted" />}
+            {listing.adminFeedback.length > 0 && <FeedbackTimeline entries={listing.adminFeedback} resubmittedLabel={t('Owner resubmitted')} />}
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
             {/* key: a new listing gets a fresh, empty form and checklist */}
             {isPending && <DecisionPanel key={listing._id} listing={listing} onDone={handleDone} />}
+            <ProofDocument listing={listing} />
             {isPending && <ReviewChecklist key={`checklist-${listing._id}`} />}
             <DormCostBox dorm={listing} />
             <OwnerCard owner={owner} />
             {/* Only admins see the owner's contact, e.g. to call about a detail before deciding */}
             <section className="space-y-2 rounded-xl border border-neutral-200 bg-white p-5 text-sm">
-              <h2 className="font-bold">Owner contact</h2>
+              <h2 className="font-bold">{t('Owner contact')}</h2>
               {owner.email && <p className="flex items-center gap-2 break-all"><Mail size={15} className="shrink-0" aria-hidden="true" />{owner.email}</p>}
               {owner.phone && <p className="flex items-center gap-2"><Phone size={15} className="shrink-0" aria-hidden="true" />{owner.phone}</p>}
-              {owner.status === 'suspended' && <p className="font-semibold text-red-700">This owner is suspended, so the listing can only be rejected.</p>}
+              {owner.status === 'suspended' && <p className="font-semibold text-red-700">{t('This owner is suspended, so the listing can only be rejected.')}</p>}
             </section>
           </aside>
         </div>

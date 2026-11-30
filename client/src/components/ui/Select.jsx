@@ -1,5 +1,6 @@
+import { t } from '../../utils/i18n'
 // options is a list of strings (['Beirut', 'Saida']) or of { value, label } objects
-function Select({ label, id, options, error, placeholder = 'Select...', className = '', ...rest }) {
+function Select({ label, id, options, error, placeholder = t('Select...'), className = '', ...rest }) {
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-neutral-900">
@@ -16,7 +17,7 @@ function Select({ label, id, options, error, placeholder = 'Select...', classNam
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((option) => {
           const value = typeof option === 'string' ? option : option.value
-          const text = typeof option === 'string' ? option : option.label
+          const text = typeof option === 'string' ? t(option) : option.label
           return (
             <option key={value} value={value}>
               {text}

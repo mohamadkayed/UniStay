@@ -7,11 +7,13 @@ import Input from '../../components/ui/Input'
 import { register } from '../../services/authService'
 import { ROLES } from '../../utils/constants'
 import { getErrorMessage } from '../../utils/getErrorMessage'
+import LanguageSwitch from '../../components/common/LanguageSwitch'
 import logo from '../../assets/logo/unistay-logo-black.svg'
 import AuthSidePanel from './AuthSidePanel'
 import GenderPicker from './GenderPicker'
 import RoleToggle from './RoleToggle'
 import { validateRegister } from './validateRegister'
+import { t } from '../../utils/i18n'
 
 function Register() {
   const navigate = useNavigate()
@@ -65,7 +67,7 @@ function Register() {
       // The backend sent a verification email, so show the "Check your inbox" page
       navigate(`/verify-email/sent?email=${encodeURIComponent(email)}`)
     } catch (error) {
-      setErrorMessage(getErrorMessage(error, 'Could not create your account. Please try again.'))
+      setErrorMessage(getErrorMessage(error, t('Could not create your account. Please try again.')))
     } finally {
       setIsLoading(false)
     }
@@ -76,20 +78,23 @@ function Register() {
       <section className="flex flex-col gap-10 py-4 sm:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Link to="/" className="rounded-lg">
-            <img src={logo} alt="UniStay home" className="h-8 w-auto" />
+            <img src={logo} alt={t('UniStay home')} className="h-8 w-auto" />
           </Link>
-          <p className="text-sm text-neutral-600">
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-black hover:underline">
-              Log in
-            </Link>
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <LanguageSwitch />
+            <p className="text-sm text-neutral-600">
+             {t('Already have an account? ')}
+              <Link to="/login" className="font-semibold text-black hover:underline">
+               {t('Log in')}
+              </Link>
+            </p>
+          </div>
         </header>
 
         <div className="mx-auto w-full max-w-lg">
-          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Create account</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Join UniStay</h1>
-          <p className="mt-2 text-neutral-600">Free for students and property owners. It takes less than a minute.</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{t('Create account')}</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Join UniStay')}</h1>
+          <p className="mt-2 text-neutral-600">{t('Free for students and property owners. It takes less than a minute.')}</p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
             {errorMessage && <Alert type="error">{errorMessage}</Alert>}
@@ -98,22 +103,22 @@ function Register() {
 
             {/* Fields are grouped in pairs: 2 columns on tablet and up, 1 column on phones */}
             <div className="grid gap-5 sm:grid-cols-2">
-              <Input id="fullName" name="fullName" label="Full name" autoComplete="name"
+              <Input id="fullName" name="fullName" label={t('Full name')} autoComplete="name"
                 value={form.fullName} onChange={handleChange} error={errors.fullName} />
               <GenderPicker gender={form.gender} onChange={handleChange} error={errors.gender} />
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Input id="email" name="email" label="Email" type="email" autoComplete="email"
+              <Input id="email" name="email" label={t('Email')} type="email" autoComplete="email"
                 value={form.email} onChange={handleChange} error={errors.email} />
-              <Input id="phone" name="phone" label="Phone" type="tel" prefix="+961" placeholder="71 234 567"
+              <Input id="phone" name="phone" label={t('Phone')} type="tel" prefix="+961" placeholder="71 234 567"
                 autoComplete="tel-national" value={form.phone} onChange={handleChange} error={errors.phone} />
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Input id="password" name="password" label="Password" type="password" autoComplete="new-password"
+              <Input id="password" name="password" label={t('Password')} type="password" autoComplete="new-password"
                 value={form.password} onChange={handleChange} error={errors.password} />
-              <Input id="confirmPassword" name="confirmPassword" label="Confirm password" type="password"
+              <Input id="confirmPassword" name="confirmPassword" label={t('Confirm password')} type="password"
                 autoComplete="new-password" value={form.confirmPassword} onChange={handleChange}
                 error={errors.confirmPassword} />
             </div>
@@ -122,16 +127,16 @@ function Register() {
               <label className="flex items-start gap-3 text-sm text-neutral-600">
                 <input type="checkbox" name="acceptedTerms" checked={form.acceptedTerms} onChange={handleChange}
                   className="mt-0.5 h-4 w-4 shrink-0 accent-black" />
-                I agree to UniStay&apos;s Terms of use and Privacy policy.
+               {t('I agree to UniStay\'s Terms of use and Privacy policy.')}
               </label>
               {errors.acceptedTerms && <p className="mt-1.5 text-sm text-red-600">{errors.acceptedTerms}</p>}
             </div>
 
             <Button type="submit" isLoading={isLoading} size="lg" className="w-full">
-              {isLoading ? 'Creating account...' : 'Create account'}
-              {!isLoading && <ArrowRight size={18} aria-hidden="true" />}
+              {isLoading ? t('Creating account...') : t('Create account')}
+              {!isLoading && <ArrowRight size={18} aria-hidden="true" className="rtl:-scale-x-100" />}
             </Button>
-            <p className="text-center text-sm text-neutral-500">We&apos;ll email you a link to verify your account.</p>
+            <p className="text-center text-sm text-neutral-500">{t('We\'ll email you a link to verify your account.')}</p>
           </form>
         </div>
       </section>
